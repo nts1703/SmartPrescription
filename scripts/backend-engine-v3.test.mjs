@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {screen} from '../src/lib/backend/analysis-engine-v3.mjs';
+const e=(itemId,ingredientId,targetId)=>({itemId,ingredientId,targetId,name:ingredientId??'unknown'});
+const hits=new Map([[JSON.stringify(['A','B']),{id:'i',level:'RED',evidence:'INTERACTION_FOUND',sourceLocator:'test',source:{name:'test'}}]]);
+const r=screen([e('1','a','A'),e('2','b','B'),e('3','a','A'),e('4','c',null),e('5',null,null)],hits);
+assert.equal(r.totalPairs,3);assert.equal(r.candidatePairs,1);assert.equal(r.unknownPairs,2);assert.equal(r.highestLevel,'RED');assert.ok(r.alerts.some(a=>a.type==='DUPLICATE_INGREDIENT'));assert.ok(r.alerts.some(a=>a.type==='UNKNOWN_DRUG'));
+assert.equal(screen([e('1','a','A'),e('2','b','B')],new Map()).unknownPairs,1);
+assert.equal(screen([e('1','a','A'),e('2','b','B')],new Map([[JSON.stringify(['A','B']),{level:'UNKNOWN',evidence:'NOT_REVIEWED'}]])).candidatePairs,0);
+assert.equal(screen([],new Map()).highestLevel,'UNKNOWN');
+console.log('V3 ENGINE UNIT TEST PASSED');
