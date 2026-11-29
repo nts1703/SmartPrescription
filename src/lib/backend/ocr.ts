@@ -1,3 +1,4 @@
+import { distance as editDistance } from 'fastest-levenshtein';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, unlink } from 'node:fs/promises';
@@ -41,23 +42,447 @@ export function candidateLines(text:string){
   return text.split(/\r?\n/).map((raw,i)=>{const line=raw.trim(); const numbered=/^\s*\d{1,3}[.)]\s+/.test(line); const clean=line.replace(/^\s*\d{1,3}[.)]\s+/,'').trim(); return {lineNumber:i+1,raw:line.slice(0,500),clean,numbered};})
     .filter(x=>x.clean.length>1&&x.clean.length<=500&&(x.numbered||/\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu)\b/i.test(x.clean))&&!/^(?:ngày|tên bệnh|chẩn đoán|địa chỉ|bệnh viện|đơn thuốc|hướng dẫn|liều dùng|số lượng|uống|tiêm|sáng|trưa|chiều|tối)\b/iu.test(x.clean)).slice(0,50);
 }
-async function extract(text:string,id:string){
-  const lines=candidateLines(text); const version=await catalogVersion();
-  const prefixes=lines.map(l=>{const words=norm(l.clean).split(' ').slice(0,12);return words.map((_,i)=>words.slice(0,i+1).join(' ')).reverse();});
-  const keys=[...new Set(prefixes.flat())];
-  const rows=keys.length?await db().drug.findMany({where:{dataVersionId:version.id,isActive:true,nameNormalized:{in:keys}},select:{id:true,name:true,nameNormalized:true,registrationNumber:true,strengthText:true}}):[];
-  const lookup=new Map<string,typeof rows>();for(const d of rows){const group=lookup.get(d.nameNormalized)??[];group.push(d);lookup.set(d.nameNormalized,group);}
-  const items:Prisma.PrescriptionItemCreateManyInput[]=[];
-  const suggestions=lines.map((l,i)=>{
-    const matched=prefixes[i].find(k=>lookup.has(k)); const candidates=matched?lookup.get(matched)!:[];
-    // Do not select a registration/product automatically even on a unique name prefix:
-    // the strength and formulation in the OCR line may differ.
-    const include=l.numbered||candidates.length>0;
-    if(include)items.push({prescriptionId:id,drugNameRaw:l.raw,drugName:l.clean.slice(0,300),matchStatus:'UNMATCHED',isConfirmed:false,sortOrder:items.length});
-    return {lineNumber:l.lineNumber,raw:l.raw,matchedPrefix:matched??null,candidateCount:candidates.length,candidates:candidates.slice(0,10).map(d=>({id:d.id,name:d.name,registrationNumber:d.registrationNumber,strengthText:d.strengthText})),includedAsDraft:include};
-  });
-  return {items,suggestions,version:version.version};
+
+const hybridFold = (value:string) =>
+    norm(value)
+        .normalize('NFD')
+        .replace(/\p{M}/gu,'')
+        .replace(/đ/g,'d')
+        .replace(/[‐-–—]/g,'-')
+        .replace(/\s*-\s*/g,'-')
+        .replace(/\s+/g,' ')
+        .trim();
+
+type HybridProduct = {
+    id:string;
+    name:string;
+    nameNormalized:string;
+    registrationNumber:string|null;
+    strengthText:string|null;
+};
+
+type HybridEntry = {
+    key:string;
+    folded:string;
+    products:HybridProduct[];
+};
+
+type HybridIndex = {
+    entries:HybridEntry[];
+    exact:Map<string,HybridEntry[]>;
+    expiresAt:number;
+};
+
+const hybridCache =
+    new Map<string,Promise<HybridIndex>>();
+
+async function loadHybridIndex(versionId:string) {
+
+    const existing = hybridCache.get(versionId);
+
+    if(existing) {
+
+        const index = await existing;
+
+        if(index.expiresAt > Date.now()) {
+
+            return index;
+        }
+    }
+
+    // Keep at most one catalog version in memory.
+    hybridCache.clear();
+
+    const pending = (async()=>{
+
+        const products = await db().drug.findMany({
+
+            where:{
+                dataVersionId:versionId,
+                isActive:true
+            },
+
+            select:{
+                id:true,
+                name:true,
+                nameNormalized:true,
+                registrationNumber:true,
+                strengthText:true
+            },
+
+            orderBy:{id:'asc'}
+        });
+
+        const groups = new Map<string,HybridEntry>();
+
+        for(const product of products){
+
+            const key = norm(product.name);
+
+            if(!key) continue;
+
+            let entry = groups.get(key);
+
+            if(!entry){
+
+                entry = {
+                    key,
+                    folded:hybridFold(product.name),
+                    products:[]
+                };
+
+                groups.set(key,entry);
+            }
+
+            entry.products.push(product);
+        }
+
+        const entries = [...groups.values()];
+
+        const exact = new Map<string,HybridEntry[]>();
+
+        for(const entry of entries){
+
+            const group = exact.get(entry.folded) ?? [];
+
+            group.push(entry);
+
+            exact.set(entry.folded,group);
+        }
+
+        return {
+
+            entries,
+            exact,
+
+            expiresAt:Date.now()+300000
+        };
+
+    })();
+
+    hybridCache.set(versionId,pending);
+
+    try{
+
+        return await pending;
+
+    }catch(error){
+
+        if(hybridCache.get(versionId)===pending){
+
+            hybridCache.delete(versionId);
+        }
+
+        throw error;
+    }
 }
+
+function hybridRank(
+    query:string,
+    index:HybridIndex
+){
+
+    const q = hybridFold(query);
+
+    type Ranked = {
+        entry:HybridEntry;
+        score:number;
+    };
+
+    if(q.length<3 || q.length>160){
+
+        return [] as Ranked[];
+    }
+
+    const compare = (a:Ranked,b:Ranked)=>
+        b.score-a.score ||
+        (a.entry.key<b.entry.key
+            ? -1
+            : a.entry.key>b.entry.key
+                ? 1
+                : 0);
+
+    const exact = index.exact.get(q);
+
+    if(exact?.length){
+
+        return exact.map(entry=>({
+            entry,
+            score:1
+        })).sort(compare).slice(0,5);
+    }
+
+    const stripped = q.replace(
+        /\s+\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu|%)\s*$/i,
+        ''
+    ).trim();
+
+    if(stripped!==q){
+
+        const matched = index.exact.get(stripped);
+
+        if(matched?.length){
+
+            return matched.map(entry=>({
+                entry,
+                score:1
+            })).sort(compare).slice(0,5);
+        }
+    }
+
+    if(stripped.length<3){
+
+        return [] as Ranked[];
+    }
+
+    const threshold =
+        stripped.length<=5 ? 0.80 : 0.70;
+
+    const best:Ranked[] = [];
+
+    for(const entry of index.entries){
+
+        const name = entry.folded;
+
+        if(!name) continue;
+
+        const length = Math.max(
+            stripped.length,
+            name.length
+        );
+
+        const bound = 1 -
+            Math.abs(stripped.length-name.length) /
+            length;
+
+        if(bound<threshold) continue;
+
+        const score = Number((
+            1-editDistance(stripped,name)/length
+        ).toFixed(6));
+
+        if(score<threshold) continue;
+
+        if(
+            best.length===5 &&
+            score<best[4].score
+        ){
+
+            continue;
+        }
+
+        best.push({entry,score});
+
+        best.sort(compare);
+
+        if(best.length>5){
+
+            best.pop();
+        }
+    }
+
+    return best;
+}
+
+async function extract(text:string,id:string){
+
+    const lines = candidateLines(text);
+
+    const version = await catalogVersion();
+
+    // HYBRID_V541
+    // Exact prefix remains available for full OCR lines.
+
+    const prefixes = lines.map(line=>{
+
+        const words = norm(line.clean)
+            .split(' ')
+            .slice(0,12);
+
+        return words.map(
+            (_,i)=>words.slice(0,i+1).join(' ')
+        ).reverse();
+    });
+
+    const keys = [...new Set(prefixes.flat())];
+
+    const rows = keys.length
+        ? await db().drug.findMany({
+
+            where:{
+                dataVersionId:version.id,
+                isActive:true,
+                nameNormalized:{in:keys}
+            },
+
+            select:{
+                id:true,
+                name:true,
+                nameNormalized:true,
+                registrationNumber:true,
+                strengthText:true
+            },
+
+            orderBy:{id:'asc'}
+        })
+        : [];
+
+    const lookup = new Map<string,HybridProduct[]>();
+
+    for(const row of rows){
+
+        const group = lookup.get(
+            row.nameNormalized
+        ) ?? [];
+
+        group.push(row);
+
+        lookup.set(row.nameNormalized,group);
+    }
+
+    const items:Prisma.PrescriptionItemCreateManyInput[]=[];
+
+    let index:HybridIndex|null=null;
+
+    const suggestions=[];
+
+    // Limit expensive fuzzy lookups per OCR request.
+    let fuzzyQueries=0;
+
+    for(let i=0;i<lines.length;i++){
+
+        const line=lines[i];
+
+        const matched=prefixes[i].find(
+            key=>lookup.has(key)
+        );
+
+        let candidates = matched
+            ? lookup.get(matched)!.map(product=>({
+
+                ...product,
+                score:1,
+                matchMethod:'EXACT_PREFIX'
+            }))
+            : [];
+
+        if(!candidates.length && fuzzyQueries<20){
+
+            const query=line.clean
+                .replace(
+                    /\s+(?:uống|tiêm|ngày|sáng|trưa|chiều|tối)\b.*$/iu,
+                    ''
+                )
+                .trim();
+
+            if(query.length>=3 && query.length<=160){
+
+                fuzzyQueries++;
+
+                index ??= await loadHybridIndex(
+                    version.id
+                );
+
+                const ranked=hybridRank(
+                    query,index
+                );
+
+                // Round-robin products across distinct names,
+                // avoiding one name occupying every slot.
+                const selected=[];
+
+                for(let j=0;j<10;j++){
+
+                    for(const candidate of ranked){
+
+                        const product=
+                            candidate.entry.products[j];
+
+                        if(product && selected.length<10){
+
+                            selected.push({
+
+                                ...product,
+
+                                score:candidate.score,
+
+                                matchMethod:'HYBRID_V541'
+                            });
+                        }
+                    }
+
+                    if(selected.length>=10) break;
+                }
+
+                candidates=selected;
+            }
+        }
+
+        const include =
+            line.numbered || candidates.length>0;
+
+        if(include){
+
+            items.push({
+
+                prescriptionId:id,
+
+                drugNameRaw:line.raw,
+
+                drugName:line.clean.slice(0,300),
+
+                matchStatus:'UNMATCHED',
+
+                isConfirmed:false,
+
+                sortOrder:items.length
+            });
+        }
+
+        suggestions.push({
+
+            lineNumber:line.lineNumber,
+
+            raw:line.raw,
+
+            matchedPrefix:matched??null,
+
+            candidateCount:candidates.length,
+
+            candidates:candidates.slice(0,10)
+                .map(product=>({
+
+                    id:product.id,
+
+                    name:product.name,
+
+                    registrationNumber:
+                        product.registrationNumber,
+
+                    strengthText:
+                        product.strengthText,
+
+                    matchScore:product.score,
+
+                    matchMethod:product.matchMethod
+                })),
+
+            includedAsDraft:include,
+
+            requiresReview:true
+        });
+    }
+
+    return {
+
+        items,
+
+        suggestions,
+
+        version:version.version
+    };
+}
+
 export async function runPrescriptionOcr(request:Request,userId:string,id:string){
   const current=await getOwnedRevision(userId,id);
   const query=new URL(request.url).searchParams;

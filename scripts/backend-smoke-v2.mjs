@@ -1,3 +1,133 @@
+import { performance as v5Clock } from 'node:perf_hooks';
+import { mkdirSync as v5Mkdir, writeFileSync as v5Write } from 'node:fs';
+import { join as v5Join } from 'node:path';
+
+const v5Timings = [];
+
+const v5OriginalFetch = globalThis.fetch;
+
+globalThis.fetch = async (...args) => {
+
+    const started = v5Clock.now();
+
+    const response = await v5OriginalFetch(...args);
+
+    const input = args[0];
+
+    const url = new URL(
+        typeof input === 'string'
+            ? input
+            : input instanceof URL
+                ? input.href
+                : input.url
+    );
+
+    if(
+        url.hostname === '127.0.0.1' ||
+        url.hostname === 'localhost'
+    ){
+
+        v5Timings.push({
+
+            method:
+                args[1]?.method ??
+                input?.method ??
+                'GET',
+
+            route:url.pathname.replace(
+                /\/[a-z0-9]{20,}(?=\/|$)/gi,
+                '/:id'
+            ),
+
+            status:response.status,
+
+            responseHeadersMs:Number(
+                (v5Clock.now()-started).toFixed(2)
+            )
+        });
+    }
+
+    return response;
+};
+
+process.on('exit', code=>{
+
+    try{
+
+        const output = v5Join(
+            process.cwd(),
+            'data',
+            'evaluation',
+            'results',
+            'api_v56_' +
+            new Date().toISOString()
+                .replace(/[:.]/g,'-')
+        );
+
+        v5Mkdir(output,{recursive:true});
+
+        const times=v5Timings
+            .map(row=>row.responseHeadersMs)
+            .sort((a,b)=>a-b);
+
+        const report={
+
+            exitCode:code,
+
+            requestCount:times.length,
+
+            averageMs:times.length
+                ? times.reduce((a,b)=>a+b,0) /
+                    times.length
+                : null,
+
+            p95Ms:times.length
+                ? times[Math.ceil(times.length*0.95)-1]
+                : null,
+
+            requests:v5Timings,
+
+            measurement:
+                'Sequential development smoke test; time to response headers; not a load test'
+        };
+
+        v5Write(
+            v5Join(output,'api_summary.json'),
+            JSON.stringify(report,null,2)
+        );
+
+        console.log(
+            '\n========== API LATENCY V5.6 =========='
+        );
+
+        console.table(v5Timings);
+
+        console.log(
+            'Average response headers ms:',
+            report.averageMs
+        );
+
+        console.log(
+            'P95 response headers ms:',
+            report.p95Ms
+        );
+
+        console.log(
+            'API REPORT:',
+            output
+        );
+
+    }catch(error){
+
+        console.error(
+            'API REPORT ERROR:',
+            error.message
+        );
+
+        process.exitCode=1;
+    }
+});
+
 import assert from 'node:assert/strict';
 import {randomUUID,randomBytes} from 'node:crypto';
 import {unlink,writeFile} from 'node:fs/promises';
