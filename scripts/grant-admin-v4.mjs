@@ -1,0 +1,6 @@
+import pg from 'pg';
+const email=process.argv[2]?.trim().toLowerCase();
+if(!email||!email.includes('@')||process.argv[3]!=='--apply')throw new Error('Usage: node --env-file=.env scripts/grant-admin-v4.mjs EMAIL --apply');
+const url=new URL(process.env.DATABASE_URL||'');if(url.hostname.endsWith('.neon.tech'))url.searchParams.set('sslmode','verify-full');
+const c=new pg.Client({connectionString:url.toString()});
+try{await c.connect();await c.query('BEGIN');const r=await c.query('SELECT id,role,"isActive" FROM users WHERE email=$1 FOR UPDATE',[email]);if(r.rowCount!==1||!r.rows[0].isActive)throw new Error('Active account not found');const u=r.rows[0];if(u.role!=='ADMIN'){await c.query('UPDATE users SET role=$1,"updatedAt"=now() WHERE id=$2',['ADMIN',u.id]);await c.query('INSERT INTO audit_logs(id,action,"entityType","entityId","changeData") VALUES($1,$2,$3,$4,$5)',[crypto.randomUUID(),'LOCAL_GRANT_ADMIN','User',u.id,JSON.stringify({before:u.role,after:'ADMIN',channel:'local-cli'})]);}await c.query('COMMIT');console.log('ADMIN GRANT SUCCESSFUL');}catch(e){await c.query('ROLLBACK').catch(()=>{});console.error('ADMIN GRANT FAILED:',e instanceof Error?e.name:'Error');process.exitCode=1;}finally{await c.end();}
