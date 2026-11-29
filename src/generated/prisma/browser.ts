@@ -117,3 +117,23 @@ export type Feedback = Prisma.FeedbackModel
  * 
  */
 export type PrescriptionContext = Prisma.PrescriptionContextModel
+/**
+ * Model ActiveIngredientAlias
+ * 
+ */
+export type ActiveIngredientAlias = Prisma.ActiveIngredientAliasModel
+/**
+ * Model DataImportBatch
+ * 
+ */
+export type DataImportBatch = Prisma.DataImportBatchModel
+/**
+ * Model DrugClinicalInformation
+ * 
+ */
+export type DrugClinicalInformation = Prisma.DrugClinicalInformationModel
+/**
+ * Model DrugDocument
+ * 
+ */
+export type DrugDocument = Prisma.DrugDocumentModel

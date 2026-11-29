@@ -336,10 +336,10 @@ export type DosageRuleWhereInput = {
   reviewedAt?: Prisma.DateTimeNullableFilter<"DosageRule"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"DosageRule"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DosageRule"> | Date | string
+  alerts?: Prisma.AnalysisAlertListRelationFilter
+  dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
   ingredient?: Prisma.XOR<Prisma.ActiveIngredientScalarRelationFilter, Prisma.ActiveIngredientWhereInput>
   source?: Prisma.XOR<Prisma.DataSourceScalarRelationFilter, Prisma.DataSourceWhereInput>
-  dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
-  alerts?: Prisma.AnalysisAlertListRelationFilter
 }
 
 export type DosageRuleOrderByWithRelationInput = {
@@ -362,10 +362,10 @@ export type DosageRuleOrderByWithRelationInput = {
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  alerts?: Prisma.AnalysisAlertOrderByRelationAggregateInput
+  dataVersion?: Prisma.DataVersionOrderByWithRelationInput
   ingredient?: Prisma.ActiveIngredientOrderByWithRelationInput
   source?: Prisma.DataSourceOrderByWithRelationInput
-  dataVersion?: Prisma.DataVersionOrderByWithRelationInput
-  alerts?: Prisma.AnalysisAlertOrderByRelationAggregateInput
 }
 
 export type DosageRuleWhereUniqueInput = Prisma.AtLeast<{
@@ -391,10 +391,10 @@ export type DosageRuleWhereUniqueInput = Prisma.AtLeast<{
   reviewedAt?: Prisma.DateTimeNullableFilter<"DosageRule"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"DosageRule"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DosageRule"> | Date | string
+  alerts?: Prisma.AnalysisAlertListRelationFilter
+  dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
   ingredient?: Prisma.XOR<Prisma.ActiveIngredientScalarRelationFilter, Prisma.ActiveIngredientWhereInput>
   source?: Prisma.XOR<Prisma.DataSourceScalarRelationFilter, Prisma.DataSourceWhereInput>
-  dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
-  alerts?: Prisma.AnalysisAlertListRelationFilter
 }, "id">
 
 export type DosageRuleOrderByWithAggregationInput = {
@@ -466,10 +466,10 @@ export type DosageRuleCreateInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutDosageRuleInput
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutDosageRulesInput
   ingredient: Prisma.ActiveIngredientCreateNestedOneWithoutDosageRulesInput
   source: Prisma.DataSourceCreateNestedOneWithoutDosageRulesInput
-  dataVersion: Prisma.DataVersionCreateNestedOneWithoutDosageRulesInput
-  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutDosageRuleInput
 }
 
 export type DosageRuleUncheckedCreateInput = {
@@ -512,10 +512,10 @@ export type DosageRuleUpdateInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alerts?: Prisma.AnalysisAlertUpdateManyWithoutDosageRuleNestedInput
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDosageRulesNestedInput
   ingredient?: Prisma.ActiveIngredientUpdateOneRequiredWithoutDosageRulesNestedInput
   source?: Prisma.DataSourceUpdateOneRequiredWithoutDosageRulesNestedInput
-  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDosageRulesNestedInput
-  alerts?: Prisma.AnalysisAlertUpdateManyWithoutDosageRuleNestedInput
 }
 
 export type DosageRuleUncheckedUpdateInput = {
@@ -856,9 +856,9 @@ export type DosageRuleCreateWithoutIngredientInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  source: Prisma.DataSourceCreateNestedOneWithoutDosageRulesInput
-  dataVersion: Prisma.DataVersionCreateNestedOneWithoutDosageRulesInput
   alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutDosageRuleInput
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutDosageRulesInput
+  source: Prisma.DataSourceCreateNestedOneWithoutDosageRulesInput
 }
 
 export type DosageRuleUncheckedCreateWithoutIngredientInput = {
@@ -951,9 +951,9 @@ export type DosageRuleCreateWithoutSourceInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  ingredient: Prisma.ActiveIngredientCreateNestedOneWithoutDosageRulesInput
-  dataVersion: Prisma.DataVersionCreateNestedOneWithoutDosageRulesInput
   alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutDosageRuleInput
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutDosageRulesInput
+  ingredient: Prisma.ActiveIngredientCreateNestedOneWithoutDosageRulesInput
 }
 
 export type DosageRuleUncheckedCreateWithoutSourceInput = {
@@ -1021,9 +1021,9 @@ export type DosageRuleCreateWithoutDataVersionInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutDosageRuleInput
   ingredient: Prisma.ActiveIngredientCreateNestedOneWithoutDosageRulesInput
   source: Prisma.DataSourceCreateNestedOneWithoutDosageRulesInput
-  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutDosageRuleInput
 }
 
 export type DosageRuleUncheckedCreateWithoutDataVersionInput = {
@@ -1091,9 +1091,9 @@ export type DosageRuleCreateWithoutAlertsInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutDosageRulesInput
   ingredient: Prisma.ActiveIngredientCreateNestedOneWithoutDosageRulesInput
   source: Prisma.DataSourceCreateNestedOneWithoutDosageRulesInput
-  dataVersion: Prisma.DataVersionCreateNestedOneWithoutDosageRulesInput
 }
 
 export type DosageRuleUncheckedCreateWithoutAlertsInput = {
@@ -1151,9 +1151,9 @@ export type DosageRuleUpdateWithoutAlertsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDosageRulesNestedInput
   ingredient?: Prisma.ActiveIngredientUpdateOneRequiredWithoutDosageRulesNestedInput
   source?: Prisma.DataSourceUpdateOneRequiredWithoutDosageRulesNestedInput
-  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDosageRulesNestedInput
 }
 
 export type DosageRuleUncheckedUpdateWithoutAlertsInput = {
@@ -1216,9 +1216,9 @@ export type DosageRuleUpdateWithoutIngredientInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  source?: Prisma.DataSourceUpdateOneRequiredWithoutDosageRulesNestedInput
-  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDosageRulesNestedInput
   alerts?: Prisma.AnalysisAlertUpdateManyWithoutDosageRuleNestedInput
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDosageRulesNestedInput
+  source?: Prisma.DataSourceUpdateOneRequiredWithoutDosageRulesNestedInput
 }
 
 export type DosageRuleUncheckedUpdateWithoutIngredientInput = {
@@ -1302,9 +1302,9 @@ export type DosageRuleUpdateWithoutSourceInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  ingredient?: Prisma.ActiveIngredientUpdateOneRequiredWithoutDosageRulesNestedInput
-  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDosageRulesNestedInput
   alerts?: Prisma.AnalysisAlertUpdateManyWithoutDosageRuleNestedInput
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDosageRulesNestedInput
+  ingredient?: Prisma.ActiveIngredientUpdateOneRequiredWithoutDosageRulesNestedInput
 }
 
 export type DosageRuleUncheckedUpdateWithoutSourceInput = {
@@ -1388,9 +1388,9 @@ export type DosageRuleUpdateWithoutDataVersionInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alerts?: Prisma.AnalysisAlertUpdateManyWithoutDosageRuleNestedInput
   ingredient?: Prisma.ActiveIngredientUpdateOneRequiredWithoutDosageRulesNestedInput
   source?: Prisma.DataSourceUpdateOneRequiredWithoutDosageRulesNestedInput
-  alerts?: Prisma.AnalysisAlertUpdateManyWithoutDosageRuleNestedInput
 }
 
 export type DosageRuleUncheckedUpdateWithoutDataVersionInput = {
@@ -1487,10 +1487,10 @@ export type DosageRuleSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  alerts?: boolean | Prisma.DosageRule$alertsArgs<ExtArgs>
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
-  alerts?: boolean | Prisma.DosageRule$alertsArgs<ExtArgs>
   _count?: boolean | Prisma.DosageRuleCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dosageRule"]>
 
@@ -1514,9 +1514,9 @@ export type DosageRuleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dosageRule"]>
 
 export type DosageRuleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1539,9 +1539,9 @@ export type DosageRuleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dosageRule"]>
 
 export type DosageRuleSelectScalar = {
@@ -1568,30 +1568,30 @@ export type DosageRuleSelectScalar = {
 
 export type DosageRuleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ingredientId" | "sourceId" | "dataVersionId" | "indication" | "route" | "dosageForm" | "population" | "minAgeYears" | "maxAgeYears" | "maxSingleDose" | "maxDailyDose" | "doseUnit" | "conditions" | "limitations" | "sourceLocator" | "reviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["dosageRule"]>
 export type DosageRuleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  alerts?: boolean | Prisma.DosageRule$alertsArgs<ExtArgs>
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
-  alerts?: boolean | Prisma.DosageRule$alertsArgs<ExtArgs>
   _count?: boolean | Prisma.DosageRuleCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DosageRuleIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
 }
 export type DosageRuleIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
 }
 
 export type $DosageRulePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "DosageRule"
   objects: {
+    alerts: Prisma.$AnalysisAlertPayload<ExtArgs>[]
+    dataVersion: Prisma.$DataVersionPayload<ExtArgs>
     ingredient: Prisma.$ActiveIngredientPayload<ExtArgs>
     source: Prisma.$DataSourcePayload<ExtArgs>
-    dataVersion: Prisma.$DataVersionPayload<ExtArgs>
-    alerts: Prisma.$AnalysisAlertPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2007,10 +2007,10 @@ readonly fields: DosageRuleFieldRefs;
  */
 export interface Prisma__DosageRuleClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  alerts<T extends Prisma.DosageRule$alertsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DosageRule$alertsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalysisAlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dataVersion<T extends Prisma.DataVersionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DataVersionDefaultArgs<ExtArgs>>): Prisma.Prisma__DataVersionClient<runtime.Types.Result.GetResult<Prisma.$DataVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   ingredient<T extends Prisma.ActiveIngredientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ActiveIngredientDefaultArgs<ExtArgs>>): Prisma.Prisma__ActiveIngredientClient<runtime.Types.Result.GetResult<Prisma.$ActiveIngredientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   source<T extends Prisma.DataSourceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DataSourceDefaultArgs<ExtArgs>>): Prisma.Prisma__DataSourceClient<runtime.Types.Result.GetResult<Prisma.$DataSourcePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  dataVersion<T extends Prisma.DataVersionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DataVersionDefaultArgs<ExtArgs>>): Prisma.Prisma__DataVersionClient<runtime.Types.Result.GetResult<Prisma.$DataVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  alerts<T extends Prisma.DosageRule$alertsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DosageRule$alertsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalysisAlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

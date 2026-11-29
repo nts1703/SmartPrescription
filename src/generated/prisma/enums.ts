@@ -94,3 +94,47 @@ export const FeedbackStatus = {
 } as const
 
 export type FeedbackStatus = (typeof FeedbackStatus)[keyof typeof FeedbackStatus]
+
+
+export const ClinicalReviewStatus = {
+  UNREVIEWED: 'UNREVIEWED',
+  NEEDS_REVIEW: 'NEEDS_REVIEW',
+  VERIFIED: 'VERIFIED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type ClinicalReviewStatus = (typeof ClinicalReviewStatus)[keyof typeof ClinicalReviewStatus]
+
+
+export const DataImportStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  PARTIAL: 'PARTIAL',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type DataImportStatus = (typeof DataImportStatus)[keyof typeof DataImportStatus]
+
+
+export const DrugDocumentType = {
+  PACKAGE_INSERT: 'PACKAGE_INSERT',
+  PRODUCT_LABEL: 'PRODUCT_LABEL',
+  REGISTRATION_DOCUMENT: 'REGISTRATION_DOCUMENT',
+  PRODUCT_MONOGRAPH: 'PRODUCT_MONOGRAPH',
+  OTHER: 'OTHER'
+} as const
+
+export type DrugDocumentType = (typeof DrugDocumentType)[keyof typeof DrugDocumentType]
+
+
+export const IngredientMappingStatus = {
+  UNMAPPED: 'UNMAPPED',
+  PARTIAL: 'PARTIAL',
+  MAPPED: 'MAPPED',
+  NEEDS_REVIEW: 'NEEDS_REVIEW',
+  VERIFIED: 'VERIFIED'
+} as const
+
+export type IngredientMappingStatus = (typeof IngredientMappingStatus)[keyof typeof IngredientMappingStatus]

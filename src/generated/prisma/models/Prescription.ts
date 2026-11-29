@@ -284,12 +284,12 @@ export type PrescriptionWhereInput = {
   confirmedRevision?: Prisma.IntNullableFilter<"Prescription"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
-  profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
-  items?: Prisma.PrescriptionItemListRelationFilter
-  ocrResults?: Prisma.OcrResultListRelationFilter
   analysisResults?: Prisma.AnalysisResultListRelationFilter
-  contextItems?: Prisma.PrescriptionContextListRelationFilter
+  ocrResults?: Prisma.OcrResultListRelationFilter
   usedBy?: Prisma.PrescriptionContextListRelationFilter
+  contextItems?: Prisma.PrescriptionContextListRelationFilter
+  items?: Prisma.PrescriptionItemListRelationFilter
+  profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
 }
 
 export type PrescriptionOrderByWithRelationInput = {
@@ -306,12 +306,12 @@ export type PrescriptionOrderByWithRelationInput = {
   confirmedRevision?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  profile?: Prisma.ProfileOrderByWithRelationInput
-  items?: Prisma.PrescriptionItemOrderByRelationAggregateInput
-  ocrResults?: Prisma.OcrResultOrderByRelationAggregateInput
   analysisResults?: Prisma.AnalysisResultOrderByRelationAggregateInput
-  contextItems?: Prisma.PrescriptionContextOrderByRelationAggregateInput
+  ocrResults?: Prisma.OcrResultOrderByRelationAggregateInput
   usedBy?: Prisma.PrescriptionContextOrderByRelationAggregateInput
+  contextItems?: Prisma.PrescriptionContextOrderByRelationAggregateInput
+  items?: Prisma.PrescriptionItemOrderByRelationAggregateInput
+  profile?: Prisma.ProfileOrderByWithRelationInput
 }
 
 export type PrescriptionWhereUniqueInput = Prisma.AtLeast<{
@@ -331,12 +331,12 @@ export type PrescriptionWhereUniqueInput = Prisma.AtLeast<{
   confirmedRevision?: Prisma.IntNullableFilter<"Prescription"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
-  profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
-  items?: Prisma.PrescriptionItemListRelationFilter
-  ocrResults?: Prisma.OcrResultListRelationFilter
   analysisResults?: Prisma.AnalysisResultListRelationFilter
-  contextItems?: Prisma.PrescriptionContextListRelationFilter
+  ocrResults?: Prisma.OcrResultListRelationFilter
   usedBy?: Prisma.PrescriptionContextListRelationFilter
+  contextItems?: Prisma.PrescriptionContextListRelationFilter
+  items?: Prisma.PrescriptionItemListRelationFilter
+  profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
 }, "id">
 
 export type PrescriptionOrderByWithAggregationInput = {
@@ -392,12 +392,12 @@ export type PrescriptionCreateInput = {
   confirmedRevision?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  profile: Prisma.ProfileCreateNestedOneWithoutPrescriptionsInput
-  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
-  ocrResults?: Prisma.OcrResultCreateNestedManyWithoutPrescriptionInput
   analysisResults?: Prisma.AnalysisResultCreateNestedManyWithoutPrescriptionInput
-  contextItems?: Prisma.PrescriptionContextCreateNestedManyWithoutPrescriptionInput
+  ocrResults?: Prisma.OcrResultCreateNestedManyWithoutPrescriptionInput
   usedBy?: Prisma.PrescriptionContextCreateNestedManyWithoutExistingPrescriptionInput
+  contextItems?: Prisma.PrescriptionContextCreateNestedManyWithoutPrescriptionInput
+  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
+  profile: Prisma.ProfileCreateNestedOneWithoutPrescriptionsInput
 }
 
 export type PrescriptionUncheckedCreateInput = {
@@ -414,11 +414,11 @@ export type PrescriptionUncheckedCreateInput = {
   confirmedRevision?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
-  ocrResults?: Prisma.OcrResultUncheckedCreateNestedManyWithoutPrescriptionInput
   analysisResults?: Prisma.AnalysisResultUncheckedCreateNestedManyWithoutPrescriptionInput
-  contextItems?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput
+  ocrResults?: Prisma.OcrResultUncheckedCreateNestedManyWithoutPrescriptionInput
   usedBy?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutExistingPrescriptionInput
+  contextItems?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput
+  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
 }
 
 export type PrescriptionUpdateInput = {
@@ -434,12 +434,12 @@ export type PrescriptionUpdateInput = {
   confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  profile?: Prisma.ProfileUpdateOneRequiredWithoutPrescriptionsNestedInput
-  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
-  ocrResults?: Prisma.OcrResultUpdateManyWithoutPrescriptionNestedInput
   analysisResults?: Prisma.AnalysisResultUpdateManyWithoutPrescriptionNestedInput
-  contextItems?: Prisma.PrescriptionContextUpdateManyWithoutPrescriptionNestedInput
+  ocrResults?: Prisma.OcrResultUpdateManyWithoutPrescriptionNestedInput
   usedBy?: Prisma.PrescriptionContextUpdateManyWithoutExistingPrescriptionNestedInput
+  contextItems?: Prisma.PrescriptionContextUpdateManyWithoutPrescriptionNestedInput
+  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutPrescriptionsNestedInput
 }
 
 export type PrescriptionUncheckedUpdateInput = {
@@ -456,11 +456,11 @@ export type PrescriptionUncheckedUpdateInput = {
   confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
-  ocrResults?: Prisma.OcrResultUncheckedUpdateManyWithoutPrescriptionNestedInput
   analysisResults?: Prisma.AnalysisResultUncheckedUpdateManyWithoutPrescriptionNestedInput
-  contextItems?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput
+  ocrResults?: Prisma.OcrResultUncheckedUpdateManyWithoutPrescriptionNestedInput
   usedBy?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutExistingPrescriptionNestedInput
+  contextItems?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput
+  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
 }
 
 export type PrescriptionCreateManyInput = {
@@ -687,24 +687,16 @@ export type PrescriptionUpdateOneRequiredWithoutAnalysisResultsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PrescriptionUpdateToOneWithWhereWithoutAnalysisResultsInput, Prisma.PrescriptionUpdateWithoutAnalysisResultsInput>, Prisma.PrescriptionUncheckedUpdateWithoutAnalysisResultsInput>
 }
 
-export type PrescriptionCreateNestedOneWithoutContextItemsInput = {
-  create?: Prisma.XOR<Prisma.PrescriptionCreateWithoutContextItemsInput, Prisma.PrescriptionUncheckedCreateWithoutContextItemsInput>
-  connectOrCreate?: Prisma.PrescriptionCreateOrConnectWithoutContextItemsInput
-  connect?: Prisma.PrescriptionWhereUniqueInput
-}
-
 export type PrescriptionCreateNestedOneWithoutUsedByInput = {
   create?: Prisma.XOR<Prisma.PrescriptionCreateWithoutUsedByInput, Prisma.PrescriptionUncheckedCreateWithoutUsedByInput>
   connectOrCreate?: Prisma.PrescriptionCreateOrConnectWithoutUsedByInput
   connect?: Prisma.PrescriptionWhereUniqueInput
 }
 
-export type PrescriptionUpdateOneRequiredWithoutContextItemsNestedInput = {
+export type PrescriptionCreateNestedOneWithoutContextItemsInput = {
   create?: Prisma.XOR<Prisma.PrescriptionCreateWithoutContextItemsInput, Prisma.PrescriptionUncheckedCreateWithoutContextItemsInput>
   connectOrCreate?: Prisma.PrescriptionCreateOrConnectWithoutContextItemsInput
-  upsert?: Prisma.PrescriptionUpsertWithoutContextItemsInput
   connect?: Prisma.PrescriptionWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.PrescriptionUpdateToOneWithWhereWithoutContextItemsInput, Prisma.PrescriptionUpdateWithoutContextItemsInput>, Prisma.PrescriptionUncheckedUpdateWithoutContextItemsInput>
 }
 
 export type PrescriptionUpdateOneRequiredWithoutUsedByNestedInput = {
@@ -713,6 +705,14 @@ export type PrescriptionUpdateOneRequiredWithoutUsedByNestedInput = {
   upsert?: Prisma.PrescriptionUpsertWithoutUsedByInput
   connect?: Prisma.PrescriptionWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PrescriptionUpdateToOneWithWhereWithoutUsedByInput, Prisma.PrescriptionUpdateWithoutUsedByInput>, Prisma.PrescriptionUncheckedUpdateWithoutUsedByInput>
+}
+
+export type PrescriptionUpdateOneRequiredWithoutContextItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.PrescriptionCreateWithoutContextItemsInput, Prisma.PrescriptionUncheckedCreateWithoutContextItemsInput>
+  connectOrCreate?: Prisma.PrescriptionCreateOrConnectWithoutContextItemsInput
+  upsert?: Prisma.PrescriptionUpsertWithoutContextItemsInput
+  connect?: Prisma.PrescriptionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PrescriptionUpdateToOneWithWhereWithoutContextItemsInput, Prisma.PrescriptionUpdateWithoutContextItemsInput>, Prisma.PrescriptionUncheckedUpdateWithoutContextItemsInput>
 }
 
 export type PrescriptionCreateWithoutProfileInput = {
@@ -728,11 +728,11 @@ export type PrescriptionCreateWithoutProfileInput = {
   confirmedRevision?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
-  ocrResults?: Prisma.OcrResultCreateNestedManyWithoutPrescriptionInput
   analysisResults?: Prisma.AnalysisResultCreateNestedManyWithoutPrescriptionInput
-  contextItems?: Prisma.PrescriptionContextCreateNestedManyWithoutPrescriptionInput
+  ocrResults?: Prisma.OcrResultCreateNestedManyWithoutPrescriptionInput
   usedBy?: Prisma.PrescriptionContextCreateNestedManyWithoutExistingPrescriptionInput
+  contextItems?: Prisma.PrescriptionContextCreateNestedManyWithoutPrescriptionInput
+  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
 }
 
 export type PrescriptionUncheckedCreateWithoutProfileInput = {
@@ -748,11 +748,11 @@ export type PrescriptionUncheckedCreateWithoutProfileInput = {
   confirmedRevision?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
-  ocrResults?: Prisma.OcrResultUncheckedCreateNestedManyWithoutPrescriptionInput
   analysisResults?: Prisma.AnalysisResultUncheckedCreateNestedManyWithoutPrescriptionInput
-  contextItems?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput
+  ocrResults?: Prisma.OcrResultUncheckedCreateNestedManyWithoutPrescriptionInput
   usedBy?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutExistingPrescriptionInput
+  contextItems?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput
+  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
 }
 
 export type PrescriptionCreateOrConnectWithoutProfileInput = {
@@ -813,11 +813,11 @@ export type PrescriptionCreateWithoutItemsInput = {
   confirmedRevision?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  profile: Prisma.ProfileCreateNestedOneWithoutPrescriptionsInput
-  ocrResults?: Prisma.OcrResultCreateNestedManyWithoutPrescriptionInput
   analysisResults?: Prisma.AnalysisResultCreateNestedManyWithoutPrescriptionInput
-  contextItems?: Prisma.PrescriptionContextCreateNestedManyWithoutPrescriptionInput
+  ocrResults?: Prisma.OcrResultCreateNestedManyWithoutPrescriptionInput
   usedBy?: Prisma.PrescriptionContextCreateNestedManyWithoutExistingPrescriptionInput
+  contextItems?: Prisma.PrescriptionContextCreateNestedManyWithoutPrescriptionInput
+  profile: Prisma.ProfileCreateNestedOneWithoutPrescriptionsInput
 }
 
 export type PrescriptionUncheckedCreateWithoutItemsInput = {
@@ -834,10 +834,10 @@ export type PrescriptionUncheckedCreateWithoutItemsInput = {
   confirmedRevision?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  ocrResults?: Prisma.OcrResultUncheckedCreateNestedManyWithoutPrescriptionInput
   analysisResults?: Prisma.AnalysisResultUncheckedCreateNestedManyWithoutPrescriptionInput
-  contextItems?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput
+  ocrResults?: Prisma.OcrResultUncheckedCreateNestedManyWithoutPrescriptionInput
   usedBy?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutExistingPrescriptionInput
+  contextItems?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput
 }
 
 export type PrescriptionCreateOrConnectWithoutItemsInput = {
@@ -869,11 +869,11 @@ export type PrescriptionUpdateWithoutItemsInput = {
   confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  profile?: Prisma.ProfileUpdateOneRequiredWithoutPrescriptionsNestedInput
-  ocrResults?: Prisma.OcrResultUpdateManyWithoutPrescriptionNestedInput
   analysisResults?: Prisma.AnalysisResultUpdateManyWithoutPrescriptionNestedInput
-  contextItems?: Prisma.PrescriptionContextUpdateManyWithoutPrescriptionNestedInput
+  ocrResults?: Prisma.OcrResultUpdateManyWithoutPrescriptionNestedInput
   usedBy?: Prisma.PrescriptionContextUpdateManyWithoutExistingPrescriptionNestedInput
+  contextItems?: Prisma.PrescriptionContextUpdateManyWithoutPrescriptionNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutPrescriptionsNestedInput
 }
 
 export type PrescriptionUncheckedUpdateWithoutItemsInput = {
@@ -890,10 +890,10 @@ export type PrescriptionUncheckedUpdateWithoutItemsInput = {
   confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  ocrResults?: Prisma.OcrResultUncheckedUpdateManyWithoutPrescriptionNestedInput
   analysisResults?: Prisma.AnalysisResultUncheckedUpdateManyWithoutPrescriptionNestedInput
-  contextItems?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput
+  ocrResults?: Prisma.OcrResultUncheckedUpdateManyWithoutPrescriptionNestedInput
   usedBy?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutExistingPrescriptionNestedInput
+  contextItems?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput
 }
 
 export type PrescriptionCreateWithoutOcrResultsInput = {
@@ -909,11 +909,11 @@ export type PrescriptionCreateWithoutOcrResultsInput = {
   confirmedRevision?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  profile: Prisma.ProfileCreateNestedOneWithoutPrescriptionsInput
-  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
   analysisResults?: Prisma.AnalysisResultCreateNestedManyWithoutPrescriptionInput
-  contextItems?: Prisma.PrescriptionContextCreateNestedManyWithoutPrescriptionInput
   usedBy?: Prisma.PrescriptionContextCreateNestedManyWithoutExistingPrescriptionInput
+  contextItems?: Prisma.PrescriptionContextCreateNestedManyWithoutPrescriptionInput
+  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
+  profile: Prisma.ProfileCreateNestedOneWithoutPrescriptionsInput
 }
 
 export type PrescriptionUncheckedCreateWithoutOcrResultsInput = {
@@ -930,10 +930,10 @@ export type PrescriptionUncheckedCreateWithoutOcrResultsInput = {
   confirmedRevision?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
   analysisResults?: Prisma.AnalysisResultUncheckedCreateNestedManyWithoutPrescriptionInput
-  contextItems?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput
   usedBy?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutExistingPrescriptionInput
+  contextItems?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput
+  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
 }
 
 export type PrescriptionCreateOrConnectWithoutOcrResultsInput = {
@@ -965,11 +965,11 @@ export type PrescriptionUpdateWithoutOcrResultsInput = {
   confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  profile?: Prisma.ProfileUpdateOneRequiredWithoutPrescriptionsNestedInput
-  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
   analysisResults?: Prisma.AnalysisResultUpdateManyWithoutPrescriptionNestedInput
-  contextItems?: Prisma.PrescriptionContextUpdateManyWithoutPrescriptionNestedInput
   usedBy?: Prisma.PrescriptionContextUpdateManyWithoutExistingPrescriptionNestedInput
+  contextItems?: Prisma.PrescriptionContextUpdateManyWithoutPrescriptionNestedInput
+  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutPrescriptionsNestedInput
 }
 
 export type PrescriptionUncheckedUpdateWithoutOcrResultsInput = {
@@ -986,10 +986,10 @@ export type PrescriptionUncheckedUpdateWithoutOcrResultsInput = {
   confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
   analysisResults?: Prisma.AnalysisResultUncheckedUpdateManyWithoutPrescriptionNestedInput
-  contextItems?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput
   usedBy?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutExistingPrescriptionNestedInput
+  contextItems?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput
+  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
 }
 
 export type PrescriptionCreateWithoutAnalysisResultsInput = {
@@ -1005,11 +1005,11 @@ export type PrescriptionCreateWithoutAnalysisResultsInput = {
   confirmedRevision?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  profile: Prisma.ProfileCreateNestedOneWithoutPrescriptionsInput
-  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
   ocrResults?: Prisma.OcrResultCreateNestedManyWithoutPrescriptionInput
-  contextItems?: Prisma.PrescriptionContextCreateNestedManyWithoutPrescriptionInput
   usedBy?: Prisma.PrescriptionContextCreateNestedManyWithoutExistingPrescriptionInput
+  contextItems?: Prisma.PrescriptionContextCreateNestedManyWithoutPrescriptionInput
+  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
+  profile: Prisma.ProfileCreateNestedOneWithoutPrescriptionsInput
 }
 
 export type PrescriptionUncheckedCreateWithoutAnalysisResultsInput = {
@@ -1026,10 +1026,10 @@ export type PrescriptionUncheckedCreateWithoutAnalysisResultsInput = {
   confirmedRevision?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
   ocrResults?: Prisma.OcrResultUncheckedCreateNestedManyWithoutPrescriptionInput
-  contextItems?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput
   usedBy?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutExistingPrescriptionInput
+  contextItems?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput
+  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
 }
 
 export type PrescriptionCreateOrConnectWithoutAnalysisResultsInput = {
@@ -1061,11 +1061,11 @@ export type PrescriptionUpdateWithoutAnalysisResultsInput = {
   confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  profile?: Prisma.ProfileUpdateOneRequiredWithoutPrescriptionsNestedInput
-  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
   ocrResults?: Prisma.OcrResultUpdateManyWithoutPrescriptionNestedInput
-  contextItems?: Prisma.PrescriptionContextUpdateManyWithoutPrescriptionNestedInput
   usedBy?: Prisma.PrescriptionContextUpdateManyWithoutExistingPrescriptionNestedInput
+  contextItems?: Prisma.PrescriptionContextUpdateManyWithoutPrescriptionNestedInput
+  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutPrescriptionsNestedInput
 }
 
 export type PrescriptionUncheckedUpdateWithoutAnalysisResultsInput = {
@@ -1082,55 +1082,10 @@ export type PrescriptionUncheckedUpdateWithoutAnalysisResultsInput = {
   confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
   ocrResults?: Prisma.OcrResultUncheckedUpdateManyWithoutPrescriptionNestedInput
-  contextItems?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput
   usedBy?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutExistingPrescriptionNestedInput
-}
-
-export type PrescriptionCreateWithoutContextItemsInput = {
-  id?: string
-  title?: string | null
-  prescriptionDate?: Date | string | null
-  hospitalName?: string | null
-  doctorName?: string | null
-  imageKey?: string | null
-  status?: $Enums.PrescriptionStatus
-  revision?: number
-  confirmedAt?: Date | string | null
-  confirmedRevision?: number | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  profile: Prisma.ProfileCreateNestedOneWithoutPrescriptionsInput
-  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
-  ocrResults?: Prisma.OcrResultCreateNestedManyWithoutPrescriptionInput
-  analysisResults?: Prisma.AnalysisResultCreateNestedManyWithoutPrescriptionInput
-  usedBy?: Prisma.PrescriptionContextCreateNestedManyWithoutExistingPrescriptionInput
-}
-
-export type PrescriptionUncheckedCreateWithoutContextItemsInput = {
-  id?: string
-  profileId: string
-  title?: string | null
-  prescriptionDate?: Date | string | null
-  hospitalName?: string | null
-  doctorName?: string | null
-  imageKey?: string | null
-  status?: $Enums.PrescriptionStatus
-  revision?: number
-  confirmedAt?: Date | string | null
-  confirmedRevision?: number | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
-  ocrResults?: Prisma.OcrResultUncheckedCreateNestedManyWithoutPrescriptionInput
-  analysisResults?: Prisma.AnalysisResultUncheckedCreateNestedManyWithoutPrescriptionInput
-  usedBy?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutExistingPrescriptionInput
-}
-
-export type PrescriptionCreateOrConnectWithoutContextItemsInput = {
-  where: Prisma.PrescriptionWhereUniqueInput
-  create: Prisma.XOR<Prisma.PrescriptionCreateWithoutContextItemsInput, Prisma.PrescriptionUncheckedCreateWithoutContextItemsInput>
+  contextItems?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput
+  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
 }
 
 export type PrescriptionCreateWithoutUsedByInput = {
@@ -1146,11 +1101,11 @@ export type PrescriptionCreateWithoutUsedByInput = {
   confirmedRevision?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  profile: Prisma.ProfileCreateNestedOneWithoutPrescriptionsInput
-  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
-  ocrResults?: Prisma.OcrResultCreateNestedManyWithoutPrescriptionInput
   analysisResults?: Prisma.AnalysisResultCreateNestedManyWithoutPrescriptionInput
+  ocrResults?: Prisma.OcrResultCreateNestedManyWithoutPrescriptionInput
   contextItems?: Prisma.PrescriptionContextCreateNestedManyWithoutPrescriptionInput
+  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
+  profile: Prisma.ProfileCreateNestedOneWithoutPrescriptionsInput
 }
 
 export type PrescriptionUncheckedCreateWithoutUsedByInput = {
@@ -1167,10 +1122,10 @@ export type PrescriptionUncheckedCreateWithoutUsedByInput = {
   confirmedRevision?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
-  ocrResults?: Prisma.OcrResultUncheckedCreateNestedManyWithoutPrescriptionInput
   analysisResults?: Prisma.AnalysisResultUncheckedCreateNestedManyWithoutPrescriptionInput
+  ocrResults?: Prisma.OcrResultUncheckedCreateNestedManyWithoutPrescriptionInput
   contextItems?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput
+  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
 }
 
 export type PrescriptionCreateOrConnectWithoutUsedByInput = {
@@ -1178,55 +1133,49 @@ export type PrescriptionCreateOrConnectWithoutUsedByInput = {
   create: Prisma.XOR<Prisma.PrescriptionCreateWithoutUsedByInput, Prisma.PrescriptionUncheckedCreateWithoutUsedByInput>
 }
 
-export type PrescriptionUpsertWithoutContextItemsInput = {
-  update: Prisma.XOR<Prisma.PrescriptionUpdateWithoutContextItemsInput, Prisma.PrescriptionUncheckedUpdateWithoutContextItemsInput>
+export type PrescriptionCreateWithoutContextItemsInput = {
+  id?: string
+  title?: string | null
+  prescriptionDate?: Date | string | null
+  hospitalName?: string | null
+  doctorName?: string | null
+  imageKey?: string | null
+  status?: $Enums.PrescriptionStatus
+  revision?: number
+  confirmedAt?: Date | string | null
+  confirmedRevision?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  analysisResults?: Prisma.AnalysisResultCreateNestedManyWithoutPrescriptionInput
+  ocrResults?: Prisma.OcrResultCreateNestedManyWithoutPrescriptionInput
+  usedBy?: Prisma.PrescriptionContextCreateNestedManyWithoutExistingPrescriptionInput
+  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
+  profile: Prisma.ProfileCreateNestedOneWithoutPrescriptionsInput
+}
+
+export type PrescriptionUncheckedCreateWithoutContextItemsInput = {
+  id?: string
+  profileId: string
+  title?: string | null
+  prescriptionDate?: Date | string | null
+  hospitalName?: string | null
+  doctorName?: string | null
+  imageKey?: string | null
+  status?: $Enums.PrescriptionStatus
+  revision?: number
+  confirmedAt?: Date | string | null
+  confirmedRevision?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  analysisResults?: Prisma.AnalysisResultUncheckedCreateNestedManyWithoutPrescriptionInput
+  ocrResults?: Prisma.OcrResultUncheckedCreateNestedManyWithoutPrescriptionInput
+  usedBy?: Prisma.PrescriptionContextUncheckedCreateNestedManyWithoutExistingPrescriptionInput
+  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
+}
+
+export type PrescriptionCreateOrConnectWithoutContextItemsInput = {
+  where: Prisma.PrescriptionWhereUniqueInput
   create: Prisma.XOR<Prisma.PrescriptionCreateWithoutContextItemsInput, Prisma.PrescriptionUncheckedCreateWithoutContextItemsInput>
-  where?: Prisma.PrescriptionWhereInput
-}
-
-export type PrescriptionUpdateToOneWithWhereWithoutContextItemsInput = {
-  where?: Prisma.PrescriptionWhereInput
-  data: Prisma.XOR<Prisma.PrescriptionUpdateWithoutContextItemsInput, Prisma.PrescriptionUncheckedUpdateWithoutContextItemsInput>
-}
-
-export type PrescriptionUpdateWithoutContextItemsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  prescriptionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  hospitalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  doctorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
-  revision?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  profile?: Prisma.ProfileUpdateOneRequiredWithoutPrescriptionsNestedInput
-  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
-  ocrResults?: Prisma.OcrResultUpdateManyWithoutPrescriptionNestedInput
-  analysisResults?: Prisma.AnalysisResultUpdateManyWithoutPrescriptionNestedInput
-  usedBy?: Prisma.PrescriptionContextUpdateManyWithoutExistingPrescriptionNestedInput
-}
-
-export type PrescriptionUncheckedUpdateWithoutContextItemsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  profileId?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  prescriptionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  hospitalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  doctorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
-  revision?: Prisma.IntFieldUpdateOperationsInput | number
-  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
-  ocrResults?: Prisma.OcrResultUncheckedUpdateManyWithoutPrescriptionNestedInput
-  analysisResults?: Prisma.AnalysisResultUncheckedUpdateManyWithoutPrescriptionNestedInput
-  usedBy?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutExistingPrescriptionNestedInput
 }
 
 export type PrescriptionUpsertWithoutUsedByInput = {
@@ -1253,11 +1202,11 @@ export type PrescriptionUpdateWithoutUsedByInput = {
   confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  profile?: Prisma.ProfileUpdateOneRequiredWithoutPrescriptionsNestedInput
-  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
-  ocrResults?: Prisma.OcrResultUpdateManyWithoutPrescriptionNestedInput
   analysisResults?: Prisma.AnalysisResultUpdateManyWithoutPrescriptionNestedInput
+  ocrResults?: Prisma.OcrResultUpdateManyWithoutPrescriptionNestedInput
   contextItems?: Prisma.PrescriptionContextUpdateManyWithoutPrescriptionNestedInput
+  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutPrescriptionsNestedInput
 }
 
 export type PrescriptionUncheckedUpdateWithoutUsedByInput = {
@@ -1274,10 +1223,61 @@ export type PrescriptionUncheckedUpdateWithoutUsedByInput = {
   confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
-  ocrResults?: Prisma.OcrResultUncheckedUpdateManyWithoutPrescriptionNestedInput
   analysisResults?: Prisma.AnalysisResultUncheckedUpdateManyWithoutPrescriptionNestedInput
+  ocrResults?: Prisma.OcrResultUncheckedUpdateManyWithoutPrescriptionNestedInput
   contextItems?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput
+  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
+}
+
+export type PrescriptionUpsertWithoutContextItemsInput = {
+  update: Prisma.XOR<Prisma.PrescriptionUpdateWithoutContextItemsInput, Prisma.PrescriptionUncheckedUpdateWithoutContextItemsInput>
+  create: Prisma.XOR<Prisma.PrescriptionCreateWithoutContextItemsInput, Prisma.PrescriptionUncheckedCreateWithoutContextItemsInput>
+  where?: Prisma.PrescriptionWhereInput
+}
+
+export type PrescriptionUpdateToOneWithWhereWithoutContextItemsInput = {
+  where?: Prisma.PrescriptionWhereInput
+  data: Prisma.XOR<Prisma.PrescriptionUpdateWithoutContextItemsInput, Prisma.PrescriptionUncheckedUpdateWithoutContextItemsInput>
+}
+
+export type PrescriptionUpdateWithoutContextItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hospitalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  doctorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  analysisResults?: Prisma.AnalysisResultUpdateManyWithoutPrescriptionNestedInput
+  ocrResults?: Prisma.OcrResultUpdateManyWithoutPrescriptionNestedInput
+  usedBy?: Prisma.PrescriptionContextUpdateManyWithoutExistingPrescriptionNestedInput
+  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutPrescriptionsNestedInput
+}
+
+export type PrescriptionUncheckedUpdateWithoutContextItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  profileId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hospitalName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  doctorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  analysisResults?: Prisma.AnalysisResultUncheckedUpdateManyWithoutPrescriptionNestedInput
+  ocrResults?: Prisma.OcrResultUncheckedUpdateManyWithoutPrescriptionNestedInput
+  usedBy?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutExistingPrescriptionNestedInput
+  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
 }
 
 export type PrescriptionCreateManyProfileInput = {
@@ -1308,11 +1308,11 @@ export type PrescriptionUpdateWithoutProfileInput = {
   confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
-  ocrResults?: Prisma.OcrResultUpdateManyWithoutPrescriptionNestedInput
   analysisResults?: Prisma.AnalysisResultUpdateManyWithoutPrescriptionNestedInput
-  contextItems?: Prisma.PrescriptionContextUpdateManyWithoutPrescriptionNestedInput
+  ocrResults?: Prisma.OcrResultUpdateManyWithoutPrescriptionNestedInput
   usedBy?: Prisma.PrescriptionContextUpdateManyWithoutExistingPrescriptionNestedInput
+  contextItems?: Prisma.PrescriptionContextUpdateManyWithoutPrescriptionNestedInput
+  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
 }
 
 export type PrescriptionUncheckedUpdateWithoutProfileInput = {
@@ -1328,11 +1328,11 @@ export type PrescriptionUncheckedUpdateWithoutProfileInput = {
   confirmedRevision?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
-  ocrResults?: Prisma.OcrResultUncheckedUpdateManyWithoutPrescriptionNestedInput
   analysisResults?: Prisma.AnalysisResultUncheckedUpdateManyWithoutPrescriptionNestedInput
-  contextItems?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput
+  ocrResults?: Prisma.OcrResultUncheckedUpdateManyWithoutPrescriptionNestedInput
   usedBy?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutExistingPrescriptionNestedInput
+  contextItems?: Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput
+  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
 }
 
 export type PrescriptionUncheckedUpdateManyWithoutProfileInput = {
@@ -1356,19 +1356,19 @@ export type PrescriptionUncheckedUpdateManyWithoutProfileInput = {
  */
 
 export type PrescriptionCountOutputType = {
-  items: number
-  ocrResults: number
   analysisResults: number
-  contextItems: number
+  ocrResults: number
   usedBy: number
+  contextItems: number
+  items: number
 }
 
 export type PrescriptionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  items?: boolean | PrescriptionCountOutputTypeCountItemsArgs
-  ocrResults?: boolean | PrescriptionCountOutputTypeCountOcrResultsArgs
   analysisResults?: boolean | PrescriptionCountOutputTypeCountAnalysisResultsArgs
-  contextItems?: boolean | PrescriptionCountOutputTypeCountContextItemsArgs
+  ocrResults?: boolean | PrescriptionCountOutputTypeCountOcrResultsArgs
   usedBy?: boolean | PrescriptionCountOutputTypeCountUsedByArgs
+  contextItems?: boolean | PrescriptionCountOutputTypeCountContextItemsArgs
+  items?: boolean | PrescriptionCountOutputTypeCountItemsArgs
 }
 
 /**
@@ -1384,8 +1384,8 @@ export type PrescriptionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types
 /**
  * PrescriptionCountOutputType without action
  */
-export type PrescriptionCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PrescriptionItemWhereInput
+export type PrescriptionCountOutputTypeCountAnalysisResultsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AnalysisResultWhereInput
 }
 
 /**
@@ -1398,8 +1398,8 @@ export type PrescriptionCountOutputTypeCountOcrResultsArgs<ExtArgs extends runti
 /**
  * PrescriptionCountOutputType without action
  */
-export type PrescriptionCountOutputTypeCountAnalysisResultsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.AnalysisResultWhereInput
+export type PrescriptionCountOutputTypeCountUsedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PrescriptionContextWhereInput
 }
 
 /**
@@ -1412,8 +1412,8 @@ export type PrescriptionCountOutputTypeCountContextItemsArgs<ExtArgs extends run
 /**
  * PrescriptionCountOutputType without action
  */
-export type PrescriptionCountOutputTypeCountUsedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.PrescriptionContextWhereInput
+export type PrescriptionCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PrescriptionItemWhereInput
 }
 
 
@@ -1431,12 +1431,12 @@ export type PrescriptionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   confirmedRevision?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
-  items?: boolean | Prisma.Prescription$itemsArgs<ExtArgs>
-  ocrResults?: boolean | Prisma.Prescription$ocrResultsArgs<ExtArgs>
   analysisResults?: boolean | Prisma.Prescription$analysisResultsArgs<ExtArgs>
-  contextItems?: boolean | Prisma.Prescription$contextItemsArgs<ExtArgs>
+  ocrResults?: boolean | Prisma.Prescription$ocrResultsArgs<ExtArgs>
   usedBy?: boolean | Prisma.Prescription$usedByArgs<ExtArgs>
+  contextItems?: boolean | Prisma.Prescription$contextItemsArgs<ExtArgs>
+  items?: boolean | Prisma.Prescription$itemsArgs<ExtArgs>
+  profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.PrescriptionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["prescription"]>
 
@@ -1492,12 +1492,12 @@ export type PrescriptionSelectScalar = {
 
 export type PrescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "title" | "prescriptionDate" | "hospitalName" | "doctorName" | "imageKey" | "status" | "revision" | "confirmedAt" | "confirmedRevision" | "createdAt" | "updatedAt", ExtArgs["result"]["prescription"]>
 export type PrescriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
-  items?: boolean | Prisma.Prescription$itemsArgs<ExtArgs>
-  ocrResults?: boolean | Prisma.Prescription$ocrResultsArgs<ExtArgs>
   analysisResults?: boolean | Prisma.Prescription$analysisResultsArgs<ExtArgs>
-  contextItems?: boolean | Prisma.Prescription$contextItemsArgs<ExtArgs>
+  ocrResults?: boolean | Prisma.Prescription$ocrResultsArgs<ExtArgs>
   usedBy?: boolean | Prisma.Prescription$usedByArgs<ExtArgs>
+  contextItems?: boolean | Prisma.Prescription$contextItemsArgs<ExtArgs>
+  items?: boolean | Prisma.Prescription$itemsArgs<ExtArgs>
+  profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.PrescriptionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PrescriptionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1510,12 +1510,12 @@ export type PrescriptionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types
 export type $PrescriptionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Prescription"
   objects: {
-    profile: Prisma.$ProfilePayload<ExtArgs>
-    items: Prisma.$PrescriptionItemPayload<ExtArgs>[]
-    ocrResults: Prisma.$OcrResultPayload<ExtArgs>[]
     analysisResults: Prisma.$AnalysisResultPayload<ExtArgs>[]
-    contextItems: Prisma.$PrescriptionContextPayload<ExtArgs>[]
+    ocrResults: Prisma.$OcrResultPayload<ExtArgs>[]
     usedBy: Prisma.$PrescriptionContextPayload<ExtArgs>[]
+    contextItems: Prisma.$PrescriptionContextPayload<ExtArgs>[]
+    items: Prisma.$PrescriptionItemPayload<ExtArgs>[]
+    profile: Prisma.$ProfilePayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1925,12 +1925,12 @@ readonly fields: PrescriptionFieldRefs;
  */
 export interface Prisma__PrescriptionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  profile<T extends Prisma.ProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  items<T extends Prisma.Prescription$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prescription$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrescriptionItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  ocrResults<T extends Prisma.Prescription$ocrResultsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prescription$ocrResultsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OcrResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   analysisResults<T extends Prisma.Prescription$analysisResultsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prescription$analysisResultsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalysisResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  contextItems<T extends Prisma.Prescription$contextItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prescription$contextItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrescriptionContextPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ocrResults<T extends Prisma.Prescription$ocrResultsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prescription$ocrResultsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OcrResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   usedBy<T extends Prisma.Prescription$usedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prescription$usedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrescriptionContextPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  contextItems<T extends Prisma.Prescription$contextItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prescription$contextItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrescriptionContextPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  items<T extends Prisma.Prescription$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prescription$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrescriptionItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  profile<T extends Prisma.ProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__ProfileClient<runtime.Types.Result.GetResult<Prisma.$ProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2374,27 +2374,27 @@ export type PrescriptionDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
- * Prescription.items
+ * Prescription.analysisResults
  */
-export type Prescription$itemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Prescription$analysisResultsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the PrescriptionItem
+   * Select specific fields to fetch from the AnalysisResult
    */
-  select?: Prisma.PrescriptionItemSelect<ExtArgs> | null
+  select?: Prisma.AnalysisResultSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the PrescriptionItem
+   * Omit specific fields from the AnalysisResult
    */
-  omit?: Prisma.PrescriptionItemOmit<ExtArgs> | null
+  omit?: Prisma.AnalysisResultOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.PrescriptionItemInclude<ExtArgs> | null
-  where?: Prisma.PrescriptionItemWhereInput
-  orderBy?: Prisma.PrescriptionItemOrderByWithRelationInput | Prisma.PrescriptionItemOrderByWithRelationInput[]
-  cursor?: Prisma.PrescriptionItemWhereUniqueInput
+  include?: Prisma.AnalysisResultInclude<ExtArgs> | null
+  where?: Prisma.AnalysisResultWhereInput
+  orderBy?: Prisma.AnalysisResultOrderByWithRelationInput | Prisma.AnalysisResultOrderByWithRelationInput[]
+  cursor?: Prisma.AnalysisResultWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.PrescriptionItemScalarFieldEnum | Prisma.PrescriptionItemScalarFieldEnum[]
+  distinct?: Prisma.AnalysisResultScalarFieldEnum | Prisma.AnalysisResultScalarFieldEnum[]
 }
 
 /**
@@ -2422,27 +2422,27 @@ export type Prescription$ocrResultsArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
- * Prescription.analysisResults
+ * Prescription.usedBy
  */
-export type Prescription$analysisResultsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Prescription$usedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the AnalysisResult
+   * Select specific fields to fetch from the PrescriptionContext
    */
-  select?: Prisma.AnalysisResultSelect<ExtArgs> | null
+  select?: Prisma.PrescriptionContextSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the AnalysisResult
+   * Omit specific fields from the PrescriptionContext
    */
-  omit?: Prisma.AnalysisResultOmit<ExtArgs> | null
+  omit?: Prisma.PrescriptionContextOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.AnalysisResultInclude<ExtArgs> | null
-  where?: Prisma.AnalysisResultWhereInput
-  orderBy?: Prisma.AnalysisResultOrderByWithRelationInput | Prisma.AnalysisResultOrderByWithRelationInput[]
-  cursor?: Prisma.AnalysisResultWhereUniqueInput
+  include?: Prisma.PrescriptionContextInclude<ExtArgs> | null
+  where?: Prisma.PrescriptionContextWhereInput
+  orderBy?: Prisma.PrescriptionContextOrderByWithRelationInput | Prisma.PrescriptionContextOrderByWithRelationInput[]
+  cursor?: Prisma.PrescriptionContextWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.AnalysisResultScalarFieldEnum | Prisma.AnalysisResultScalarFieldEnum[]
+  distinct?: Prisma.PrescriptionContextScalarFieldEnum | Prisma.PrescriptionContextScalarFieldEnum[]
 }
 
 /**
@@ -2470,27 +2470,27 @@ export type Prescription$contextItemsArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
- * Prescription.usedBy
+ * Prescription.items
  */
-export type Prescription$usedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Prescription$itemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the PrescriptionContext
+   * Select specific fields to fetch from the PrescriptionItem
    */
-  select?: Prisma.PrescriptionContextSelect<ExtArgs> | null
+  select?: Prisma.PrescriptionItemSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the PrescriptionContext
+   * Omit specific fields from the PrescriptionItem
    */
-  omit?: Prisma.PrescriptionContextOmit<ExtArgs> | null
+  omit?: Prisma.PrescriptionItemOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.PrescriptionContextInclude<ExtArgs> | null
-  where?: Prisma.PrescriptionContextWhereInput
-  orderBy?: Prisma.PrescriptionContextOrderByWithRelationInput | Prisma.PrescriptionContextOrderByWithRelationInput[]
-  cursor?: Prisma.PrescriptionContextWhereUniqueInput
+  include?: Prisma.PrescriptionItemInclude<ExtArgs> | null
+  where?: Prisma.PrescriptionItemWhereInput
+  orderBy?: Prisma.PrescriptionItemOrderByWithRelationInput | Prisma.PrescriptionItemOrderByWithRelationInput[]
+  cursor?: Prisma.PrescriptionItemWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.PrescriptionContextScalarFieldEnum | Prisma.PrescriptionContextScalarFieldEnum[]
+  distinct?: Prisma.PrescriptionItemScalarFieldEnum | Prisma.PrescriptionItemScalarFieldEnum[]
 }
 
 /**

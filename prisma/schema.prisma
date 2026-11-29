@@ -1,10 +1,589 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+model User {
+  id            String               @id @default(cuid())
+  email         String               @unique
+  passwordHash  String
+  name          String?
+  phone         String?
+  role          Role                 @default(USER)
+  isActive      Boolean              @default(true)
+  emailVerified DateTime?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  auditLogs     AuditLog[]
+  consents      Consent[]
+  dataVersions  DataVersion[]
+  feedbacks     Feedback[]
+  resetTokens   PasswordResetToken[]
+  profiles      Profile[]
+
+  @@map("users")
+}
+
+model Profile {
+  id            String         @id @default(cuid())
+  userId        String
+  name          String
+  relation      String?
+  birthDate     DateTime?      @db.Date
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  prescriptions Prescription[]
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("profiles")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model Consent {
+  id          String    @id @default(cuid())
+  userId      String
+  consentType String
+  version     String
+  acceptedAt  DateTime  @default(now())
+  withdrawnAt DateTime?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, consentType])
+  @@map("consents")
+}
+
+model Prescription {
+  id                String                @id @default(cuid())
+  profileId         String
+  title             String?
+  prescriptionDate  DateTime?             @db.Date
+  hospitalName      String?
+  doctorName        String?
+  imageKey          String?
+  status            PrescriptionStatus    @default(DRAFT)
+  revision          Int                   @default(1)
+  confirmedAt       DateTime?
+  confirmedRevision Int?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  analysisResults   AnalysisResult[]
+  ocrResults        OcrResult[]
+  usedBy            PrescriptionContext[] @relation("ExistingPrescription")
+  contextItems      PrescriptionContext[] @relation("CurrentPrescription")
+  items             PrescriptionItem[]
+  profile           Profile               @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, createdAt])
+  @@index([status])
+  @@map("prescriptions")
+}
+
+model PrescriptionItem {
+  id              String       @id @default(cuid())
+  prescriptionId  String
+  drugId          String?
+  drugNameRaw     String?
+  drugName        String
+  strengthText    String?
+  dosageForm      String?
+  route           String?
+  dosePerIntake   Decimal?     @db.Decimal(14, 6)
+  doseUnit        String?
+  frequencyPerDay Decimal?     @db.Decimal(10, 4)
+  durationDays    Int?
+  quantity        Decimal?     @db.Decimal(14, 4)
+  quantityUnit    String?
+  usageText       String?
+  matchStatus     MatchStatus  @default(UNMATCHED)
+  matchScore      Float?
+  fieldConfidence Json?
+  boundingBoxes   Json?
+  isConfirmed     Boolean      @default(false)
+  sortOrder       Int          @default(0)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  drug            Drug?        @relation(fields: [drugId], references: [id], onDelete: Restrict)
+  prescription    Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@index([prescriptionId, sortOrder])
+  @@index([drugId])
+  @@map("prescription_items")
+}
+
+model OcrResult {
+  id              String       @id @default(cuid())
+  prescriptionId  String
+  engine          String
+  engineVersion   String?
+  language        String       @default("vie+eng")
+  status          OcrStatus    @default(PENDING)
+  rawText         String?
+  rawJson         Json?
+  extractedFields Json?
+  imageQuality    Json?
+  preprocessing   Json?
+  confidence      Float?
+  processingMs    Int?
+  errorCode       String?
+  createdAt       DateTime     @default(now())
+  completedAt     DateTime?
+  prescription    Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@index([prescriptionId, createdAt])
+  @@map("ocr_results")
+}
+
+model Drug {
+  id                         String                    @id @default(cuid())
+  code                       String
+  dataVersionId              String
+  sourceId                   String
+  name                       String
+  nameNormalized             String
+  registrationNumber         String?
+  manufacturer               String?
+  country                    String?
+  strengthText               String?
+  dosageForm                 String?
+  route                      String?
+  releaseType                String?
+  description                String?
+  sourceLocator              String?
+  isActive                   Boolean                   @default(true)
+  createdAt                  DateTime                  @default(now())
+  updatedAt                  DateTime                  @updatedAt
+  externalId                 String?
+  ingredientMappingStatus    IngredientMappingStatus   @default(UNMAPPED)
+  ingredientTextRaw          String?
+  isExpired                  Boolean?
+  isWithdrawn                Boolean?
+  manufacturerAddress        String?
+  packaging                  String?
+  previousRegistrationNumber String?
+  qualityStandard            String?
+  rawData                    Json?
+  registrationCompany        String?
+  registrationDate           DateTime?                 @db.Date
+  registrationDecision       String?
+  registrationExpiryDate     DateTime?                 @db.Date
+  shelfLife                  String?
+  aliases                    DrugAlias[]
+  clinicalInformation        DrugClinicalInformation[]
+  documents                  DrugDocument[]
+  ingredients                DrugIngredient[]
+  dataVersion                DataVersion               @relation(fields: [dataVersionId], references: [id])
+  source                     DataSource                @relation(fields: [sourceId], references: [id])
+  prescriptionItems          PrescriptionItem[]
+
+  @@unique([code, dataVersionId])
+  @@unique([sourceId, externalId, dataVersionId])
+  @@index([nameNormalized, dataVersionId])
+  @@index([registrationNumber])
+  @@index([ingredientMappingStatus])
+  @@index([previousRegistrationNumber])
+  @@index([registrationExpiryDate])
+  @@map("drugs")
+}
+
+model ActiveIngredient {
+  id              String                  @id @default(cuid())
+  code            String
+  dataVersionId   String
+  sourceId        String
+  name            String
+  nameNormalized  String
+  description     String?
+  atcCode         String?
+  sourceLocator   String?
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  ddinterId       String?
+  rxcui           String?
+  aliases         ActiveIngredientAlias[]
+  dataVersion     DataVersion             @relation(fields: [dataVersionId], references: [id])
+  source          DataSource              @relation(fields: [sourceId], references: [id])
+  dosageRules     DosageRule[]
+  drugs           DrugIngredient[]
+  interactionsAsA DrugInteraction[]       @relation("IngredientA")
+  interactionsAsB DrugInteraction[]       @relation("IngredientB")
+
+  @@unique([code, dataVersionId])
+  @@unique([nameNormalized, dataVersionId])
+  @@index([atcCode])
+  @@index([ddinterId])
+  @@index([rxcui])
+  @@map("active_ingredients")
+}
+
+model DrugIngredient {
+  id                String                  @id @default(cuid())
+  drugId            String
+  ingredientId      String
+  strengthValue     Decimal?                @db.Decimal(14, 6)
+  strengthUnit      String?
+  denominatorValue  Decimal?                @db.Decimal(14, 6)
+  denominatorUnit   String?
+  strengthText      String?
+  createdAt         DateTime                @default(now())
+  ingredientNameRaw String?
+  mappingScore      Float?
+  mappingStatus     IngredientMappingStatus @default(UNMAPPED)
+  reviewedAt        DateTime?
+  substanceForm     String?
+  drug              Drug                    @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  ingredient        ActiveIngredient        @relation(fields: [ingredientId], references: [id])
+
+  @@unique([drugId, ingredientId])
+  @@index([ingredientId])
+  @@index([mappingStatus])
+  @@map("drug_ingredients")
+}
+
+model DrugAlias {
+  id              String   @id @default(cuid())
+  drugId          String
+  alias           String
+  aliasNormalized String
+  aliasType       String?
+  createdAt       DateTime @default(now())
+  drug            Drug     @relation(fields: [drugId], references: [id], onDelete: Cascade)
+
+  @@unique([drugId, aliasNormalized])
+  @@index([aliasNormalized])
+  @@map("drug_aliases")
+}
+
+model DrugInteraction {
+  id             String              @id @default(cuid())
+  ingredientAId  String
+  ingredientBId  String
+  sourceId       String
+  dataVersionId  String
+  level          AlertLevel          @default(UNKNOWN)
+  evidence       InteractionEvidence @default(NOT_REVIEWED)
+  mechanism      String?
+  clinicalEffect String?
+  recommendation String?
+  sourceLocator  String?
+  reviewNote     String?
+  reviewedAt     DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  alerts         AnalysisAlert[]
+  dataVersion    DataVersion         @relation(fields: [dataVersionId], references: [id])
+  ingredientA    ActiveIngredient    @relation("IngredientA", fields: [ingredientAId], references: [id])
+  ingredientB    ActiveIngredient    @relation("IngredientB", fields: [ingredientBId], references: [id])
+  source         DataSource          @relation(fields: [sourceId], references: [id])
+
+  @@unique([ingredientAId, ingredientBId, dataVersionId])
+  @@index([ingredientBId, dataVersionId])
+  @@index([dataVersionId, level])
+  @@map("drug_interactions")
+}
+
+model DosageRule {
+  id            String           @id @default(cuid())
+  ingredientId  String
+  sourceId      String
+  dataVersionId String
+  indication    String?
+  route         String
+  dosageForm    String?
+  population    String?
+  minAgeYears   Int?
+  maxAgeYears   Int?
+  maxSingleDose Decimal?         @db.Decimal(14, 6)
+  maxDailyDose  Decimal?         @db.Decimal(14, 6)
+  doseUnit      String
+  conditions    Json?
+  limitations   String?
+  sourceLocator String?
+  reviewedAt    DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  alerts        AnalysisAlert[]
+  dataVersion   DataVersion      @relation(fields: [dataVersionId], references: [id])
+  ingredient    ActiveIngredient @relation(fields: [ingredientId], references: [id])
+  source        DataSource       @relation(fields: [sourceId], references: [id])
+
+  @@index([ingredientId, route, dataVersionId])
+  @@map("dosage_rules")
+}
+
+model DataSource {
+  id                  String                    @id @default(cuid())
+  name                String
+  publisher           String?
+  sourceType          String
+  url                 String?
+  citation            String
+  edition             String?
+  license             String?
+  publishedAt         DateTime?
+  accessedAt          DateTime?
+  createdAt           DateTime                  @default(now())
+  ingredientAliases   ActiveIngredientAlias[]
+  ingredients         ActiveIngredient[]
+  importBatches       DataImportBatch[]
+  dosageRules         DosageRule[]
+  clinicalInformation DrugClinicalInformation[]
+  drugDocuments       DrugDocument[]
+  interactions        DrugInteraction[]
+  drugs               Drug[]
+
+  @@index([sourceType])
+  @@map("data_sources")
+}
+
+model DataVersion {
+  id              String             @id @default(cuid())
+  version         String             @unique
+  description     String?
+  status          PublicationStatus  @default(DRAFT)
+  isCurrent       Boolean            @unique(map: "only_one_current_data_version", where: raw("(\"isCurrent\" = true)")) @default(false)
+  publishedById   String?
+  publishedAt     DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  ingredients     ActiveIngredient[]
+  analysisResults AnalysisResult[]
+  importBatches   DataImportBatch[]
+  publishedBy     User?              @relation(fields: [publishedById], references: [id])
+  dosageRules     DosageRule[]
+  interactions    DrugInteraction[]
+  drugs           Drug[]
+
+  @@index([status, isCurrent])
+  @@map("data_versions")
+}
+
+model AnalysisResult {
+  id                   String          @id @default(cuid())
+  prescriptionId       String
+  dataVersionId        String
+  prescriptionRevision Int
+  highestLevel         AlertLevel      @default(UNKNOWN)
+  totalIngredients     Int             @default(0)
+  totalPairs           Int             @default(0)
+  evaluatedPairs       Int             @default(0)
+  unknownPairs         Int             @default(0)
+  summary              String?
+  inputSnapshot        Json
+  resultSnapshot       Json?
+  engineVersion        String?
+  processingMs         Int?
+  createdAt            DateTime        @default(now())
+  alerts               AnalysisAlert[]
+  dataVersion          DataVersion     @relation(fields: [dataVersionId], references: [id])
+  prescription         Prescription    @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@index([prescriptionId, prescriptionRevision])
+  @@index([dataVersionId])
+  @@map("analysis_results")
+}
+
+model AnalysisAlert {
+  id               String           @id @default(cuid())
+  analysisResultId String
+  interactionId    String?
+  dosageRuleId     String?
+  type             AlertType
+  level            AlertLevel
+  title            String
+  description      String?
+  recommendation   String?
+  affectedItems    Json?
+  evidenceSnapshot Json?
+  createdAt        DateTime         @default(now())
+  analysisResult   AnalysisResult   @relation(fields: [analysisResultId], references: [id], onDelete: Cascade)
+  dosageRule       DosageRule?      @relation(fields: [dosageRuleId], references: [id], onDelete: Restrict)
+  interaction      DrugInteraction? @relation(fields: [interactionId], references: [id], onDelete: Restrict)
+
+  @@index([analysisResultId, level])
+  @@map("analysis_alerts")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  changeData Json?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+model Feedback {
+  id        String         @id @default(cuid())
+  userId    String?
+  category  String
+  subject   String?
+  content   String
+  status    FeedbackStatus @default(OPEN)
+  response  String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  user      User?          @relation(fields: [userId], references: [id])
+
+  @@index([status, createdAt])
+  @@map("feedbacks")
+}
+
+model PrescriptionContext {
+  id                     String       @id @default(cuid())
+  prescriptionId         String
+  existingPrescriptionId String
+  createdAt              DateTime     @default(now())
+  existingPrescription   Prescription @relation("ExistingPrescription", fields: [existingPrescriptionId], references: [id], onDelete: Cascade)
+  prescription           Prescription @relation("CurrentPrescription", fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([prescriptionId, existingPrescriptionId])
+  @@index([existingPrescriptionId])
+  @@map("prescription_contexts")
+}
+
+model ActiveIngredientAlias {
+  id                 String           @id @default(cuid())
+  ingredientId       String
+  sourceId           String?
+  alias              String
+  aliasNormalized    String
+  aliasType          String?
+  language           String?
+  sourceLocator      String?
+  isVerified         Boolean          @default(false)
+  reviewedAt         DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  active_ingredients ActiveIngredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  data_sources       DataSource?      @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@unique([ingredientId, aliasNormalized])
+  @@index([aliasNormalized])
+  @@index([isVerified])
+  @@index([sourceId])
+  @@map("active_ingredient_aliases")
+}
+
+model DataImportBatch {
+  id               String           @id @default(cuid())
+  sourceId         String
+  dataVersionId    String
+  name             String
+  status           DataImportStatus @default(PENDING)
+  sourceFile       String?
+  sourceChecksum   String?
+  totalRecords     Int              @default(0)
+  processedRecords Int              @default(0)
+  insertedRecords  Int              @default(0)
+  updatedRecords   Int              @default(0)
+  skippedRecords   Int              @default(0)
+  duplicateRecords Int              @default(0)
+  failedRecords    Int              @default(0)
+  reviewRecords    Int              @default(0)
+  checkpoint       Json?
+  statistics       Json?
+  errorSummary     Json?
+  errorMessage     String?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  data_versions    DataVersion      @relation(fields: [dataVersionId], references: [id])
+  data_sources     DataSource       @relation(fields: [sourceId], references: [id])
+
+  @@index([dataVersionId, status])
+  @@index([sourceId, createdAt])
+  @@index([status, createdAt])
+  @@map("data_import_batches")
+}
+
+model DrugClinicalInformation {
+  id                 String               @id @default(cuid())
+  drugId             String
+  sourceId           String
+  pharmacodynamics   String?
+  pharmacokinetics   String?
+  indications        String?
+  contraindications  String?
+  adverseEffects     String?
+  warnings           String?
+  precautions        String?
+  dosageInstructions String?
+  interactionText    String?
+  pregnancy          String?
+  lactation          String?
+  pediatricUse       String?
+  geriatricUse       String?
+  renalImpairment    String?
+  hepaticImpairment  String?
+  overdose           String?
+  storageConditions  String?
+  sourceLocator      String?
+  language           String?
+  reviewStatus       ClinicalReviewStatus @default(UNREVIEWED)
+  reviewNote         String?
+  reviewedAt         DateTime?
+  rawData            Json?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  drugs              Drug                 @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  data_sources       DataSource           @relation(fields: [sourceId], references: [id])
+
+  @@index([drugId])
+  @@index([reviewStatus])
+  @@index([sourceId])
+  @@map("drug_clinical_information")
+}
+
+model DrugDocument {
+  id            String           @id @default(cuid())
+  drugId        String
+  sourceId      String
+  externalId    String?
+  documentType  DrugDocumentType @default(OTHER)
+  title         String?
+  url           String?
+  storageKey    String?
+  mimeType      String?
+  language      String?
+  checksum      String?
+  sourceLocator String?
+  publishedAt   DateTime?
+  accessedAt    DateTime?
+  rawData       Json?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  drugs         Drug             @relation(fields: [drugId], references: [id], onDelete: Cascade)
+  data_sources  DataSource       @relation(fields: [sourceId], references: [id])
+
+  @@index([checksum])
+  @@index([drugId, documentType])
+  @@index([sourceId])
+  @@map("drug_documents")
 }
 
 enum Role {
@@ -67,449 +646,34 @@ enum FeedbackStatus {
   REJECTED
 }
 
-model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  passwordHash  String
-  name          String?
-  phone         String?
-  role          Role      @default(USER)
-  isActive      Boolean   @default(true)
-  emailVerified DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
-  profiles     Profile[]
-  resetTokens  PasswordResetToken[]
-  consents     Consent[]
-  auditLogs    AuditLog[]
-  feedbacks    Feedback[]
-  dataVersions DataVersion[]
-
-  @@map("users")
+enum ClinicalReviewStatus {
+  UNREVIEWED
+  NEEDS_REVIEW
+  VERIFIED
+  REJECTED
 }
 
-model Profile {
-  id        String    @id @default(cuid())
-  userId    String
-  name      String
-  relation  String?
-  birthDate DateTime? @db.Date
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-
-  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  prescriptions Prescription[]
-
-  @@index([userId])
-  @@map("profiles")
+enum DataImportStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  PARTIAL
+  FAILED
+  CANCELLED
 }
 
-model PasswordResetToken {
-  id        String    @id @default(cuid())
-  userId    String
-  tokenHash String    @unique
-  expiresAt DateTime
-  usedAt    DateTime?
-  createdAt DateTime  @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId, expiresAt])
-  @@map("password_reset_tokens")
+enum DrugDocumentType {
+  PACKAGE_INSERT
+  PRODUCT_LABEL
+  REGISTRATION_DOCUMENT
+  PRODUCT_MONOGRAPH
+  OTHER
 }
 
-model Consent {
-  id          String    @id @default(cuid())
-  userId      String
-  consentType String
-  version     String
-  acceptedAt  DateTime  @default(now())
-  withdrawnAt DateTime?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId, consentType])
-  @@map("consents")
-}
-
-model Prescription {
-  id                String             @id @default(cuid())
-  profileId         String
-  title             String?
-  prescriptionDate  DateTime?          @db.Date
-  hospitalName      String?
-  doctorName        String?
-  imageKey          String?
-  status            PrescriptionStatus @default(DRAFT)
-  revision          Int                @default(1)
-  confirmedAt       DateTime?
-  confirmedRevision Int?
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
-
-  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-
-  items           PrescriptionItem[]
-  ocrResults      OcrResult[]
-  analysisResults AnalysisResult[]
-  contextItems    PrescriptionContext[] @relation("CurrentPrescription")
-  usedBy          PrescriptionContext[] @relation("ExistingPrescription")
-
-  @@index([profileId, createdAt])
-  @@index([status])
-  @@map("prescriptions")
-}
-
-model PrescriptionItem {
-  id              String      @id @default(cuid())
-  prescriptionId  String
-  drugId          String?
-  drugNameRaw     String?
-  drugName        String
-  strengthText    String?
-  dosageForm      String?
-  route           String?
-  dosePerIntake   Decimal?    @db.Decimal(14, 6)
-  doseUnit        String?
-  frequencyPerDay Decimal?    @db.Decimal(10, 4)
-  durationDays    Int?
-  quantity        Decimal?    @db.Decimal(14, 4)
-  quantityUnit    String?
-  usageText       String?
-  matchStatus     MatchStatus @default(UNMATCHED)
-  matchScore      Float?
-  fieldConfidence Json?
-  boundingBoxes   Json?
-  isConfirmed     Boolean     @default(false)
-  sortOrder       Int         @default(0)
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-
-  prescription Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
-  drug         Drug?        @relation(fields: [drugId], references: [id], onDelete: Restrict)
-
-  @@index([prescriptionId, sortOrder])
-  @@index([drugId])
-  @@map("prescription_items")
-}
-
-model OcrResult {
-  id              String    @id @default(cuid())
-  prescriptionId  String
-  engine          String
-  engineVersion   String?
-  language        String    @default("vie+eng")
-  status          OcrStatus @default(PENDING)
-  rawText         String?
-  rawJson         Json?
-  extractedFields Json?
-  imageQuality    Json?
-  preprocessing   Json?
-  confidence      Float?
-  processingMs    Int?
-  errorCode       String?
-  createdAt       DateTime  @default(now())
-  completedAt     DateTime?
-
-  prescription Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
-
-  @@index([prescriptionId, createdAt])
-  @@map("ocr_results")
-}
-
-model Drug {
-  id                 String   @id @default(cuid())
-  code               String
-  dataVersionId      String
-  sourceId           String
-  name               String
-  nameNormalized     String
-  registrationNumber String?
-  manufacturer       String?
-  country            String?
-  strengthText       String?
-  dosageForm         String?
-  route              String?
-  releaseType        String?
-  description        String?
-  sourceLocator      String?
-  isActive           Boolean  @default(true)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
-
-  dataVersion DataVersion @relation(fields: [dataVersionId], references: [id], onDelete: Restrict)
-  source      DataSource  @relation(fields: [sourceId], references: [id], onDelete: Restrict)
-
-  ingredients       DrugIngredient[]
-  aliases           DrugAlias[]
-  prescriptionItems PrescriptionItem[]
-
-  @@unique([code, dataVersionId])
-  @@index([nameNormalized, dataVersionId])
-  @@index([registrationNumber])
-  @@map("drugs")
-}
-
-model ActiveIngredient {
-  id             String   @id @default(cuid())
-  code           String
-  dataVersionId  String
-  sourceId       String
-  name           String
-  nameNormalized String
-  description    String?
-  atcCode        String?
-  sourceLocator  String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  dataVersion DataVersion @relation(fields: [dataVersionId], references: [id], onDelete: Restrict)
-  source      DataSource  @relation(fields: [sourceId], references: [id], onDelete: Restrict)
-
-  drugs           DrugIngredient[]
-  dosageRules     DosageRule[]
-  interactionsAsA DrugInteraction[] @relation("IngredientA")
-  interactionsAsB DrugInteraction[] @relation("IngredientB")
-
-  @@unique([code, dataVersionId])
-  @@unique([nameNormalized, dataVersionId])
-  @@index([atcCode])
-  @@map("active_ingredients")
-}
-
-model DrugIngredient {
-  id               String   @id @default(cuid())
-  drugId           String
-  ingredientId     String
-  strengthValue    Decimal? @db.Decimal(14, 6)
-  strengthUnit     String?
-  denominatorValue Decimal? @db.Decimal(14, 6)
-  denominatorUnit  String?
-  strengthText     String?
-  createdAt        DateTime @default(now())
-
-  drug       Drug             @relation(fields: [drugId], references: [id], onDelete: Cascade)
-  ingredient ActiveIngredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
-
-  @@unique([drugId, ingredientId])
-  @@index([ingredientId])
-  @@map("drug_ingredients")
-}
-
-model DrugAlias {
-  id              String   @id @default(cuid())
-  drugId          String
-  alias           String
-  aliasNormalized String
-  aliasType       String?
-  createdAt       DateTime @default(now())
-
-  drug Drug @relation(fields: [drugId], references: [id], onDelete: Cascade)
-
-  @@unique([drugId, aliasNormalized])
-  @@index([aliasNormalized])
-  @@map("drug_aliases")
-}
-
-model DrugInteraction {
-  id             String              @id @default(cuid())
-  ingredientAId  String
-  ingredientBId  String
-  sourceId       String
-  dataVersionId  String
-  level          AlertLevel          @default(UNKNOWN)
-  evidence       InteractionEvidence @default(NOT_REVIEWED)
-  mechanism      String?
-  clinicalEffect String?
-  recommendation String?
-  sourceLocator  String?
-  reviewNote     String?
-  reviewedAt     DateTime?
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
-
-  ingredientA ActiveIngredient @relation("IngredientA", fields: [ingredientAId], references: [id], onDelete: Restrict)
-  ingredientB ActiveIngredient @relation("IngredientB", fields: [ingredientBId], references: [id], onDelete: Restrict)
-  source      DataSource       @relation(fields: [sourceId], references: [id], onDelete: Restrict)
-  dataVersion DataVersion      @relation(fields: [dataVersionId], references: [id], onDelete: Restrict)
-
-  alerts AnalysisAlert[]
-
-  @@unique([ingredientAId, ingredientBId, dataVersionId])
-  @@index([ingredientBId, dataVersionId])
-  @@index([dataVersionId, level])
-  @@map("drug_interactions")
-}
-
-model DosageRule {
-  id            String    @id @default(cuid())
-  ingredientId  String
-  sourceId      String
-  dataVersionId String
-  indication    String?
-  route         String
-  dosageForm    String?
-  population    String?
-  minAgeYears   Int?
-  maxAgeYears   Int?
-  maxSingleDose Decimal?  @db.Decimal(14, 6)
-  maxDailyDose  Decimal?  @db.Decimal(14, 6)
-  doseUnit      String
-  conditions    Json?
-  limitations   String?
-  sourceLocator String?
-  reviewedAt    DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
-  ingredient  ActiveIngredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
-  source      DataSource       @relation(fields: [sourceId], references: [id], onDelete: Restrict)
-  dataVersion DataVersion      @relation(fields: [dataVersionId], references: [id], onDelete: Restrict)
-
-  alerts AnalysisAlert[]
-
-  @@index([ingredientId, route, dataVersionId])
-  @@map("dosage_rules")
-}
-
-model DataSource {
-  id          String    @id @default(cuid())
-  name        String
-  publisher   String?
-  sourceType  String
-  url         String?
-  citation    String
-  edition     String?
-  license     String?
-  publishedAt DateTime?
-  accessedAt  DateTime?
-  createdAt   DateTime  @default(now())
-
-  drugs        Drug[]
-  ingredients  ActiveIngredient[]
-  interactions DrugInteraction[]
-  dosageRules  DosageRule[]
-
-  @@index([sourceType])
-  @@map("data_sources")
-}
-
-model DataVersion {
-  id            String            @id @default(cuid())
-  version       String            @unique
-  description   String?
-  status        PublicationStatus @default(DRAFT)
-  isCurrent     Boolean           @default(false)
-  publishedById String?
-  publishedAt   DateTime?
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
-
-  publishedBy User? @relation(fields: [publishedById], references: [id], onDelete: SetNull)
-
-  drugs           Drug[]
-  ingredients     ActiveIngredient[]
-  interactions    DrugInteraction[]
-  dosageRules     DosageRule[]
-  analysisResults AnalysisResult[]
-
-  @@index([status, isCurrent])
-  @@map("data_versions")
-}
-
-model AnalysisResult {
-  id                   String     @id @default(cuid())
-  prescriptionId       String
-  dataVersionId        String
-  prescriptionRevision Int
-  highestLevel         AlertLevel @default(UNKNOWN)
-  totalIngredients     Int        @default(0)
-  totalPairs           Int        @default(0)
-  evaluatedPairs       Int        @default(0)
-  unknownPairs         Int        @default(0)
-  summary              String?
-  inputSnapshot        Json
-  resultSnapshot       Json?
-  engineVersion        String?
-  processingMs         Int?
-  createdAt            DateTime   @default(now())
-
-  prescription Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
-  dataVersion  DataVersion  @relation(fields: [dataVersionId], references: [id], onDelete: Restrict)
-
-  alerts AnalysisAlert[]
-
-  @@index([prescriptionId, prescriptionRevision])
-  @@index([dataVersionId])
-  @@map("analysis_results")
-}
-
-model AnalysisAlert {
-  id               String     @id @default(cuid())
-  analysisResultId String
-  interactionId    String?
-  dosageRuleId     String?
-  type             AlertType
-  level            AlertLevel
-  title            String
-  description      String?
-  recommendation   String?
-  affectedItems    Json?
-  evidenceSnapshot Json?
-  createdAt        DateTime   @default(now())
-
-  analysisResult AnalysisResult   @relation(fields: [analysisResultId], references: [id], onDelete: Cascade)
-  interaction    DrugInteraction? @relation(fields: [interactionId], references: [id], onDelete: Restrict)
-  dosageRule     DosageRule?      @relation(fields: [dosageRuleId], references: [id], onDelete: Restrict)
-
-  @@index([analysisResultId, level])
-  @@map("analysis_alerts")
-}
-
-model AuditLog {
-  id         String   @id @default(cuid())
-  actorId    String?
-  action     String
-  entityType String
-  entityId   String?
-  changeData Json?
-  createdAt  DateTime @default(now())
-
-  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
-
-  @@index([entityType, entityId])
-  @@index([actorId, createdAt])
-  @@map("audit_logs")
-}
-
-model Feedback {
-  id        String         @id @default(cuid())
-  userId    String?
-  category  String
-  subject   String?
-  content   String
-  status    FeedbackStatus @default(OPEN)
-  response  String?
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
-
-  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  @@index([status, createdAt])
-  @@map("feedbacks")
-}
-
-model PrescriptionContext {
-  id                     String   @id @default(cuid())
-  prescriptionId         String
-  existingPrescriptionId String
-  createdAt              DateTime @default(now())
-
-  prescription         Prescription @relation("CurrentPrescription", fields: [prescriptionId], references: [id], onDelete: Cascade)
-  existingPrescription Prescription @relation("ExistingPrescription", fields: [existingPrescriptionId], references: [id], onDelete: Cascade)
-
-  @@unique([prescriptionId, existingPrescriptionId])
-  @@index([existingPrescriptionId])
-  @@map("prescription_contexts")
+enum IngredientMappingStatus {
+  UNMAPPED
+  PARTIAL
+  MAPPED
+  NEEDS_REVIEW
+  VERIFIED
 }

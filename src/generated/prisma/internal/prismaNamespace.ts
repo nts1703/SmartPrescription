@@ -416,7 +416,11 @@ export const ModelName = {
   AnalysisAlert: 'AnalysisAlert',
   AuditLog: 'AuditLog',
   Feedback: 'Feedback',
-  PrescriptionContext: 'PrescriptionContext'
+  PrescriptionContext: 'PrescriptionContext',
+  ActiveIngredientAlias: 'ActiveIngredientAlias',
+  DataImportBatch: 'DataImportBatch',
+  DrugClinicalInformation: 'DrugClinicalInformation',
+  DrugDocument: 'DrugDocument'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -432,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "profile" | "passwordResetToken" | "consent" | "prescription" | "prescriptionItem" | "ocrResult" | "drug" | "activeIngredient" | "drugIngredient" | "drugAlias" | "drugInteraction" | "dosageRule" | "dataSource" | "dataVersion" | "analysisResult" | "analysisAlert" | "auditLog" | "feedback" | "prescriptionContext"
+    modelProps: "user" | "profile" | "passwordResetToken" | "consent" | "prescription" | "prescriptionItem" | "ocrResult" | "drug" | "activeIngredient" | "drugIngredient" | "drugAlias" | "drugInteraction" | "dosageRule" | "dataSource" | "dataVersion" | "analysisResult" | "analysisAlert" | "auditLog" | "feedback" | "prescriptionContext" | "activeIngredientAlias" | "dataImportBatch" | "drugClinicalInformation" | "drugDocument"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1916,6 +1920,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ActiveIngredientAlias: {
+      payload: Prisma.$ActiveIngredientAliasPayload<ExtArgs>
+      fields: Prisma.ActiveIngredientAliasFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ActiveIngredientAliasFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActiveIngredientAliasPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ActiveIngredientAliasFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActiveIngredientAliasPayload>
+        }
+        findFirst: {
+          args: Prisma.ActiveIngredientAliasFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActiveIngredientAliasPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ActiveIngredientAliasFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActiveIngredientAliasPayload>
+        }
+        findMany: {
+          args: Prisma.ActiveIngredientAliasFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActiveIngredientAliasPayload>[]
+        }
+        create: {
+          args: Prisma.ActiveIngredientAliasCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActiveIngredientAliasPayload>
+        }
+        createMany: {
+          args: Prisma.ActiveIngredientAliasCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ActiveIngredientAliasCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActiveIngredientAliasPayload>[]
+        }
+        delete: {
+          args: Prisma.ActiveIngredientAliasDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActiveIngredientAliasPayload>
+        }
+        update: {
+          args: Prisma.ActiveIngredientAliasUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActiveIngredientAliasPayload>
+        }
+        deleteMany: {
+          args: Prisma.ActiveIngredientAliasDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ActiveIngredientAliasUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ActiveIngredientAliasUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActiveIngredientAliasPayload>[]
+        }
+        upsert: {
+          args: Prisma.ActiveIngredientAliasUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ActiveIngredientAliasPayload>
+        }
+        aggregate: {
+          args: Prisma.ActiveIngredientAliasAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateActiveIngredientAlias>
+        }
+        groupBy: {
+          args: Prisma.ActiveIngredientAliasGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActiveIngredientAliasGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ActiveIngredientAliasCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ActiveIngredientAliasCountAggregateOutputType> | number
+        }
+      }
+    }
+    DataImportBatch: {
+      payload: Prisma.$DataImportBatchPayload<ExtArgs>
+      fields: Prisma.DataImportBatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DataImportBatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataImportBatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DataImportBatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataImportBatchPayload>
+        }
+        findFirst: {
+          args: Prisma.DataImportBatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataImportBatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DataImportBatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataImportBatchPayload>
+        }
+        findMany: {
+          args: Prisma.DataImportBatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataImportBatchPayload>[]
+        }
+        create: {
+          args: Prisma.DataImportBatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataImportBatchPayload>
+        }
+        createMany: {
+          args: Prisma.DataImportBatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DataImportBatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataImportBatchPayload>[]
+        }
+        delete: {
+          args: Prisma.DataImportBatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataImportBatchPayload>
+        }
+        update: {
+          args: Prisma.DataImportBatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataImportBatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.DataImportBatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DataImportBatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DataImportBatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataImportBatchPayload>[]
+        }
+        upsert: {
+          args: Prisma.DataImportBatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataImportBatchPayload>
+        }
+        aggregate: {
+          args: Prisma.DataImportBatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDataImportBatch>
+        }
+        groupBy: {
+          args: Prisma.DataImportBatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataImportBatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DataImportBatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataImportBatchCountAggregateOutputType> | number
+        }
+      }
+    }
+    DrugClinicalInformation: {
+      payload: Prisma.$DrugClinicalInformationPayload<ExtArgs>
+      fields: Prisma.DrugClinicalInformationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DrugClinicalInformationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugClinicalInformationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DrugClinicalInformationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugClinicalInformationPayload>
+        }
+        findFirst: {
+          args: Prisma.DrugClinicalInformationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugClinicalInformationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DrugClinicalInformationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugClinicalInformationPayload>
+        }
+        findMany: {
+          args: Prisma.DrugClinicalInformationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugClinicalInformationPayload>[]
+        }
+        create: {
+          args: Prisma.DrugClinicalInformationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugClinicalInformationPayload>
+        }
+        createMany: {
+          args: Prisma.DrugClinicalInformationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DrugClinicalInformationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugClinicalInformationPayload>[]
+        }
+        delete: {
+          args: Prisma.DrugClinicalInformationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugClinicalInformationPayload>
+        }
+        update: {
+          args: Prisma.DrugClinicalInformationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugClinicalInformationPayload>
+        }
+        deleteMany: {
+          args: Prisma.DrugClinicalInformationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DrugClinicalInformationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DrugClinicalInformationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugClinicalInformationPayload>[]
+        }
+        upsert: {
+          args: Prisma.DrugClinicalInformationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugClinicalInformationPayload>
+        }
+        aggregate: {
+          args: Prisma.DrugClinicalInformationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDrugClinicalInformation>
+        }
+        groupBy: {
+          args: Prisma.DrugClinicalInformationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DrugClinicalInformationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DrugClinicalInformationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DrugClinicalInformationCountAggregateOutputType> | number
+        }
+      }
+    }
+    DrugDocument: {
+      payload: Prisma.$DrugDocumentPayload<ExtArgs>
+      fields: Prisma.DrugDocumentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DrugDocumentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugDocumentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DrugDocumentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugDocumentPayload>
+        }
+        findFirst: {
+          args: Prisma.DrugDocumentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugDocumentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DrugDocumentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugDocumentPayload>
+        }
+        findMany: {
+          args: Prisma.DrugDocumentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugDocumentPayload>[]
+        }
+        create: {
+          args: Prisma.DrugDocumentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugDocumentPayload>
+        }
+        createMany: {
+          args: Prisma.DrugDocumentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DrugDocumentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugDocumentPayload>[]
+        }
+        delete: {
+          args: Prisma.DrugDocumentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugDocumentPayload>
+        }
+        update: {
+          args: Prisma.DrugDocumentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugDocumentPayload>
+        }
+        deleteMany: {
+          args: Prisma.DrugDocumentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DrugDocumentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DrugDocumentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugDocumentPayload>[]
+        }
+        upsert: {
+          args: Prisma.DrugDocumentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DrugDocumentPayload>
+        }
+        aggregate: {
+          args: Prisma.DrugDocumentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDrugDocument>
+        }
+        groupBy: {
+          args: Prisma.DrugDocumentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DrugDocumentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DrugDocumentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DrugDocumentCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2096,7 +2396,22 @@ export const DrugScalarFieldEnum = {
   sourceLocator: 'sourceLocator',
   isActive: 'isActive',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  externalId: 'externalId',
+  ingredientMappingStatus: 'ingredientMappingStatus',
+  ingredientTextRaw: 'ingredientTextRaw',
+  isExpired: 'isExpired',
+  isWithdrawn: 'isWithdrawn',
+  manufacturerAddress: 'manufacturerAddress',
+  packaging: 'packaging',
+  previousRegistrationNumber: 'previousRegistrationNumber',
+  qualityStandard: 'qualityStandard',
+  rawData: 'rawData',
+  registrationCompany: 'registrationCompany',
+  registrationDate: 'registrationDate',
+  registrationDecision: 'registrationDecision',
+  registrationExpiryDate: 'registrationExpiryDate',
+  shelfLife: 'shelfLife'
 } as const
 
 export type DrugScalarFieldEnum = (typeof DrugScalarFieldEnum)[keyof typeof DrugScalarFieldEnum]
@@ -2113,7 +2428,9 @@ export const ActiveIngredientScalarFieldEnum = {
   atcCode: 'atcCode',
   sourceLocator: 'sourceLocator',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  ddinterId: 'ddinterId',
+  rxcui: 'rxcui'
 } as const
 
 export type ActiveIngredientScalarFieldEnum = (typeof ActiveIngredientScalarFieldEnum)[keyof typeof ActiveIngredientScalarFieldEnum]
@@ -2128,7 +2445,12 @@ export const DrugIngredientScalarFieldEnum = {
   denominatorValue: 'denominatorValue',
   denominatorUnit: 'denominatorUnit',
   strengthText: 'strengthText',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  ingredientNameRaw: 'ingredientNameRaw',
+  mappingScore: 'mappingScore',
+  mappingStatus: 'mappingStatus',
+  reviewedAt: 'reviewedAt',
+  substanceForm: 'substanceForm'
 } as const
 
 export type DrugIngredientScalarFieldEnum = (typeof DrugIngredientScalarFieldEnum)[keyof typeof DrugIngredientScalarFieldEnum]
@@ -2299,6 +2621,110 @@ export const PrescriptionContextScalarFieldEnum = {
 } as const
 
 export type PrescriptionContextScalarFieldEnum = (typeof PrescriptionContextScalarFieldEnum)[keyof typeof PrescriptionContextScalarFieldEnum]
+
+
+export const ActiveIngredientAliasScalarFieldEnum = {
+  id: 'id',
+  ingredientId: 'ingredientId',
+  sourceId: 'sourceId',
+  alias: 'alias',
+  aliasNormalized: 'aliasNormalized',
+  aliasType: 'aliasType',
+  language: 'language',
+  sourceLocator: 'sourceLocator',
+  isVerified: 'isVerified',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ActiveIngredientAliasScalarFieldEnum = (typeof ActiveIngredientAliasScalarFieldEnum)[keyof typeof ActiveIngredientAliasScalarFieldEnum]
+
+
+export const DataImportBatchScalarFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  dataVersionId: 'dataVersionId',
+  name: 'name',
+  status: 'status',
+  sourceFile: 'sourceFile',
+  sourceChecksum: 'sourceChecksum',
+  totalRecords: 'totalRecords',
+  processedRecords: 'processedRecords',
+  insertedRecords: 'insertedRecords',
+  updatedRecords: 'updatedRecords',
+  skippedRecords: 'skippedRecords',
+  duplicateRecords: 'duplicateRecords',
+  failedRecords: 'failedRecords',
+  reviewRecords: 'reviewRecords',
+  checkpoint: 'checkpoint',
+  statistics: 'statistics',
+  errorSummary: 'errorSummary',
+  errorMessage: 'errorMessage',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DataImportBatchScalarFieldEnum = (typeof DataImportBatchScalarFieldEnum)[keyof typeof DataImportBatchScalarFieldEnum]
+
+
+export const DrugClinicalInformationScalarFieldEnum = {
+  id: 'id',
+  drugId: 'drugId',
+  sourceId: 'sourceId',
+  pharmacodynamics: 'pharmacodynamics',
+  pharmacokinetics: 'pharmacokinetics',
+  indications: 'indications',
+  contraindications: 'contraindications',
+  adverseEffects: 'adverseEffects',
+  warnings: 'warnings',
+  precautions: 'precautions',
+  dosageInstructions: 'dosageInstructions',
+  interactionText: 'interactionText',
+  pregnancy: 'pregnancy',
+  lactation: 'lactation',
+  pediatricUse: 'pediatricUse',
+  geriatricUse: 'geriatricUse',
+  renalImpairment: 'renalImpairment',
+  hepaticImpairment: 'hepaticImpairment',
+  overdose: 'overdose',
+  storageConditions: 'storageConditions',
+  sourceLocator: 'sourceLocator',
+  language: 'language',
+  reviewStatus: 'reviewStatus',
+  reviewNote: 'reviewNote',
+  reviewedAt: 'reviewedAt',
+  rawData: 'rawData',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DrugClinicalInformationScalarFieldEnum = (typeof DrugClinicalInformationScalarFieldEnum)[keyof typeof DrugClinicalInformationScalarFieldEnum]
+
+
+export const DrugDocumentScalarFieldEnum = {
+  id: 'id',
+  drugId: 'drugId',
+  sourceId: 'sourceId',
+  externalId: 'externalId',
+  documentType: 'documentType',
+  title: 'title',
+  url: 'url',
+  storageKey: 'storageKey',
+  mimeType: 'mimeType',
+  language: 'language',
+  checksum: 'checksum',
+  sourceLocator: 'sourceLocator',
+  publishedAt: 'publishedAt',
+  accessedAt: 'accessedAt',
+  rawData: 'rawData',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DrugDocumentScalarFieldEnum = (typeof DrugDocumentScalarFieldEnum)[keyof typeof DrugDocumentScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2503,6 +2929,20 @@ export type ListEnumOcrStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'IngredientMappingStatus'
+ */
+export type EnumIngredientMappingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'IngredientMappingStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'IngredientMappingStatus[]'
+ */
+export type ListEnumIngredientMappingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'IngredientMappingStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'AlertLevel'
  */
 export type EnumAlertLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AlertLevel'>
@@ -2569,6 +3009,48 @@ export type EnumFeedbackStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
  * Reference to a field of type 'FeedbackStatus[]'
  */
 export type ListEnumFeedbackStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeedbackStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DataImportStatus'
+ */
+export type EnumDataImportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DataImportStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DataImportStatus[]'
+ */
+export type ListEnumDataImportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DataImportStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ClinicalReviewStatus'
+ */
+export type EnumClinicalReviewStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClinicalReviewStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ClinicalReviewStatus[]'
+ */
+export type ListEnumClinicalReviewStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClinicalReviewStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DrugDocumentType'
+ */
+export type EnumDrugDocumentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DrugDocumentType'>
+    
+
+
+/**
+ * Reference to a field of type 'DrugDocumentType[]'
+ */
+export type ListEnumDrugDocumentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DrugDocumentType[]'>
     
 
 /**
@@ -2742,6 +3224,10 @@ export type GlobalOmitConfig = {
   auditLog?: Prisma.AuditLogOmit
   feedback?: Prisma.FeedbackOmit
   prescriptionContext?: Prisma.PrescriptionContextOmit
+  activeIngredientAlias?: Prisma.ActiveIngredientAliasOmit
+  dataImportBatch?: Prisma.DataImportBatchOmit
+  drugClinicalInformation?: Prisma.DrugClinicalInformationOmit
+  drugDocument?: Prisma.DrugDocumentOmit
 }
 
 /* Types for Logging */

@@ -372,8 +372,8 @@ export type PrescriptionItemWhereInput = {
   sortOrder?: Prisma.IntFilter<"PrescriptionItem"> | number
   createdAt?: Prisma.DateTimeFilter<"PrescriptionItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PrescriptionItem"> | Date | string
-  prescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
   drug?: Prisma.XOR<Prisma.DrugNullableScalarRelationFilter, Prisma.DrugWhereInput> | null
+  prescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
 }
 
 export type PrescriptionItemOrderByWithRelationInput = {
@@ -400,8 +400,8 @@ export type PrescriptionItemOrderByWithRelationInput = {
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  prescription?: Prisma.PrescriptionOrderByWithRelationInput
   drug?: Prisma.DrugOrderByWithRelationInput
+  prescription?: Prisma.PrescriptionOrderByWithRelationInput
 }
 
 export type PrescriptionItemWhereUniqueInput = Prisma.AtLeast<{
@@ -431,8 +431,8 @@ export type PrescriptionItemWhereUniqueInput = Prisma.AtLeast<{
   sortOrder?: Prisma.IntFilter<"PrescriptionItem"> | number
   createdAt?: Prisma.DateTimeFilter<"PrescriptionItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PrescriptionItem"> | Date | string
-  prescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
   drug?: Prisma.XOR<Prisma.DrugNullableScalarRelationFilter, Prisma.DrugWhereInput> | null
+  prescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
 }, "id">
 
 export type PrescriptionItemOrderByWithAggregationInput = {
@@ -517,8 +517,8 @@ export type PrescriptionItemCreateInput = {
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  prescription: Prisma.PrescriptionCreateNestedOneWithoutItemsInput
   drug?: Prisma.DrugCreateNestedOneWithoutPrescriptionItemsInput
+  prescription: Prisma.PrescriptionCreateNestedOneWithoutItemsInput
 }
 
 export type PrescriptionItemUncheckedCreateInput = {
@@ -569,8 +569,8 @@ export type PrescriptionItemUpdateInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  prescription?: Prisma.PrescriptionUpdateOneRequiredWithoutItemsNestedInput
   drug?: Prisma.DrugUpdateOneWithoutPrescriptionItemsNestedInput
+  prescription?: Prisma.PrescriptionUpdateOneRequiredWithoutItemsNestedInput
 }
 
 export type PrescriptionItemUncheckedUpdateInput = {
@@ -1288,8 +1288,8 @@ export type PrescriptionItemSelect<ExtArgs extends runtime.Types.Extensions.Inte
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   drug?: boolean | Prisma.PrescriptionItem$drugArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["prescriptionItem"]>
 
 export type PrescriptionItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1316,8 +1316,8 @@ export type PrescriptionItemSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   drug?: boolean | Prisma.PrescriptionItem$drugArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["prescriptionItem"]>
 
 export type PrescriptionItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1344,8 +1344,8 @@ export type PrescriptionItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   drug?: boolean | Prisma.PrescriptionItem$drugArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["prescriptionItem"]>
 
 export type PrescriptionItemSelectScalar = {
@@ -1376,23 +1376,23 @@ export type PrescriptionItemSelectScalar = {
 
 export type PrescriptionItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "prescriptionId" | "drugId" | "drugNameRaw" | "drugName" | "strengthText" | "dosageForm" | "route" | "dosePerIntake" | "doseUnit" | "frequencyPerDay" | "durationDays" | "quantity" | "quantityUnit" | "usageText" | "matchStatus" | "matchScore" | "fieldConfidence" | "boundingBoxes" | "isConfirmed" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["prescriptionItem"]>
 export type PrescriptionItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   drug?: boolean | Prisma.PrescriptionItem$drugArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }
 export type PrescriptionItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   drug?: boolean | Prisma.PrescriptionItem$drugArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }
 export type PrescriptionItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   drug?: boolean | Prisma.PrescriptionItem$drugArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }
 
 export type $PrescriptionItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PrescriptionItem"
   objects: {
-    prescription: Prisma.$PrescriptionPayload<ExtArgs>
     drug: Prisma.$DrugPayload<ExtArgs> | null
+    prescription: Prisma.$PrescriptionPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1812,8 +1812,8 @@ readonly fields: PrescriptionItemFieldRefs;
  */
 export interface Prisma__PrescriptionItemClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  prescription<T extends Prisma.PrescriptionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PrescriptionDefaultArgs<ExtArgs>>): Prisma.Prisma__PrescriptionClient<runtime.Types.Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   drug<T extends Prisma.PrescriptionItem$drugArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PrescriptionItem$drugArgs<ExtArgs>>): Prisma.Prisma__DrugClient<runtime.Types.Result.GetResult<Prisma.$DrugPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  prescription<T extends Prisma.PrescriptionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PrescriptionDefaultArgs<ExtArgs>>): Prisma.Prisma__PrescriptionClient<runtime.Types.Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

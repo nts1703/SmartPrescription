@@ -231,8 +231,8 @@ export type AnalysisAlertWhereInput = {
   evidenceSnapshot?: Prisma.JsonNullableFilter<"AnalysisAlert">
   createdAt?: Prisma.DateTimeFilter<"AnalysisAlert"> | Date | string
   analysisResult?: Prisma.XOR<Prisma.AnalysisResultScalarRelationFilter, Prisma.AnalysisResultWhereInput>
-  interaction?: Prisma.XOR<Prisma.DrugInteractionNullableScalarRelationFilter, Prisma.DrugInteractionWhereInput> | null
   dosageRule?: Prisma.XOR<Prisma.DosageRuleNullableScalarRelationFilter, Prisma.DosageRuleWhereInput> | null
+  interaction?: Prisma.XOR<Prisma.DrugInteractionNullableScalarRelationFilter, Prisma.DrugInteractionWhereInput> | null
 }
 
 export type AnalysisAlertOrderByWithRelationInput = {
@@ -249,8 +249,8 @@ export type AnalysisAlertOrderByWithRelationInput = {
   evidenceSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   analysisResult?: Prisma.AnalysisResultOrderByWithRelationInput
-  interaction?: Prisma.DrugInteractionOrderByWithRelationInput
   dosageRule?: Prisma.DosageRuleOrderByWithRelationInput
+  interaction?: Prisma.DrugInteractionOrderByWithRelationInput
 }
 
 export type AnalysisAlertWhereUniqueInput = Prisma.AtLeast<{
@@ -270,8 +270,8 @@ export type AnalysisAlertWhereUniqueInput = Prisma.AtLeast<{
   evidenceSnapshot?: Prisma.JsonNullableFilter<"AnalysisAlert">
   createdAt?: Prisma.DateTimeFilter<"AnalysisAlert"> | Date | string
   analysisResult?: Prisma.XOR<Prisma.AnalysisResultScalarRelationFilter, Prisma.AnalysisResultWhereInput>
-  interaction?: Prisma.XOR<Prisma.DrugInteractionNullableScalarRelationFilter, Prisma.DrugInteractionWhereInput> | null
   dosageRule?: Prisma.XOR<Prisma.DosageRuleNullableScalarRelationFilter, Prisma.DosageRuleWhereInput> | null
+  interaction?: Prisma.XOR<Prisma.DrugInteractionNullableScalarRelationFilter, Prisma.DrugInteractionWhereInput> | null
 }, "id">
 
 export type AnalysisAlertOrderByWithAggregationInput = {
@@ -321,8 +321,8 @@ export type AnalysisAlertCreateInput = {
   evidenceSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   analysisResult: Prisma.AnalysisResultCreateNestedOneWithoutAlertsInput
-  interaction?: Prisma.DrugInteractionCreateNestedOneWithoutAlertsInput
   dosageRule?: Prisma.DosageRuleCreateNestedOneWithoutAlertsInput
+  interaction?: Prisma.DrugInteractionCreateNestedOneWithoutAlertsInput
 }
 
 export type AnalysisAlertUncheckedCreateInput = {
@@ -351,8 +351,8 @@ export type AnalysisAlertUpdateInput = {
   evidenceSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   analysisResult?: Prisma.AnalysisResultUpdateOneRequiredWithoutAlertsNestedInput
-  interaction?: Prisma.DrugInteractionUpdateOneWithoutAlertsNestedInput
   dosageRule?: Prisma.DosageRuleUpdateOneWithoutAlertsNestedInput
+  interaction?: Prisma.DrugInteractionUpdateOneWithoutAlertsNestedInput
 }
 
 export type AnalysisAlertUncheckedUpdateInput = {
@@ -729,8 +729,8 @@ export type AnalysisAlertCreateWithoutAnalysisResultInput = {
   affectedItems?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   evidenceSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
-  interaction?: Prisma.DrugInteractionCreateNestedOneWithoutAlertsInput
   dosageRule?: Prisma.DosageRuleCreateNestedOneWithoutAlertsInput
+  interaction?: Prisma.DrugInteractionCreateNestedOneWithoutAlertsInput
 }
 
 export type AnalysisAlertUncheckedCreateWithoutAnalysisResultInput = {
@@ -909,8 +909,8 @@ export type AnalysisAlertUpdateWithoutAnalysisResultInput = {
   affectedItems?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   evidenceSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  interaction?: Prisma.DrugInteractionUpdateOneWithoutAlertsNestedInput
   dosageRule?: Prisma.DosageRuleUpdateOneWithoutAlertsNestedInput
+  interaction?: Prisma.DrugInteractionUpdateOneWithoutAlertsNestedInput
 }
 
 export type AnalysisAlertUncheckedUpdateWithoutAnalysisResultInput = {
@@ -957,8 +957,8 @@ export type AnalysisAlertSelect<ExtArgs extends runtime.Types.Extensions.Interna
   evidenceSnapshot?: boolean
   createdAt?: boolean
   analysisResult?: boolean | Prisma.AnalysisResultDefaultArgs<ExtArgs>
-  interaction?: boolean | Prisma.AnalysisAlert$interactionArgs<ExtArgs>
   dosageRule?: boolean | Prisma.AnalysisAlert$dosageRuleArgs<ExtArgs>
+  interaction?: boolean | Prisma.AnalysisAlert$interactionArgs<ExtArgs>
 }, ExtArgs["result"]["analysisAlert"]>
 
 export type AnalysisAlertSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -975,8 +975,8 @@ export type AnalysisAlertSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   evidenceSnapshot?: boolean
   createdAt?: boolean
   analysisResult?: boolean | Prisma.AnalysisResultDefaultArgs<ExtArgs>
-  interaction?: boolean | Prisma.AnalysisAlert$interactionArgs<ExtArgs>
   dosageRule?: boolean | Prisma.AnalysisAlert$dosageRuleArgs<ExtArgs>
+  interaction?: boolean | Prisma.AnalysisAlert$interactionArgs<ExtArgs>
 }, ExtArgs["result"]["analysisAlert"]>
 
 export type AnalysisAlertSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -993,8 +993,8 @@ export type AnalysisAlertSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   evidenceSnapshot?: boolean
   createdAt?: boolean
   analysisResult?: boolean | Prisma.AnalysisResultDefaultArgs<ExtArgs>
-  interaction?: boolean | Prisma.AnalysisAlert$interactionArgs<ExtArgs>
   dosageRule?: boolean | Prisma.AnalysisAlert$dosageRuleArgs<ExtArgs>
+  interaction?: boolean | Prisma.AnalysisAlert$interactionArgs<ExtArgs>
 }, ExtArgs["result"]["analysisAlert"]>
 
 export type AnalysisAlertSelectScalar = {
@@ -1015,26 +1015,26 @@ export type AnalysisAlertSelectScalar = {
 export type AnalysisAlertOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "analysisResultId" | "interactionId" | "dosageRuleId" | "type" | "level" | "title" | "description" | "recommendation" | "affectedItems" | "evidenceSnapshot" | "createdAt", ExtArgs["result"]["analysisAlert"]>
 export type AnalysisAlertInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   analysisResult?: boolean | Prisma.AnalysisResultDefaultArgs<ExtArgs>
-  interaction?: boolean | Prisma.AnalysisAlert$interactionArgs<ExtArgs>
   dosageRule?: boolean | Prisma.AnalysisAlert$dosageRuleArgs<ExtArgs>
+  interaction?: boolean | Prisma.AnalysisAlert$interactionArgs<ExtArgs>
 }
 export type AnalysisAlertIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   analysisResult?: boolean | Prisma.AnalysisResultDefaultArgs<ExtArgs>
-  interaction?: boolean | Prisma.AnalysisAlert$interactionArgs<ExtArgs>
   dosageRule?: boolean | Prisma.AnalysisAlert$dosageRuleArgs<ExtArgs>
+  interaction?: boolean | Prisma.AnalysisAlert$interactionArgs<ExtArgs>
 }
 export type AnalysisAlertIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   analysisResult?: boolean | Prisma.AnalysisResultDefaultArgs<ExtArgs>
-  interaction?: boolean | Prisma.AnalysisAlert$interactionArgs<ExtArgs>
   dosageRule?: boolean | Prisma.AnalysisAlert$dosageRuleArgs<ExtArgs>
+  interaction?: boolean | Prisma.AnalysisAlert$interactionArgs<ExtArgs>
 }
 
 export type $AnalysisAlertPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AnalysisAlert"
   objects: {
     analysisResult: Prisma.$AnalysisResultPayload<ExtArgs>
-    interaction: Prisma.$DrugInteractionPayload<ExtArgs> | null
     dosageRule: Prisma.$DosageRulePayload<ExtArgs> | null
+    interaction: Prisma.$DrugInteractionPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1444,8 +1444,8 @@ readonly fields: AnalysisAlertFieldRefs;
 export interface Prisma__AnalysisAlertClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   analysisResult<T extends Prisma.AnalysisResultDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AnalysisResultDefaultArgs<ExtArgs>>): Prisma.Prisma__AnalysisResultClient<runtime.Types.Result.GetResult<Prisma.$AnalysisResultPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  interaction<T extends Prisma.AnalysisAlert$interactionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AnalysisAlert$interactionArgs<ExtArgs>>): Prisma.Prisma__DrugInteractionClient<runtime.Types.Result.GetResult<Prisma.$DrugInteractionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   dosageRule<T extends Prisma.AnalysisAlert$dosageRuleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AnalysisAlert$dosageRuleArgs<ExtArgs>>): Prisma.Prisma__DosageRuleClient<runtime.Types.Result.GetResult<Prisma.$DosageRulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  interaction<T extends Prisma.AnalysisAlert$interactionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AnalysisAlert$interactionArgs<ExtArgs>>): Prisma.Prisma__DrugInteractionClient<runtime.Types.Result.GetResult<Prisma.$DrugInteractionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1888,25 +1888,6 @@ export type AnalysisAlertDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
- * AnalysisAlert.interaction
- */
-export type AnalysisAlert$interactionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the DrugInteraction
-   */
-  select?: Prisma.DrugInteractionSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the DrugInteraction
-   */
-  omit?: Prisma.DrugInteractionOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.DrugInteractionInclude<ExtArgs> | null
-  where?: Prisma.DrugInteractionWhereInput
-}
-
-/**
  * AnalysisAlert.dosageRule
  */
 export type AnalysisAlert$dosageRuleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1923,6 +1904,25 @@ export type AnalysisAlert$dosageRuleArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.DosageRuleInclude<ExtArgs> | null
   where?: Prisma.DosageRuleWhereInput
+}
+
+/**
+ * AnalysisAlert.interaction
+ */
+export type AnalysisAlert$interactionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DrugInteraction
+   */
+  select?: Prisma.DrugInteractionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DrugInteraction
+   */
+  omit?: Prisma.DrugInteractionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DrugInteractionInclude<ExtArgs> | null
+  where?: Prisma.DrugInteractionWhereInput
 }
 
 /**

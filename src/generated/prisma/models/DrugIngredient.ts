@@ -29,11 +29,13 @@ export type AggregateDrugIngredient = {
 export type DrugIngredientAvgAggregateOutputType = {
   strengthValue: runtime.Decimal | null
   denominatorValue: runtime.Decimal | null
+  mappingScore: number | null
 }
 
 export type DrugIngredientSumAggregateOutputType = {
   strengthValue: runtime.Decimal | null
   denominatorValue: runtime.Decimal | null
+  mappingScore: number | null
 }
 
 export type DrugIngredientMinAggregateOutputType = {
@@ -46,6 +48,11 @@ export type DrugIngredientMinAggregateOutputType = {
   denominatorUnit: string | null
   strengthText: string | null
   createdAt: Date | null
+  ingredientNameRaw: string | null
+  mappingScore: number | null
+  mappingStatus: $Enums.IngredientMappingStatus | null
+  reviewedAt: Date | null
+  substanceForm: string | null
 }
 
 export type DrugIngredientMaxAggregateOutputType = {
@@ -58,6 +65,11 @@ export type DrugIngredientMaxAggregateOutputType = {
   denominatorUnit: string | null
   strengthText: string | null
   createdAt: Date | null
+  ingredientNameRaw: string | null
+  mappingScore: number | null
+  mappingStatus: $Enums.IngredientMappingStatus | null
+  reviewedAt: Date | null
+  substanceForm: string | null
 }
 
 export type DrugIngredientCountAggregateOutputType = {
@@ -70,6 +82,11 @@ export type DrugIngredientCountAggregateOutputType = {
   denominatorUnit: number
   strengthText: number
   createdAt: number
+  ingredientNameRaw: number
+  mappingScore: number
+  mappingStatus: number
+  reviewedAt: number
+  substanceForm: number
   _all: number
 }
 
@@ -77,11 +94,13 @@ export type DrugIngredientCountAggregateOutputType = {
 export type DrugIngredientAvgAggregateInputType = {
   strengthValue?: true
   denominatorValue?: true
+  mappingScore?: true
 }
 
 export type DrugIngredientSumAggregateInputType = {
   strengthValue?: true
   denominatorValue?: true
+  mappingScore?: true
 }
 
 export type DrugIngredientMinAggregateInputType = {
@@ -94,6 +113,11 @@ export type DrugIngredientMinAggregateInputType = {
   denominatorUnit?: true
   strengthText?: true
   createdAt?: true
+  ingredientNameRaw?: true
+  mappingScore?: true
+  mappingStatus?: true
+  reviewedAt?: true
+  substanceForm?: true
 }
 
 export type DrugIngredientMaxAggregateInputType = {
@@ -106,6 +130,11 @@ export type DrugIngredientMaxAggregateInputType = {
   denominatorUnit?: true
   strengthText?: true
   createdAt?: true
+  ingredientNameRaw?: true
+  mappingScore?: true
+  mappingStatus?: true
+  reviewedAt?: true
+  substanceForm?: true
 }
 
 export type DrugIngredientCountAggregateInputType = {
@@ -118,6 +147,11 @@ export type DrugIngredientCountAggregateInputType = {
   denominatorUnit?: true
   strengthText?: true
   createdAt?: true
+  ingredientNameRaw?: true
+  mappingScore?: true
+  mappingStatus?: true
+  reviewedAt?: true
+  substanceForm?: true
   _all?: true
 }
 
@@ -217,6 +251,11 @@ export type DrugIngredientGroupByOutputType = {
   denominatorUnit: string | null
   strengthText: string | null
   createdAt: Date
+  ingredientNameRaw: string | null
+  mappingScore: number | null
+  mappingStatus: $Enums.IngredientMappingStatus
+  reviewedAt: Date | null
+  substanceForm: string | null
   _count: DrugIngredientCountAggregateOutputType | null
   _avg: DrugIngredientAvgAggregateOutputType | null
   _sum: DrugIngredientSumAggregateOutputType | null
@@ -252,6 +291,11 @@ export type DrugIngredientWhereInput = {
   denominatorUnit?: Prisma.StringNullableFilter<"DrugIngredient"> | string | null
   strengthText?: Prisma.StringNullableFilter<"DrugIngredient"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DrugIngredient"> | Date | string
+  ingredientNameRaw?: Prisma.StringNullableFilter<"DrugIngredient"> | string | null
+  mappingScore?: Prisma.FloatNullableFilter<"DrugIngredient"> | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFilter<"DrugIngredient"> | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.DateTimeNullableFilter<"DrugIngredient"> | Date | string | null
+  substanceForm?: Prisma.StringNullableFilter<"DrugIngredient"> | string | null
   drug?: Prisma.XOR<Prisma.DrugScalarRelationFilter, Prisma.DrugWhereInput>
   ingredient?: Prisma.XOR<Prisma.ActiveIngredientScalarRelationFilter, Prisma.ActiveIngredientWhereInput>
 }
@@ -266,6 +310,11 @@ export type DrugIngredientOrderByWithRelationInput = {
   denominatorUnit?: Prisma.SortOrderInput | Prisma.SortOrder
   strengthText?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  ingredientNameRaw?: Prisma.SortOrderInput | Prisma.SortOrder
+  mappingScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  mappingStatus?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  substanceForm?: Prisma.SortOrderInput | Prisma.SortOrder
   drug?: Prisma.DrugOrderByWithRelationInput
   ingredient?: Prisma.ActiveIngredientOrderByWithRelationInput
 }
@@ -284,6 +333,11 @@ export type DrugIngredientWhereUniqueInput = Prisma.AtLeast<{
   denominatorUnit?: Prisma.StringNullableFilter<"DrugIngredient"> | string | null
   strengthText?: Prisma.StringNullableFilter<"DrugIngredient"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DrugIngredient"> | Date | string
+  ingredientNameRaw?: Prisma.StringNullableFilter<"DrugIngredient"> | string | null
+  mappingScore?: Prisma.FloatNullableFilter<"DrugIngredient"> | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFilter<"DrugIngredient"> | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.DateTimeNullableFilter<"DrugIngredient"> | Date | string | null
+  substanceForm?: Prisma.StringNullableFilter<"DrugIngredient"> | string | null
   drug?: Prisma.XOR<Prisma.DrugScalarRelationFilter, Prisma.DrugWhereInput>
   ingredient?: Prisma.XOR<Prisma.ActiveIngredientScalarRelationFilter, Prisma.ActiveIngredientWhereInput>
 }, "id" | "drugId_ingredientId">
@@ -298,6 +352,11 @@ export type DrugIngredientOrderByWithAggregationInput = {
   denominatorUnit?: Prisma.SortOrderInput | Prisma.SortOrder
   strengthText?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  ingredientNameRaw?: Prisma.SortOrderInput | Prisma.SortOrder
+  mappingScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  mappingStatus?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  substanceForm?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DrugIngredientCountOrderByAggregateInput
   _avg?: Prisma.DrugIngredientAvgOrderByAggregateInput
   _max?: Prisma.DrugIngredientMaxOrderByAggregateInput
@@ -318,6 +377,11 @@ export type DrugIngredientScalarWhereWithAggregatesInput = {
   denominatorUnit?: Prisma.StringNullableWithAggregatesFilter<"DrugIngredient"> | string | null
   strengthText?: Prisma.StringNullableWithAggregatesFilter<"DrugIngredient"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DrugIngredient"> | Date | string
+  ingredientNameRaw?: Prisma.StringNullableWithAggregatesFilter<"DrugIngredient"> | string | null
+  mappingScore?: Prisma.FloatNullableWithAggregatesFilter<"DrugIngredient"> | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusWithAggregatesFilter<"DrugIngredient"> | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DrugIngredient"> | Date | string | null
+  substanceForm?: Prisma.StringNullableWithAggregatesFilter<"DrugIngredient"> | string | null
 }
 
 export type DrugIngredientCreateInput = {
@@ -328,6 +392,11 @@ export type DrugIngredientCreateInput = {
   denominatorUnit?: string | null
   strengthText?: string | null
   createdAt?: Date | string
+  ingredientNameRaw?: string | null
+  mappingScore?: number | null
+  mappingStatus?: $Enums.IngredientMappingStatus
+  reviewedAt?: Date | string | null
+  substanceForm?: string | null
   drug: Prisma.DrugCreateNestedOneWithoutIngredientsInput
   ingredient: Prisma.ActiveIngredientCreateNestedOneWithoutDrugsInput
 }
@@ -342,6 +411,11 @@ export type DrugIngredientUncheckedCreateInput = {
   denominatorUnit?: string | null
   strengthText?: string | null
   createdAt?: Date | string
+  ingredientNameRaw?: string | null
+  mappingScore?: number | null
+  mappingStatus?: $Enums.IngredientMappingStatus
+  reviewedAt?: Date | string | null
+  substanceForm?: string | null
 }
 
 export type DrugIngredientUpdateInput = {
@@ -352,6 +426,11 @@ export type DrugIngredientUpdateInput = {
   denominatorUnit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingredientNameRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mappingScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  substanceForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drug?: Prisma.DrugUpdateOneRequiredWithoutIngredientsNestedInput
   ingredient?: Prisma.ActiveIngredientUpdateOneRequiredWithoutDrugsNestedInput
 }
@@ -366,6 +445,11 @@ export type DrugIngredientUncheckedUpdateInput = {
   denominatorUnit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingredientNameRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mappingScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  substanceForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DrugIngredientCreateManyInput = {
@@ -378,6 +462,11 @@ export type DrugIngredientCreateManyInput = {
   denominatorUnit?: string | null
   strengthText?: string | null
   createdAt?: Date | string
+  ingredientNameRaw?: string | null
+  mappingScore?: number | null
+  mappingStatus?: $Enums.IngredientMappingStatus
+  reviewedAt?: Date | string | null
+  substanceForm?: string | null
 }
 
 export type DrugIngredientUpdateManyMutationInput = {
@@ -388,6 +477,11 @@ export type DrugIngredientUpdateManyMutationInput = {
   denominatorUnit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingredientNameRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mappingScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  substanceForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DrugIngredientUncheckedUpdateManyInput = {
@@ -400,6 +494,11 @@ export type DrugIngredientUncheckedUpdateManyInput = {
   denominatorUnit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingredientNameRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mappingScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  substanceForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DrugIngredientListRelationFilter = {
@@ -427,11 +526,17 @@ export type DrugIngredientCountOrderByAggregateInput = {
   denominatorUnit?: Prisma.SortOrder
   strengthText?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  ingredientNameRaw?: Prisma.SortOrder
+  mappingScore?: Prisma.SortOrder
+  mappingStatus?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  substanceForm?: Prisma.SortOrder
 }
 
 export type DrugIngredientAvgOrderByAggregateInput = {
   strengthValue?: Prisma.SortOrder
   denominatorValue?: Prisma.SortOrder
+  mappingScore?: Prisma.SortOrder
 }
 
 export type DrugIngredientMaxOrderByAggregateInput = {
@@ -444,6 +549,11 @@ export type DrugIngredientMaxOrderByAggregateInput = {
   denominatorUnit?: Prisma.SortOrder
   strengthText?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  ingredientNameRaw?: Prisma.SortOrder
+  mappingScore?: Prisma.SortOrder
+  mappingStatus?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  substanceForm?: Prisma.SortOrder
 }
 
 export type DrugIngredientMinOrderByAggregateInput = {
@@ -456,11 +566,17 @@ export type DrugIngredientMinOrderByAggregateInput = {
   denominatorUnit?: Prisma.SortOrder
   strengthText?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  ingredientNameRaw?: Prisma.SortOrder
+  mappingScore?: Prisma.SortOrder
+  mappingStatus?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  substanceForm?: Prisma.SortOrder
 }
 
 export type DrugIngredientSumOrderByAggregateInput = {
   strengthValue?: Prisma.SortOrder
   denominatorValue?: Prisma.SortOrder
+  mappingScore?: Prisma.SortOrder
 }
 
 export type DrugIngredientCreateNestedManyWithoutDrugInput = {
@@ -555,6 +671,11 @@ export type DrugIngredientCreateWithoutDrugInput = {
   denominatorUnit?: string | null
   strengthText?: string | null
   createdAt?: Date | string
+  ingredientNameRaw?: string | null
+  mappingScore?: number | null
+  mappingStatus?: $Enums.IngredientMappingStatus
+  reviewedAt?: Date | string | null
+  substanceForm?: string | null
   ingredient: Prisma.ActiveIngredientCreateNestedOneWithoutDrugsInput
 }
 
@@ -567,6 +688,11 @@ export type DrugIngredientUncheckedCreateWithoutDrugInput = {
   denominatorUnit?: string | null
   strengthText?: string | null
   createdAt?: Date | string
+  ingredientNameRaw?: string | null
+  mappingScore?: number | null
+  mappingStatus?: $Enums.IngredientMappingStatus
+  reviewedAt?: Date | string | null
+  substanceForm?: string | null
 }
 
 export type DrugIngredientCreateOrConnectWithoutDrugInput = {
@@ -608,6 +734,11 @@ export type DrugIngredientScalarWhereInput = {
   denominatorUnit?: Prisma.StringNullableFilter<"DrugIngredient"> | string | null
   strengthText?: Prisma.StringNullableFilter<"DrugIngredient"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DrugIngredient"> | Date | string
+  ingredientNameRaw?: Prisma.StringNullableFilter<"DrugIngredient"> | string | null
+  mappingScore?: Prisma.FloatNullableFilter<"DrugIngredient"> | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFilter<"DrugIngredient"> | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.DateTimeNullableFilter<"DrugIngredient"> | Date | string | null
+  substanceForm?: Prisma.StringNullableFilter<"DrugIngredient"> | string | null
 }
 
 export type DrugIngredientCreateWithoutIngredientInput = {
@@ -618,6 +749,11 @@ export type DrugIngredientCreateWithoutIngredientInput = {
   denominatorUnit?: string | null
   strengthText?: string | null
   createdAt?: Date | string
+  ingredientNameRaw?: string | null
+  mappingScore?: number | null
+  mappingStatus?: $Enums.IngredientMappingStatus
+  reviewedAt?: Date | string | null
+  substanceForm?: string | null
   drug: Prisma.DrugCreateNestedOneWithoutIngredientsInput
 }
 
@@ -630,6 +766,11 @@ export type DrugIngredientUncheckedCreateWithoutIngredientInput = {
   denominatorUnit?: string | null
   strengthText?: string | null
   createdAt?: Date | string
+  ingredientNameRaw?: string | null
+  mappingScore?: number | null
+  mappingStatus?: $Enums.IngredientMappingStatus
+  reviewedAt?: Date | string | null
+  substanceForm?: string | null
 }
 
 export type DrugIngredientCreateOrConnectWithoutIngredientInput = {
@@ -667,6 +808,11 @@ export type DrugIngredientCreateManyDrugInput = {
   denominatorUnit?: string | null
   strengthText?: string | null
   createdAt?: Date | string
+  ingredientNameRaw?: string | null
+  mappingScore?: number | null
+  mappingStatus?: $Enums.IngredientMappingStatus
+  reviewedAt?: Date | string | null
+  substanceForm?: string | null
 }
 
 export type DrugIngredientUpdateWithoutDrugInput = {
@@ -677,6 +823,11 @@ export type DrugIngredientUpdateWithoutDrugInput = {
   denominatorUnit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingredientNameRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mappingScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  substanceForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ingredient?: Prisma.ActiveIngredientUpdateOneRequiredWithoutDrugsNestedInput
 }
 
@@ -689,6 +840,11 @@ export type DrugIngredientUncheckedUpdateWithoutDrugInput = {
   denominatorUnit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingredientNameRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mappingScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  substanceForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DrugIngredientUncheckedUpdateManyWithoutDrugInput = {
@@ -700,6 +856,11 @@ export type DrugIngredientUncheckedUpdateManyWithoutDrugInput = {
   denominatorUnit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingredientNameRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mappingScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  substanceForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DrugIngredientCreateManyIngredientInput = {
@@ -711,6 +872,11 @@ export type DrugIngredientCreateManyIngredientInput = {
   denominatorUnit?: string | null
   strengthText?: string | null
   createdAt?: Date | string
+  ingredientNameRaw?: string | null
+  mappingScore?: number | null
+  mappingStatus?: $Enums.IngredientMappingStatus
+  reviewedAt?: Date | string | null
+  substanceForm?: string | null
 }
 
 export type DrugIngredientUpdateWithoutIngredientInput = {
@@ -721,6 +887,11 @@ export type DrugIngredientUpdateWithoutIngredientInput = {
   denominatorUnit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingredientNameRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mappingScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  substanceForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drug?: Prisma.DrugUpdateOneRequiredWithoutIngredientsNestedInput
 }
 
@@ -733,6 +904,11 @@ export type DrugIngredientUncheckedUpdateWithoutIngredientInput = {
   denominatorUnit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingredientNameRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mappingScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  substanceForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DrugIngredientUncheckedUpdateManyWithoutIngredientInput = {
@@ -744,6 +920,11 @@ export type DrugIngredientUncheckedUpdateManyWithoutIngredientInput = {
   denominatorUnit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ingredientNameRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mappingScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  mappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  substanceForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -758,6 +939,11 @@ export type DrugIngredientSelect<ExtArgs extends runtime.Types.Extensions.Intern
   denominatorUnit?: boolean
   strengthText?: boolean
   createdAt?: boolean
+  ingredientNameRaw?: boolean
+  mappingScore?: boolean
+  mappingStatus?: boolean
+  reviewedAt?: boolean
+  substanceForm?: boolean
   drug?: boolean | Prisma.DrugDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["drugIngredient"]>
@@ -772,6 +958,11 @@ export type DrugIngredientSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   denominatorUnit?: boolean
   strengthText?: boolean
   createdAt?: boolean
+  ingredientNameRaw?: boolean
+  mappingScore?: boolean
+  mappingStatus?: boolean
+  reviewedAt?: boolean
+  substanceForm?: boolean
   drug?: boolean | Prisma.DrugDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["drugIngredient"]>
@@ -786,6 +977,11 @@ export type DrugIngredientSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   denominatorUnit?: boolean
   strengthText?: boolean
   createdAt?: boolean
+  ingredientNameRaw?: boolean
+  mappingScore?: boolean
+  mappingStatus?: boolean
+  reviewedAt?: boolean
+  substanceForm?: boolean
   drug?: boolean | Prisma.DrugDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["drugIngredient"]>
@@ -800,9 +996,14 @@ export type DrugIngredientSelectScalar = {
   denominatorUnit?: boolean
   strengthText?: boolean
   createdAt?: boolean
+  ingredientNameRaw?: boolean
+  mappingScore?: boolean
+  mappingStatus?: boolean
+  reviewedAt?: boolean
+  substanceForm?: boolean
 }
 
-export type DrugIngredientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "drugId" | "ingredientId" | "strengthValue" | "strengthUnit" | "denominatorValue" | "denominatorUnit" | "strengthText" | "createdAt", ExtArgs["result"]["drugIngredient"]>
+export type DrugIngredientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "drugId" | "ingredientId" | "strengthValue" | "strengthUnit" | "denominatorValue" | "denominatorUnit" | "strengthText" | "createdAt" | "ingredientNameRaw" | "mappingScore" | "mappingStatus" | "reviewedAt" | "substanceForm", ExtArgs["result"]["drugIngredient"]>
 export type DrugIngredientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   drug?: boolean | Prisma.DrugDefaultArgs<ExtArgs>
   ingredient?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
@@ -832,6 +1033,11 @@ export type $DrugIngredientPayload<ExtArgs extends runtime.Types.Extensions.Inte
     denominatorUnit: string | null
     strengthText: string | null
     createdAt: Date
+    ingredientNameRaw: string | null
+    mappingScore: number | null
+    mappingStatus: $Enums.IngredientMappingStatus
+    reviewedAt: Date | null
+    substanceForm: string | null
   }, ExtArgs["result"]["drugIngredient"]>
   composites: {}
 }
@@ -1266,6 +1472,11 @@ export interface DrugIngredientFieldRefs {
   readonly denominatorUnit: Prisma.FieldRef<"DrugIngredient", 'String'>
   readonly strengthText: Prisma.FieldRef<"DrugIngredient", 'String'>
   readonly createdAt: Prisma.FieldRef<"DrugIngredient", 'DateTime'>
+  readonly ingredientNameRaw: Prisma.FieldRef<"DrugIngredient", 'String'>
+  readonly mappingScore: Prisma.FieldRef<"DrugIngredient", 'Float'>
+  readonly mappingStatus: Prisma.FieldRef<"DrugIngredient", 'IngredientMappingStatus'>
+  readonly reviewedAt: Prisma.FieldRef<"DrugIngredient", 'DateTime'>
+  readonly substanceForm: Prisma.FieldRef<"DrugIngredient", 'String'>
 }
     
 

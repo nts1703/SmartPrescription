@@ -308,9 +308,9 @@ export type AnalysisResultWhereInput = {
   engineVersion?: Prisma.StringNullableFilter<"AnalysisResult"> | string | null
   processingMs?: Prisma.IntNullableFilter<"AnalysisResult"> | number | null
   createdAt?: Prisma.DateTimeFilter<"AnalysisResult"> | Date | string
-  prescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
-  dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
   alerts?: Prisma.AnalysisAlertListRelationFilter
+  dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
+  prescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
 }
 
 export type AnalysisResultOrderByWithRelationInput = {
@@ -329,9 +329,9 @@ export type AnalysisResultOrderByWithRelationInput = {
   engineVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   processingMs?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  prescription?: Prisma.PrescriptionOrderByWithRelationInput
-  dataVersion?: Prisma.DataVersionOrderByWithRelationInput
   alerts?: Prisma.AnalysisAlertOrderByRelationAggregateInput
+  dataVersion?: Prisma.DataVersionOrderByWithRelationInput
+  prescription?: Prisma.PrescriptionOrderByWithRelationInput
 }
 
 export type AnalysisResultWhereUniqueInput = Prisma.AtLeast<{
@@ -353,9 +353,9 @@ export type AnalysisResultWhereUniqueInput = Prisma.AtLeast<{
   engineVersion?: Prisma.StringNullableFilter<"AnalysisResult"> | string | null
   processingMs?: Prisma.IntNullableFilter<"AnalysisResult"> | number | null
   createdAt?: Prisma.DateTimeFilter<"AnalysisResult"> | Date | string
-  prescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
-  dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
   alerts?: Prisma.AnalysisAlertListRelationFilter
+  dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
+  prescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
 }, "id">
 
 export type AnalysisResultOrderByWithAggregationInput = {
@@ -416,9 +416,9 @@ export type AnalysisResultCreateInput = {
   engineVersion?: string | null
   processingMs?: number | null
   createdAt?: Date | string
-  prescription: Prisma.PrescriptionCreateNestedOneWithoutAnalysisResultsInput
-  dataVersion: Prisma.DataVersionCreateNestedOneWithoutAnalysisResultsInput
   alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutAnalysisResultInput
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutAnalysisResultsInput
+  prescription: Prisma.PrescriptionCreateNestedOneWithoutAnalysisResultsInput
 }
 
 export type AnalysisResultUncheckedCreateInput = {
@@ -454,9 +454,9 @@ export type AnalysisResultUpdateInput = {
   engineVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   processingMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  prescription?: Prisma.PrescriptionUpdateOneRequiredWithoutAnalysisResultsNestedInput
-  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutAnalysisResultsNestedInput
   alerts?: Prisma.AnalysisAlertUpdateManyWithoutAnalysisResultNestedInput
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutAnalysisResultsNestedInput
+  prescription?: Prisma.PrescriptionUpdateOneRequiredWithoutAnalysisResultsNestedInput
 }
 
 export type AnalysisResultUncheckedUpdateInput = {
@@ -725,8 +725,8 @@ export type AnalysisResultCreateWithoutPrescriptionInput = {
   engineVersion?: string | null
   processingMs?: number | null
   createdAt?: Date | string
-  dataVersion: Prisma.DataVersionCreateNestedOneWithoutAnalysisResultsInput
   alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutAnalysisResultInput
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutAnalysisResultsInput
 }
 
 export type AnalysisResultUncheckedCreateWithoutPrescriptionInput = {
@@ -808,8 +808,8 @@ export type AnalysisResultCreateWithoutDataVersionInput = {
   engineVersion?: string | null
   processingMs?: number | null
   createdAt?: Date | string
-  prescription: Prisma.PrescriptionCreateNestedOneWithoutAnalysisResultsInput
   alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutAnalysisResultInput
+  prescription: Prisma.PrescriptionCreateNestedOneWithoutAnalysisResultsInput
 }
 
 export type AnalysisResultUncheckedCreateWithoutDataVersionInput = {
@@ -870,8 +870,8 @@ export type AnalysisResultCreateWithoutAlertsInput = {
   engineVersion?: string | null
   processingMs?: number | null
   createdAt?: Date | string
-  prescription: Prisma.PrescriptionCreateNestedOneWithoutAnalysisResultsInput
   dataVersion: Prisma.DataVersionCreateNestedOneWithoutAnalysisResultsInput
+  prescription: Prisma.PrescriptionCreateNestedOneWithoutAnalysisResultsInput
 }
 
 export type AnalysisResultUncheckedCreateWithoutAlertsInput = {
@@ -922,8 +922,8 @@ export type AnalysisResultUpdateWithoutAlertsInput = {
   engineVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   processingMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  prescription?: Prisma.PrescriptionUpdateOneRequiredWithoutAnalysisResultsNestedInput
   dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutAnalysisResultsNestedInput
+  prescription?: Prisma.PrescriptionUpdateOneRequiredWithoutAnalysisResultsNestedInput
 }
 
 export type AnalysisResultUncheckedUpdateWithoutAlertsInput = {
@@ -975,8 +975,8 @@ export type AnalysisResultUpdateWithoutPrescriptionInput = {
   engineVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   processingMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutAnalysisResultsNestedInput
   alerts?: Prisma.AnalysisAlertUpdateManyWithoutAnalysisResultNestedInput
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutAnalysisResultsNestedInput
 }
 
 export type AnalysisResultUncheckedUpdateWithoutPrescriptionInput = {
@@ -1045,8 +1045,8 @@ export type AnalysisResultUpdateWithoutDataVersionInput = {
   engineVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   processingMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  prescription?: Prisma.PrescriptionUpdateOneRequiredWithoutAnalysisResultsNestedInput
   alerts?: Prisma.AnalysisAlertUpdateManyWithoutAnalysisResultNestedInput
+  prescription?: Prisma.PrescriptionUpdateOneRequiredWithoutAnalysisResultsNestedInput
 }
 
 export type AnalysisResultUncheckedUpdateWithoutDataVersionInput = {
@@ -1131,9 +1131,9 @@ export type AnalysisResultSelect<ExtArgs extends runtime.Types.Extensions.Intern
   engineVersion?: boolean
   processingMs?: boolean
   createdAt?: boolean
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   alerts?: boolean | Prisma.AnalysisResult$alertsArgs<ExtArgs>
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.AnalysisResultCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["analysisResult"]>
 
@@ -1153,8 +1153,8 @@ export type AnalysisResultSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   engineVersion?: boolean
   processingMs?: boolean
   createdAt?: boolean
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["analysisResult"]>
 
 export type AnalysisResultSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1173,8 +1173,8 @@ export type AnalysisResultSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   engineVersion?: boolean
   processingMs?: boolean
   createdAt?: boolean
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["analysisResult"]>
 
 export type AnalysisResultSelectScalar = {
@@ -1197,26 +1197,26 @@ export type AnalysisResultSelectScalar = {
 
 export type AnalysisResultOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "prescriptionId" | "dataVersionId" | "prescriptionRevision" | "highestLevel" | "totalIngredients" | "totalPairs" | "evaluatedPairs" | "unknownPairs" | "summary" | "inputSnapshot" | "resultSnapshot" | "engineVersion" | "processingMs" | "createdAt", ExtArgs["result"]["analysisResult"]>
 export type AnalysisResultInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   alerts?: boolean | Prisma.AnalysisResult$alertsArgs<ExtArgs>
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.AnalysisResultCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AnalysisResultIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }
 export type AnalysisResultIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }
 
 export type $AnalysisResultPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AnalysisResult"
   objects: {
-    prescription: Prisma.$PrescriptionPayload<ExtArgs>
-    dataVersion: Prisma.$DataVersionPayload<ExtArgs>
     alerts: Prisma.$AnalysisAlertPayload<ExtArgs>[]
+    dataVersion: Prisma.$DataVersionPayload<ExtArgs>
+    prescription: Prisma.$PrescriptionPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1628,9 +1628,9 @@ readonly fields: AnalysisResultFieldRefs;
  */
 export interface Prisma__AnalysisResultClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  prescription<T extends Prisma.PrescriptionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PrescriptionDefaultArgs<ExtArgs>>): Prisma.Prisma__PrescriptionClient<runtime.Types.Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  dataVersion<T extends Prisma.DataVersionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DataVersionDefaultArgs<ExtArgs>>): Prisma.Prisma__DataVersionClient<runtime.Types.Result.GetResult<Prisma.$DataVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   alerts<T extends Prisma.AnalysisResult$alertsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AnalysisResult$alertsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalysisAlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dataVersion<T extends Prisma.DataVersionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DataVersionDefaultArgs<ExtArgs>>): Prisma.Prisma__DataVersionClient<runtime.Types.Result.GetResult<Prisma.$DataVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  prescription<T extends Prisma.PrescriptionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PrescriptionDefaultArgs<ExtArgs>>): Prisma.Prisma__PrescriptionClient<runtime.Types.Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

@@ -174,8 +174,8 @@ export type PrescriptionContextWhereInput = {
   prescriptionId?: Prisma.StringFilter<"PrescriptionContext"> | string
   existingPrescriptionId?: Prisma.StringFilter<"PrescriptionContext"> | string
   createdAt?: Prisma.DateTimeFilter<"PrescriptionContext"> | Date | string
-  prescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
   existingPrescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
+  prescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
 }
 
 export type PrescriptionContextOrderByWithRelationInput = {
@@ -183,8 +183,8 @@ export type PrescriptionContextOrderByWithRelationInput = {
   prescriptionId?: Prisma.SortOrder
   existingPrescriptionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  prescription?: Prisma.PrescriptionOrderByWithRelationInput
   existingPrescription?: Prisma.PrescriptionOrderByWithRelationInput
+  prescription?: Prisma.PrescriptionOrderByWithRelationInput
 }
 
 export type PrescriptionContextWhereUniqueInput = Prisma.AtLeast<{
@@ -196,8 +196,8 @@ export type PrescriptionContextWhereUniqueInput = Prisma.AtLeast<{
   prescriptionId?: Prisma.StringFilter<"PrescriptionContext"> | string
   existingPrescriptionId?: Prisma.StringFilter<"PrescriptionContext"> | string
   createdAt?: Prisma.DateTimeFilter<"PrescriptionContext"> | Date | string
-  prescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
   existingPrescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
+  prescription?: Prisma.XOR<Prisma.PrescriptionScalarRelationFilter, Prisma.PrescriptionWhereInput>
 }, "id" | "prescriptionId_existingPrescriptionId">
 
 export type PrescriptionContextOrderByWithAggregationInput = {
@@ -223,8 +223,8 @@ export type PrescriptionContextScalarWhereWithAggregatesInput = {
 export type PrescriptionContextCreateInput = {
   id?: string
   createdAt?: Date | string
-  prescription: Prisma.PrescriptionCreateNestedOneWithoutContextItemsInput
   existingPrescription: Prisma.PrescriptionCreateNestedOneWithoutUsedByInput
+  prescription: Prisma.PrescriptionCreateNestedOneWithoutContextItemsInput
 }
 
 export type PrescriptionContextUncheckedCreateInput = {
@@ -237,8 +237,8 @@ export type PrescriptionContextUncheckedCreateInput = {
 export type PrescriptionContextUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  prescription?: Prisma.PrescriptionUpdateOneRequiredWithoutContextItemsNestedInput
   existingPrescription?: Prisma.PrescriptionUpdateOneRequiredWithoutUsedByNestedInput
+  prescription?: Prisma.PrescriptionUpdateOneRequiredWithoutContextItemsNestedInput
 }
 
 export type PrescriptionContextUncheckedUpdateInput = {
@@ -303,13 +303,6 @@ export type PrescriptionContextMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
 }
 
-export type PrescriptionContextCreateNestedManyWithoutPrescriptionInput = {
-  create?: Prisma.XOR<Prisma.PrescriptionContextCreateWithoutPrescriptionInput, Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput> | Prisma.PrescriptionContextCreateWithoutPrescriptionInput[] | Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput[]
-  connectOrCreate?: Prisma.PrescriptionContextCreateOrConnectWithoutPrescriptionInput | Prisma.PrescriptionContextCreateOrConnectWithoutPrescriptionInput[]
-  createMany?: Prisma.PrescriptionContextCreateManyPrescriptionInputEnvelope
-  connect?: Prisma.PrescriptionContextWhereUniqueInput | Prisma.PrescriptionContextWhereUniqueInput[]
-}
-
 export type PrescriptionContextCreateNestedManyWithoutExistingPrescriptionInput = {
   create?: Prisma.XOR<Prisma.PrescriptionContextCreateWithoutExistingPrescriptionInput, Prisma.PrescriptionContextUncheckedCreateWithoutExistingPrescriptionInput> | Prisma.PrescriptionContextCreateWithoutExistingPrescriptionInput[] | Prisma.PrescriptionContextUncheckedCreateWithoutExistingPrescriptionInput[]
   connectOrCreate?: Prisma.PrescriptionContextCreateOrConnectWithoutExistingPrescriptionInput | Prisma.PrescriptionContextCreateOrConnectWithoutExistingPrescriptionInput[]
@@ -317,7 +310,7 @@ export type PrescriptionContextCreateNestedManyWithoutExistingPrescriptionInput 
   connect?: Prisma.PrescriptionContextWhereUniqueInput | Prisma.PrescriptionContextWhereUniqueInput[]
 }
 
-export type PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput = {
+export type PrescriptionContextCreateNestedManyWithoutPrescriptionInput = {
   create?: Prisma.XOR<Prisma.PrescriptionContextCreateWithoutPrescriptionInput, Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput> | Prisma.PrescriptionContextCreateWithoutPrescriptionInput[] | Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput[]
   connectOrCreate?: Prisma.PrescriptionContextCreateOrConnectWithoutPrescriptionInput | Prisma.PrescriptionContextCreateOrConnectWithoutPrescriptionInput[]
   createMany?: Prisma.PrescriptionContextCreateManyPrescriptionInputEnvelope
@@ -331,18 +324,11 @@ export type PrescriptionContextUncheckedCreateNestedManyWithoutExistingPrescript
   connect?: Prisma.PrescriptionContextWhereUniqueInput | Prisma.PrescriptionContextWhereUniqueInput[]
 }
 
-export type PrescriptionContextUpdateManyWithoutPrescriptionNestedInput = {
+export type PrescriptionContextUncheckedCreateNestedManyWithoutPrescriptionInput = {
   create?: Prisma.XOR<Prisma.PrescriptionContextCreateWithoutPrescriptionInput, Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput> | Prisma.PrescriptionContextCreateWithoutPrescriptionInput[] | Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput[]
   connectOrCreate?: Prisma.PrescriptionContextCreateOrConnectWithoutPrescriptionInput | Prisma.PrescriptionContextCreateOrConnectWithoutPrescriptionInput[]
-  upsert?: Prisma.PrescriptionContextUpsertWithWhereUniqueWithoutPrescriptionInput | Prisma.PrescriptionContextUpsertWithWhereUniqueWithoutPrescriptionInput[]
   createMany?: Prisma.PrescriptionContextCreateManyPrescriptionInputEnvelope
-  set?: Prisma.PrescriptionContextWhereUniqueInput | Prisma.PrescriptionContextWhereUniqueInput[]
-  disconnect?: Prisma.PrescriptionContextWhereUniqueInput | Prisma.PrescriptionContextWhereUniqueInput[]
-  delete?: Prisma.PrescriptionContextWhereUniqueInput | Prisma.PrescriptionContextWhereUniqueInput[]
   connect?: Prisma.PrescriptionContextWhereUniqueInput | Prisma.PrescriptionContextWhereUniqueInput[]
-  update?: Prisma.PrescriptionContextUpdateWithWhereUniqueWithoutPrescriptionInput | Prisma.PrescriptionContextUpdateWithWhereUniqueWithoutPrescriptionInput[]
-  updateMany?: Prisma.PrescriptionContextUpdateManyWithWhereWithoutPrescriptionInput | Prisma.PrescriptionContextUpdateManyWithWhereWithoutPrescriptionInput[]
-  deleteMany?: Prisma.PrescriptionContextScalarWhereInput | Prisma.PrescriptionContextScalarWhereInput[]
 }
 
 export type PrescriptionContextUpdateManyWithoutExistingPrescriptionNestedInput = {
@@ -359,7 +345,7 @@ export type PrescriptionContextUpdateManyWithoutExistingPrescriptionNestedInput 
   deleteMany?: Prisma.PrescriptionContextScalarWhereInput | Prisma.PrescriptionContextScalarWhereInput[]
 }
 
-export type PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput = {
+export type PrescriptionContextUpdateManyWithoutPrescriptionNestedInput = {
   create?: Prisma.XOR<Prisma.PrescriptionContextCreateWithoutPrescriptionInput, Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput> | Prisma.PrescriptionContextCreateWithoutPrescriptionInput[] | Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput[]
   connectOrCreate?: Prisma.PrescriptionContextCreateOrConnectWithoutPrescriptionInput | Prisma.PrescriptionContextCreateOrConnectWithoutPrescriptionInput[]
   upsert?: Prisma.PrescriptionContextUpsertWithWhereUniqueWithoutPrescriptionInput | Prisma.PrescriptionContextUpsertWithWhereUniqueWithoutPrescriptionInput[]
@@ -387,26 +373,18 @@ export type PrescriptionContextUncheckedUpdateManyWithoutExistingPrescriptionNes
   deleteMany?: Prisma.PrescriptionContextScalarWhereInput | Prisma.PrescriptionContextScalarWhereInput[]
 }
 
-export type PrescriptionContextCreateWithoutPrescriptionInput = {
-  id?: string
-  createdAt?: Date | string
-  existingPrescription: Prisma.PrescriptionCreateNestedOneWithoutUsedByInput
-}
-
-export type PrescriptionContextUncheckedCreateWithoutPrescriptionInput = {
-  id?: string
-  existingPrescriptionId: string
-  createdAt?: Date | string
-}
-
-export type PrescriptionContextCreateOrConnectWithoutPrescriptionInput = {
-  where: Prisma.PrescriptionContextWhereUniqueInput
-  create: Prisma.XOR<Prisma.PrescriptionContextCreateWithoutPrescriptionInput, Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput>
-}
-
-export type PrescriptionContextCreateManyPrescriptionInputEnvelope = {
-  data: Prisma.PrescriptionContextCreateManyPrescriptionInput | Prisma.PrescriptionContextCreateManyPrescriptionInput[]
-  skipDuplicates?: boolean
+export type PrescriptionContextUncheckedUpdateManyWithoutPrescriptionNestedInput = {
+  create?: Prisma.XOR<Prisma.PrescriptionContextCreateWithoutPrescriptionInput, Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput> | Prisma.PrescriptionContextCreateWithoutPrescriptionInput[] | Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput[]
+  connectOrCreate?: Prisma.PrescriptionContextCreateOrConnectWithoutPrescriptionInput | Prisma.PrescriptionContextCreateOrConnectWithoutPrescriptionInput[]
+  upsert?: Prisma.PrescriptionContextUpsertWithWhereUniqueWithoutPrescriptionInput | Prisma.PrescriptionContextUpsertWithWhereUniqueWithoutPrescriptionInput[]
+  createMany?: Prisma.PrescriptionContextCreateManyPrescriptionInputEnvelope
+  set?: Prisma.PrescriptionContextWhereUniqueInput | Prisma.PrescriptionContextWhereUniqueInput[]
+  disconnect?: Prisma.PrescriptionContextWhereUniqueInput | Prisma.PrescriptionContextWhereUniqueInput[]
+  delete?: Prisma.PrescriptionContextWhereUniqueInput | Prisma.PrescriptionContextWhereUniqueInput[]
+  connect?: Prisma.PrescriptionContextWhereUniqueInput | Prisma.PrescriptionContextWhereUniqueInput[]
+  update?: Prisma.PrescriptionContextUpdateWithWhereUniqueWithoutPrescriptionInput | Prisma.PrescriptionContextUpdateWithWhereUniqueWithoutPrescriptionInput[]
+  updateMany?: Prisma.PrescriptionContextUpdateManyWithWhereWithoutPrescriptionInput | Prisma.PrescriptionContextUpdateManyWithWhereWithoutPrescriptionInput[]
+  deleteMany?: Prisma.PrescriptionContextScalarWhereInput | Prisma.PrescriptionContextScalarWhereInput[]
 }
 
 export type PrescriptionContextCreateWithoutExistingPrescriptionInput = {
@@ -431,30 +409,26 @@ export type PrescriptionContextCreateManyExistingPrescriptionInputEnvelope = {
   skipDuplicates?: boolean
 }
 
-export type PrescriptionContextUpsertWithWhereUniqueWithoutPrescriptionInput = {
+export type PrescriptionContextCreateWithoutPrescriptionInput = {
+  id?: string
+  createdAt?: Date | string
+  existingPrescription: Prisma.PrescriptionCreateNestedOneWithoutUsedByInput
+}
+
+export type PrescriptionContextUncheckedCreateWithoutPrescriptionInput = {
+  id?: string
+  existingPrescriptionId: string
+  createdAt?: Date | string
+}
+
+export type PrescriptionContextCreateOrConnectWithoutPrescriptionInput = {
   where: Prisma.PrescriptionContextWhereUniqueInput
-  update: Prisma.XOR<Prisma.PrescriptionContextUpdateWithoutPrescriptionInput, Prisma.PrescriptionContextUncheckedUpdateWithoutPrescriptionInput>
   create: Prisma.XOR<Prisma.PrescriptionContextCreateWithoutPrescriptionInput, Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput>
 }
 
-export type PrescriptionContextUpdateWithWhereUniqueWithoutPrescriptionInput = {
-  where: Prisma.PrescriptionContextWhereUniqueInput
-  data: Prisma.XOR<Prisma.PrescriptionContextUpdateWithoutPrescriptionInput, Prisma.PrescriptionContextUncheckedUpdateWithoutPrescriptionInput>
-}
-
-export type PrescriptionContextUpdateManyWithWhereWithoutPrescriptionInput = {
-  where: Prisma.PrescriptionContextScalarWhereInput
-  data: Prisma.XOR<Prisma.PrescriptionContextUpdateManyMutationInput, Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionInput>
-}
-
-export type PrescriptionContextScalarWhereInput = {
-  AND?: Prisma.PrescriptionContextScalarWhereInput | Prisma.PrescriptionContextScalarWhereInput[]
-  OR?: Prisma.PrescriptionContextScalarWhereInput[]
-  NOT?: Prisma.PrescriptionContextScalarWhereInput | Prisma.PrescriptionContextScalarWhereInput[]
-  id?: Prisma.StringFilter<"PrescriptionContext"> | string
-  prescriptionId?: Prisma.StringFilter<"PrescriptionContext"> | string
-  existingPrescriptionId?: Prisma.StringFilter<"PrescriptionContext"> | string
-  createdAt?: Prisma.DateTimeFilter<"PrescriptionContext"> | Date | string
+export type PrescriptionContextCreateManyPrescriptionInputEnvelope = {
+  data: Prisma.PrescriptionContextCreateManyPrescriptionInput | Prisma.PrescriptionContextCreateManyPrescriptionInput[]
+  skipDuplicates?: boolean
 }
 
 export type PrescriptionContextUpsertWithWhereUniqueWithoutExistingPrescriptionInput = {
@@ -473,10 +447,30 @@ export type PrescriptionContextUpdateManyWithWhereWithoutExistingPrescriptionInp
   data: Prisma.XOR<Prisma.PrescriptionContextUpdateManyMutationInput, Prisma.PrescriptionContextUncheckedUpdateManyWithoutExistingPrescriptionInput>
 }
 
-export type PrescriptionContextCreateManyPrescriptionInput = {
-  id?: string
-  existingPrescriptionId: string
-  createdAt?: Date | string
+export type PrescriptionContextScalarWhereInput = {
+  AND?: Prisma.PrescriptionContextScalarWhereInput | Prisma.PrescriptionContextScalarWhereInput[]
+  OR?: Prisma.PrescriptionContextScalarWhereInput[]
+  NOT?: Prisma.PrescriptionContextScalarWhereInput | Prisma.PrescriptionContextScalarWhereInput[]
+  id?: Prisma.StringFilter<"PrescriptionContext"> | string
+  prescriptionId?: Prisma.StringFilter<"PrescriptionContext"> | string
+  existingPrescriptionId?: Prisma.StringFilter<"PrescriptionContext"> | string
+  createdAt?: Prisma.DateTimeFilter<"PrescriptionContext"> | Date | string
+}
+
+export type PrescriptionContextUpsertWithWhereUniqueWithoutPrescriptionInput = {
+  where: Prisma.PrescriptionContextWhereUniqueInput
+  update: Prisma.XOR<Prisma.PrescriptionContextUpdateWithoutPrescriptionInput, Prisma.PrescriptionContextUncheckedUpdateWithoutPrescriptionInput>
+  create: Prisma.XOR<Prisma.PrescriptionContextCreateWithoutPrescriptionInput, Prisma.PrescriptionContextUncheckedCreateWithoutPrescriptionInput>
+}
+
+export type PrescriptionContextUpdateWithWhereUniqueWithoutPrescriptionInput = {
+  where: Prisma.PrescriptionContextWhereUniqueInput
+  data: Prisma.XOR<Prisma.PrescriptionContextUpdateWithoutPrescriptionInput, Prisma.PrescriptionContextUncheckedUpdateWithoutPrescriptionInput>
+}
+
+export type PrescriptionContextUpdateManyWithWhereWithoutPrescriptionInput = {
+  where: Prisma.PrescriptionContextScalarWhereInput
+  data: Prisma.XOR<Prisma.PrescriptionContextUpdateManyMutationInput, Prisma.PrescriptionContextUncheckedUpdateManyWithoutPrescriptionInput>
 }
 
 export type PrescriptionContextCreateManyExistingPrescriptionInput = {
@@ -485,22 +479,10 @@ export type PrescriptionContextCreateManyExistingPrescriptionInput = {
   createdAt?: Date | string
 }
 
-export type PrescriptionContextUpdateWithoutPrescriptionInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  existingPrescription?: Prisma.PrescriptionUpdateOneRequiredWithoutUsedByNestedInput
-}
-
-export type PrescriptionContextUncheckedUpdateWithoutPrescriptionInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  existingPrescriptionId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type PrescriptionContextUncheckedUpdateManyWithoutPrescriptionInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  existingPrescriptionId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+export type PrescriptionContextCreateManyPrescriptionInput = {
+  id?: string
+  existingPrescriptionId: string
+  createdAt?: Date | string
 }
 
 export type PrescriptionContextUpdateWithoutExistingPrescriptionInput = {
@@ -521,6 +503,24 @@ export type PrescriptionContextUncheckedUpdateManyWithoutExistingPrescriptionInp
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type PrescriptionContextUpdateWithoutPrescriptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  existingPrescription?: Prisma.PrescriptionUpdateOneRequiredWithoutUsedByNestedInput
+}
+
+export type PrescriptionContextUncheckedUpdateWithoutPrescriptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  existingPrescriptionId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PrescriptionContextUncheckedUpdateManyWithoutPrescriptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  existingPrescriptionId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 
 export type PrescriptionContextSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -528,8 +528,8 @@ export type PrescriptionContextSelect<ExtArgs extends runtime.Types.Extensions.I
   prescriptionId?: boolean
   existingPrescriptionId?: boolean
   createdAt?: boolean
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   existingPrescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["prescriptionContext"]>
 
 export type PrescriptionContextSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -537,8 +537,8 @@ export type PrescriptionContextSelectCreateManyAndReturn<ExtArgs extends runtime
   prescriptionId?: boolean
   existingPrescriptionId?: boolean
   createdAt?: boolean
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   existingPrescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["prescriptionContext"]>
 
 export type PrescriptionContextSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -546,8 +546,8 @@ export type PrescriptionContextSelectUpdateManyAndReturn<ExtArgs extends runtime
   prescriptionId?: boolean
   existingPrescriptionId?: boolean
   createdAt?: boolean
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   existingPrescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["prescriptionContext"]>
 
 export type PrescriptionContextSelectScalar = {
@@ -559,23 +559,23 @@ export type PrescriptionContextSelectScalar = {
 
 export type PrescriptionContextOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "prescriptionId" | "existingPrescriptionId" | "createdAt", ExtArgs["result"]["prescriptionContext"]>
 export type PrescriptionContextInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   existingPrescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }
 export type PrescriptionContextIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   existingPrescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }
 export type PrescriptionContextIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
   existingPrescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
+  prescription?: boolean | Prisma.PrescriptionDefaultArgs<ExtArgs>
 }
 
 export type $PrescriptionContextPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PrescriptionContext"
   objects: {
-    prescription: Prisma.$PrescriptionPayload<ExtArgs>
     existingPrescription: Prisma.$PrescriptionPayload<ExtArgs>
+    prescription: Prisma.$PrescriptionPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -976,8 +976,8 @@ readonly fields: PrescriptionContextFieldRefs;
  */
 export interface Prisma__PrescriptionContextClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  prescription<T extends Prisma.PrescriptionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PrescriptionDefaultArgs<ExtArgs>>): Prisma.Prisma__PrescriptionClient<runtime.Types.Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   existingPrescription<T extends Prisma.PrescriptionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PrescriptionDefaultArgs<ExtArgs>>): Prisma.Prisma__PrescriptionClient<runtime.Types.Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  prescription<T extends Prisma.PrescriptionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PrescriptionDefaultArgs<ExtArgs>>): Prisma.Prisma__PrescriptionClient<runtime.Types.Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

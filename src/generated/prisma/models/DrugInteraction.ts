@@ -262,11 +262,11 @@ export type DrugInteractionWhereInput = {
   reviewedAt?: Prisma.DateTimeNullableFilter<"DrugInteraction"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"DrugInteraction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DrugInteraction"> | Date | string
+  alerts?: Prisma.AnalysisAlertListRelationFilter
+  dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
   ingredientA?: Prisma.XOR<Prisma.ActiveIngredientScalarRelationFilter, Prisma.ActiveIngredientWhereInput>
   ingredientB?: Prisma.XOR<Prisma.ActiveIngredientScalarRelationFilter, Prisma.ActiveIngredientWhereInput>
   source?: Prisma.XOR<Prisma.DataSourceScalarRelationFilter, Prisma.DataSourceWhereInput>
-  dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
-  alerts?: Prisma.AnalysisAlertListRelationFilter
 }
 
 export type DrugInteractionOrderByWithRelationInput = {
@@ -285,11 +285,11 @@ export type DrugInteractionOrderByWithRelationInput = {
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  alerts?: Prisma.AnalysisAlertOrderByRelationAggregateInput
+  dataVersion?: Prisma.DataVersionOrderByWithRelationInput
   ingredientA?: Prisma.ActiveIngredientOrderByWithRelationInput
   ingredientB?: Prisma.ActiveIngredientOrderByWithRelationInput
   source?: Prisma.DataSourceOrderByWithRelationInput
-  dataVersion?: Prisma.DataVersionOrderByWithRelationInput
-  alerts?: Prisma.AnalysisAlertOrderByRelationAggregateInput
 }
 
 export type DrugInteractionWhereUniqueInput = Prisma.AtLeast<{
@@ -312,11 +312,11 @@ export type DrugInteractionWhereUniqueInput = Prisma.AtLeast<{
   reviewedAt?: Prisma.DateTimeNullableFilter<"DrugInteraction"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"DrugInteraction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DrugInteraction"> | Date | string
+  alerts?: Prisma.AnalysisAlertListRelationFilter
+  dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
   ingredientA?: Prisma.XOR<Prisma.ActiveIngredientScalarRelationFilter, Prisma.ActiveIngredientWhereInput>
   ingredientB?: Prisma.XOR<Prisma.ActiveIngredientScalarRelationFilter, Prisma.ActiveIngredientWhereInput>
   source?: Prisma.XOR<Prisma.DataSourceScalarRelationFilter, Prisma.DataSourceWhereInput>
-  dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
-  alerts?: Prisma.AnalysisAlertListRelationFilter
 }, "id" | "ingredientAId_ingredientBId_dataVersionId">
 
 export type DrugInteractionOrderByWithAggregationInput = {
@@ -373,11 +373,11 @@ export type DrugInteractionCreateInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutInteractionInput
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutInteractionsInput
   ingredientA: Prisma.ActiveIngredientCreateNestedOneWithoutInteractionsAsAInput
   ingredientB: Prisma.ActiveIngredientCreateNestedOneWithoutInteractionsAsBInput
   source: Prisma.DataSourceCreateNestedOneWithoutInteractionsInput
-  dataVersion: Prisma.DataVersionCreateNestedOneWithoutInteractionsInput
-  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutInteractionInput
 }
 
 export type DrugInteractionUncheckedCreateInput = {
@@ -411,11 +411,11 @@ export type DrugInteractionUpdateInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alerts?: Prisma.AnalysisAlertUpdateManyWithoutInteractionNestedInput
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutInteractionsNestedInput
   ingredientA?: Prisma.ActiveIngredientUpdateOneRequiredWithoutInteractionsAsANestedInput
   ingredientB?: Prisma.ActiveIngredientUpdateOneRequiredWithoutInteractionsAsBNestedInput
   source?: Prisma.DataSourceUpdateOneRequiredWithoutInteractionsNestedInput
-  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutInteractionsNestedInput
-  alerts?: Prisma.AnalysisAlertUpdateManyWithoutInteractionNestedInput
 }
 
 export type DrugInteractionUncheckedUpdateInput = {
@@ -766,10 +766,10 @@ export type DrugInteractionCreateWithoutIngredientAInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutInteractionInput
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutInteractionsInput
   ingredientB: Prisma.ActiveIngredientCreateNestedOneWithoutInteractionsAsBInput
   source: Prisma.DataSourceCreateNestedOneWithoutInteractionsInput
-  dataVersion: Prisma.DataVersionCreateNestedOneWithoutInteractionsInput
-  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutInteractionInput
 }
 
 export type DrugInteractionUncheckedCreateWithoutIngredientAInput = {
@@ -812,10 +812,10 @@ export type DrugInteractionCreateWithoutIngredientBInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutInteractionInput
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutInteractionsInput
   ingredientA: Prisma.ActiveIngredientCreateNestedOneWithoutInteractionsAsAInput
   source: Prisma.DataSourceCreateNestedOneWithoutInteractionsInput
-  dataVersion: Prisma.DataVersionCreateNestedOneWithoutInteractionsInput
-  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutInteractionInput
 }
 
 export type DrugInteractionUncheckedCreateWithoutIngredientBInput = {
@@ -911,10 +911,10 @@ export type DrugInteractionCreateWithoutSourceInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutInteractionInput
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutInteractionsInput
   ingredientA: Prisma.ActiveIngredientCreateNestedOneWithoutInteractionsAsAInput
   ingredientB: Prisma.ActiveIngredientCreateNestedOneWithoutInteractionsAsBInput
-  dataVersion: Prisma.DataVersionCreateNestedOneWithoutInteractionsInput
-  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutInteractionInput
 }
 
 export type DrugInteractionUncheckedCreateWithoutSourceInput = {
@@ -973,10 +973,10 @@ export type DrugInteractionCreateWithoutDataVersionInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutInteractionInput
   ingredientA: Prisma.ActiveIngredientCreateNestedOneWithoutInteractionsAsAInput
   ingredientB: Prisma.ActiveIngredientCreateNestedOneWithoutInteractionsAsBInput
   source: Prisma.DataSourceCreateNestedOneWithoutInteractionsInput
-  alerts?: Prisma.AnalysisAlertCreateNestedManyWithoutInteractionInput
 }
 
 export type DrugInteractionUncheckedCreateWithoutDataVersionInput = {
@@ -1035,10 +1035,10 @@ export type DrugInteractionCreateWithoutAlertsInput = {
   reviewedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutInteractionsInput
   ingredientA: Prisma.ActiveIngredientCreateNestedOneWithoutInteractionsAsAInput
   ingredientB: Prisma.ActiveIngredientCreateNestedOneWithoutInteractionsAsBInput
   source: Prisma.DataSourceCreateNestedOneWithoutInteractionsInput
-  dataVersion: Prisma.DataVersionCreateNestedOneWithoutInteractionsInput
 }
 
 export type DrugInteractionUncheckedCreateWithoutAlertsInput = {
@@ -1087,10 +1087,10 @@ export type DrugInteractionUpdateWithoutAlertsInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutInteractionsNestedInput
   ingredientA?: Prisma.ActiveIngredientUpdateOneRequiredWithoutInteractionsAsANestedInput
   ingredientB?: Prisma.ActiveIngredientUpdateOneRequiredWithoutInteractionsAsBNestedInput
   source?: Prisma.DataSourceUpdateOneRequiredWithoutInteractionsNestedInput
-  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutInteractionsNestedInput
 }
 
 export type DrugInteractionUncheckedUpdateWithoutAlertsInput = {
@@ -1157,10 +1157,10 @@ export type DrugInteractionUpdateWithoutIngredientAInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alerts?: Prisma.AnalysisAlertUpdateManyWithoutInteractionNestedInput
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutInteractionsNestedInput
   ingredientB?: Prisma.ActiveIngredientUpdateOneRequiredWithoutInteractionsAsBNestedInput
   source?: Prisma.DataSourceUpdateOneRequiredWithoutInteractionsNestedInput
-  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutInteractionsNestedInput
-  alerts?: Prisma.AnalysisAlertUpdateManyWithoutInteractionNestedInput
 }
 
 export type DrugInteractionUncheckedUpdateWithoutIngredientAInput = {
@@ -1210,10 +1210,10 @@ export type DrugInteractionUpdateWithoutIngredientBInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alerts?: Prisma.AnalysisAlertUpdateManyWithoutInteractionNestedInput
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutInteractionsNestedInput
   ingredientA?: Prisma.ActiveIngredientUpdateOneRequiredWithoutInteractionsAsANestedInput
   source?: Prisma.DataSourceUpdateOneRequiredWithoutInteractionsNestedInput
-  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutInteractionsNestedInput
-  alerts?: Prisma.AnalysisAlertUpdateManyWithoutInteractionNestedInput
 }
 
 export type DrugInteractionUncheckedUpdateWithoutIngredientBInput = {
@@ -1280,10 +1280,10 @@ export type DrugInteractionUpdateWithoutSourceInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alerts?: Prisma.AnalysisAlertUpdateManyWithoutInteractionNestedInput
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutInteractionsNestedInput
   ingredientA?: Prisma.ActiveIngredientUpdateOneRequiredWithoutInteractionsAsANestedInput
   ingredientB?: Prisma.ActiveIngredientUpdateOneRequiredWithoutInteractionsAsBNestedInput
-  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutInteractionsNestedInput
-  alerts?: Prisma.AnalysisAlertUpdateManyWithoutInteractionNestedInput
 }
 
 export type DrugInteractionUncheckedUpdateWithoutSourceInput = {
@@ -1350,10 +1350,10 @@ export type DrugInteractionUpdateWithoutDataVersionInput = {
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  alerts?: Prisma.AnalysisAlertUpdateManyWithoutInteractionNestedInput
   ingredientA?: Prisma.ActiveIngredientUpdateOneRequiredWithoutInteractionsAsANestedInput
   ingredientB?: Prisma.ActiveIngredientUpdateOneRequiredWithoutInteractionsAsBNestedInput
   source?: Prisma.DataSourceUpdateOneRequiredWithoutInteractionsNestedInput
-  alerts?: Prisma.AnalysisAlertUpdateManyWithoutInteractionNestedInput
 }
 
 export type DrugInteractionUncheckedUpdateWithoutDataVersionInput = {
@@ -1438,11 +1438,11 @@ export type DrugInteractionSelect<ExtArgs extends runtime.Types.Extensions.Inter
   reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  alerts?: boolean | Prisma.DrugInteraction$alertsArgs<ExtArgs>
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   ingredientA?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   ingredientB?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
-  alerts?: boolean | Prisma.DrugInteraction$alertsArgs<ExtArgs>
   _count?: boolean | Prisma.DrugInteractionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["drugInteraction"]>
 
@@ -1462,10 +1462,10 @@ export type DrugInteractionSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   ingredientA?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   ingredientB?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["drugInteraction"]>
 
 export type DrugInteractionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1484,10 +1484,10 @@ export type DrugInteractionSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   reviewedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   ingredientA?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   ingredientB?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["drugInteraction"]>
 
 export type DrugInteractionSelectScalar = {
@@ -1510,34 +1510,34 @@ export type DrugInteractionSelectScalar = {
 
 export type DrugInteractionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ingredientAId" | "ingredientBId" | "sourceId" | "dataVersionId" | "level" | "evidence" | "mechanism" | "clinicalEffect" | "recommendation" | "sourceLocator" | "reviewNote" | "reviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["drugInteraction"]>
 export type DrugInteractionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  alerts?: boolean | Prisma.DrugInteraction$alertsArgs<ExtArgs>
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   ingredientA?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   ingredientB?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
-  alerts?: boolean | Prisma.DrugInteraction$alertsArgs<ExtArgs>
   _count?: boolean | Prisma.DrugInteractionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DrugInteractionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   ingredientA?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   ingredientB?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
 }
 export type DrugInteractionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   ingredientA?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   ingredientB?: boolean | Prisma.ActiveIngredientDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
 }
 
 export type $DrugInteractionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "DrugInteraction"
   objects: {
+    alerts: Prisma.$AnalysisAlertPayload<ExtArgs>[]
+    dataVersion: Prisma.$DataVersionPayload<ExtArgs>
     ingredientA: Prisma.$ActiveIngredientPayload<ExtArgs>
     ingredientB: Prisma.$ActiveIngredientPayload<ExtArgs>
     source: Prisma.$DataSourcePayload<ExtArgs>
-    dataVersion: Prisma.$DataVersionPayload<ExtArgs>
-    alerts: Prisma.$AnalysisAlertPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1949,11 +1949,11 @@ readonly fields: DrugInteractionFieldRefs;
  */
 export interface Prisma__DrugInteractionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  alerts<T extends Prisma.DrugInteraction$alertsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DrugInteraction$alertsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalysisAlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dataVersion<T extends Prisma.DataVersionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DataVersionDefaultArgs<ExtArgs>>): Prisma.Prisma__DataVersionClient<runtime.Types.Result.GetResult<Prisma.$DataVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   ingredientA<T extends Prisma.ActiveIngredientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ActiveIngredientDefaultArgs<ExtArgs>>): Prisma.Prisma__ActiveIngredientClient<runtime.Types.Result.GetResult<Prisma.$ActiveIngredientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   ingredientB<T extends Prisma.ActiveIngredientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ActiveIngredientDefaultArgs<ExtArgs>>): Prisma.Prisma__ActiveIngredientClient<runtime.Types.Result.GetResult<Prisma.$ActiveIngredientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   source<T extends Prisma.DataSourceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DataSourceDefaultArgs<ExtArgs>>): Prisma.Prisma__DataSourceClient<runtime.Types.Result.GetResult<Prisma.$DataSourcePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  dataVersion<T extends Prisma.DataVersionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DataVersionDefaultArgs<ExtArgs>>): Prisma.Prisma__DataVersionClient<runtime.Types.Result.GetResult<Prisma.$DataVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  alerts<T extends Prisma.DrugInteraction$alertsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DrugInteraction$alertsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalysisAlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

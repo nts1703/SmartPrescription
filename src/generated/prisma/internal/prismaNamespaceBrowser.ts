@@ -70,7 +70,11 @@ export const ModelName = {
   AnalysisAlert: 'AnalysisAlert',
   AuditLog: 'AuditLog',
   Feedback: 'Feedback',
-  PrescriptionContext: 'PrescriptionContext'
+  PrescriptionContext: 'PrescriptionContext',
+  ActiveIngredientAlias: 'ActiveIngredientAlias',
+  DataImportBatch: 'DataImportBatch',
+  DrugClinicalInformation: 'DrugClinicalInformation',
+  DrugDocument: 'DrugDocument'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -230,7 +234,22 @@ export const DrugScalarFieldEnum = {
   sourceLocator: 'sourceLocator',
   isActive: 'isActive',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  externalId: 'externalId',
+  ingredientMappingStatus: 'ingredientMappingStatus',
+  ingredientTextRaw: 'ingredientTextRaw',
+  isExpired: 'isExpired',
+  isWithdrawn: 'isWithdrawn',
+  manufacturerAddress: 'manufacturerAddress',
+  packaging: 'packaging',
+  previousRegistrationNumber: 'previousRegistrationNumber',
+  qualityStandard: 'qualityStandard',
+  rawData: 'rawData',
+  registrationCompany: 'registrationCompany',
+  registrationDate: 'registrationDate',
+  registrationDecision: 'registrationDecision',
+  registrationExpiryDate: 'registrationExpiryDate',
+  shelfLife: 'shelfLife'
 } as const
 
 export type DrugScalarFieldEnum = (typeof DrugScalarFieldEnum)[keyof typeof DrugScalarFieldEnum]
@@ -247,7 +266,9 @@ export const ActiveIngredientScalarFieldEnum = {
   atcCode: 'atcCode',
   sourceLocator: 'sourceLocator',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  ddinterId: 'ddinterId',
+  rxcui: 'rxcui'
 } as const
 
 export type ActiveIngredientScalarFieldEnum = (typeof ActiveIngredientScalarFieldEnum)[keyof typeof ActiveIngredientScalarFieldEnum]
@@ -262,7 +283,12 @@ export const DrugIngredientScalarFieldEnum = {
   denominatorValue: 'denominatorValue',
   denominatorUnit: 'denominatorUnit',
   strengthText: 'strengthText',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  ingredientNameRaw: 'ingredientNameRaw',
+  mappingScore: 'mappingScore',
+  mappingStatus: 'mappingStatus',
+  reviewedAt: 'reviewedAt',
+  substanceForm: 'substanceForm'
 } as const
 
 export type DrugIngredientScalarFieldEnum = (typeof DrugIngredientScalarFieldEnum)[keyof typeof DrugIngredientScalarFieldEnum]
@@ -433,6 +459,110 @@ export const PrescriptionContextScalarFieldEnum = {
 } as const
 
 export type PrescriptionContextScalarFieldEnum = (typeof PrescriptionContextScalarFieldEnum)[keyof typeof PrescriptionContextScalarFieldEnum]
+
+
+export const ActiveIngredientAliasScalarFieldEnum = {
+  id: 'id',
+  ingredientId: 'ingredientId',
+  sourceId: 'sourceId',
+  alias: 'alias',
+  aliasNormalized: 'aliasNormalized',
+  aliasType: 'aliasType',
+  language: 'language',
+  sourceLocator: 'sourceLocator',
+  isVerified: 'isVerified',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ActiveIngredientAliasScalarFieldEnum = (typeof ActiveIngredientAliasScalarFieldEnum)[keyof typeof ActiveIngredientAliasScalarFieldEnum]
+
+
+export const DataImportBatchScalarFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  dataVersionId: 'dataVersionId',
+  name: 'name',
+  status: 'status',
+  sourceFile: 'sourceFile',
+  sourceChecksum: 'sourceChecksum',
+  totalRecords: 'totalRecords',
+  processedRecords: 'processedRecords',
+  insertedRecords: 'insertedRecords',
+  updatedRecords: 'updatedRecords',
+  skippedRecords: 'skippedRecords',
+  duplicateRecords: 'duplicateRecords',
+  failedRecords: 'failedRecords',
+  reviewRecords: 'reviewRecords',
+  checkpoint: 'checkpoint',
+  statistics: 'statistics',
+  errorSummary: 'errorSummary',
+  errorMessage: 'errorMessage',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DataImportBatchScalarFieldEnum = (typeof DataImportBatchScalarFieldEnum)[keyof typeof DataImportBatchScalarFieldEnum]
+
+
+export const DrugClinicalInformationScalarFieldEnum = {
+  id: 'id',
+  drugId: 'drugId',
+  sourceId: 'sourceId',
+  pharmacodynamics: 'pharmacodynamics',
+  pharmacokinetics: 'pharmacokinetics',
+  indications: 'indications',
+  contraindications: 'contraindications',
+  adverseEffects: 'adverseEffects',
+  warnings: 'warnings',
+  precautions: 'precautions',
+  dosageInstructions: 'dosageInstructions',
+  interactionText: 'interactionText',
+  pregnancy: 'pregnancy',
+  lactation: 'lactation',
+  pediatricUse: 'pediatricUse',
+  geriatricUse: 'geriatricUse',
+  renalImpairment: 'renalImpairment',
+  hepaticImpairment: 'hepaticImpairment',
+  overdose: 'overdose',
+  storageConditions: 'storageConditions',
+  sourceLocator: 'sourceLocator',
+  language: 'language',
+  reviewStatus: 'reviewStatus',
+  reviewNote: 'reviewNote',
+  reviewedAt: 'reviewedAt',
+  rawData: 'rawData',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DrugClinicalInformationScalarFieldEnum = (typeof DrugClinicalInformationScalarFieldEnum)[keyof typeof DrugClinicalInformationScalarFieldEnum]
+
+
+export const DrugDocumentScalarFieldEnum = {
+  id: 'id',
+  drugId: 'drugId',
+  sourceId: 'sourceId',
+  externalId: 'externalId',
+  documentType: 'documentType',
+  title: 'title',
+  url: 'url',
+  storageKey: 'storageKey',
+  mimeType: 'mimeType',
+  language: 'language',
+  checksum: 'checksum',
+  sourceLocator: 'sourceLocator',
+  publishedAt: 'publishedAt',
+  accessedAt: 'accessedAt',
+  rawData: 'rawData',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DrugDocumentScalarFieldEnum = (typeof DrugDocumentScalarFieldEnum)[keyof typeof DrugDocumentScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -43,6 +43,20 @@ export type DrugMinAggregateOutputType = {
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  externalId: string | null
+  ingredientMappingStatus: $Enums.IngredientMappingStatus | null
+  ingredientTextRaw: string | null
+  isExpired: boolean | null
+  isWithdrawn: boolean | null
+  manufacturerAddress: string | null
+  packaging: string | null
+  previousRegistrationNumber: string | null
+  qualityStandard: string | null
+  registrationCompany: string | null
+  registrationDate: Date | null
+  registrationDecision: string | null
+  registrationExpiryDate: Date | null
+  shelfLife: string | null
 }
 
 export type DrugMaxAggregateOutputType = {
@@ -64,6 +78,20 @@ export type DrugMaxAggregateOutputType = {
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  externalId: string | null
+  ingredientMappingStatus: $Enums.IngredientMappingStatus | null
+  ingredientTextRaw: string | null
+  isExpired: boolean | null
+  isWithdrawn: boolean | null
+  manufacturerAddress: string | null
+  packaging: string | null
+  previousRegistrationNumber: string | null
+  qualityStandard: string | null
+  registrationCompany: string | null
+  registrationDate: Date | null
+  registrationDecision: string | null
+  registrationExpiryDate: Date | null
+  shelfLife: string | null
 }
 
 export type DrugCountAggregateOutputType = {
@@ -85,6 +113,21 @@ export type DrugCountAggregateOutputType = {
   isActive: number
   createdAt: number
   updatedAt: number
+  externalId: number
+  ingredientMappingStatus: number
+  ingredientTextRaw: number
+  isExpired: number
+  isWithdrawn: number
+  manufacturerAddress: number
+  packaging: number
+  previousRegistrationNumber: number
+  qualityStandard: number
+  rawData: number
+  registrationCompany: number
+  registrationDate: number
+  registrationDecision: number
+  registrationExpiryDate: number
+  shelfLife: number
   _all: number
 }
 
@@ -108,6 +151,20 @@ export type DrugMinAggregateInputType = {
   isActive?: true
   createdAt?: true
   updatedAt?: true
+  externalId?: true
+  ingredientMappingStatus?: true
+  ingredientTextRaw?: true
+  isExpired?: true
+  isWithdrawn?: true
+  manufacturerAddress?: true
+  packaging?: true
+  previousRegistrationNumber?: true
+  qualityStandard?: true
+  registrationCompany?: true
+  registrationDate?: true
+  registrationDecision?: true
+  registrationExpiryDate?: true
+  shelfLife?: true
 }
 
 export type DrugMaxAggregateInputType = {
@@ -129,6 +186,20 @@ export type DrugMaxAggregateInputType = {
   isActive?: true
   createdAt?: true
   updatedAt?: true
+  externalId?: true
+  ingredientMappingStatus?: true
+  ingredientTextRaw?: true
+  isExpired?: true
+  isWithdrawn?: true
+  manufacturerAddress?: true
+  packaging?: true
+  previousRegistrationNumber?: true
+  qualityStandard?: true
+  registrationCompany?: true
+  registrationDate?: true
+  registrationDecision?: true
+  registrationExpiryDate?: true
+  shelfLife?: true
 }
 
 export type DrugCountAggregateInputType = {
@@ -150,6 +221,21 @@ export type DrugCountAggregateInputType = {
   isActive?: true
   createdAt?: true
   updatedAt?: true
+  externalId?: true
+  ingredientMappingStatus?: true
+  ingredientTextRaw?: true
+  isExpired?: true
+  isWithdrawn?: true
+  manufacturerAddress?: true
+  packaging?: true
+  previousRegistrationNumber?: true
+  qualityStandard?: true
+  rawData?: true
+  registrationCompany?: true
+  registrationDate?: true
+  registrationDecision?: true
+  registrationExpiryDate?: true
+  shelfLife?: true
   _all?: true
 }
 
@@ -244,6 +330,21 @@ export type DrugGroupByOutputType = {
   isActive: boolean
   createdAt: Date
   updatedAt: Date
+  externalId: string | null
+  ingredientMappingStatus: $Enums.IngredientMappingStatus
+  ingredientTextRaw: string | null
+  isExpired: boolean | null
+  isWithdrawn: boolean | null
+  manufacturerAddress: string | null
+  packaging: string | null
+  previousRegistrationNumber: string | null
+  qualityStandard: string | null
+  rawData: runtime.JsonValue | null
+  registrationCompany: string | null
+  registrationDate: Date | null
+  registrationDecision: string | null
+  registrationExpiryDate: Date | null
+  shelfLife: string | null
   _count: DrugCountAggregateOutputType | null
   _min: DrugMinAggregateOutputType | null
   _max: DrugMaxAggregateOutputType | null
@@ -286,10 +387,27 @@ export type DrugWhereInput = {
   isActive?: Prisma.BoolFilter<"Drug"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Drug"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Drug"> | Date | string
+  externalId?: Prisma.StringNullableFilter<"Drug"> | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFilter<"Drug"> | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.StringNullableFilter<"Drug"> | string | null
+  isExpired?: Prisma.BoolNullableFilter<"Drug"> | boolean | null
+  isWithdrawn?: Prisma.BoolNullableFilter<"Drug"> | boolean | null
+  manufacturerAddress?: Prisma.StringNullableFilter<"Drug"> | string | null
+  packaging?: Prisma.StringNullableFilter<"Drug"> | string | null
+  previousRegistrationNumber?: Prisma.StringNullableFilter<"Drug"> | string | null
+  qualityStandard?: Prisma.StringNullableFilter<"Drug"> | string | null
+  rawData?: Prisma.JsonNullableFilter<"Drug">
+  registrationCompany?: Prisma.StringNullableFilter<"Drug"> | string | null
+  registrationDate?: Prisma.DateTimeNullableFilter<"Drug"> | Date | string | null
+  registrationDecision?: Prisma.StringNullableFilter<"Drug"> | string | null
+  registrationExpiryDate?: Prisma.DateTimeNullableFilter<"Drug"> | Date | string | null
+  shelfLife?: Prisma.StringNullableFilter<"Drug"> | string | null
+  aliases?: Prisma.DrugAliasListRelationFilter
+  clinicalInformation?: Prisma.DrugClinicalInformationListRelationFilter
+  documents?: Prisma.DrugDocumentListRelationFilter
+  ingredients?: Prisma.DrugIngredientListRelationFilter
   dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
   source?: Prisma.XOR<Prisma.DataSourceScalarRelationFilter, Prisma.DataSourceWhereInput>
-  ingredients?: Prisma.DrugIngredientListRelationFilter
-  aliases?: Prisma.DrugAliasListRelationFilter
   prescriptionItems?: Prisma.PrescriptionItemListRelationFilter
 }
 
@@ -312,16 +430,34 @@ export type DrugOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  externalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  ingredientMappingStatus?: Prisma.SortOrder
+  ingredientTextRaw?: Prisma.SortOrderInput | Prisma.SortOrder
+  isExpired?: Prisma.SortOrderInput | Prisma.SortOrder
+  isWithdrawn?: Prisma.SortOrderInput | Prisma.SortOrder
+  manufacturerAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  packaging?: Prisma.SortOrderInput | Prisma.SortOrder
+  previousRegistrationNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  qualityStandard?: Prisma.SortOrderInput | Prisma.SortOrder
+  rawData?: Prisma.SortOrderInput | Prisma.SortOrder
+  registrationCompany?: Prisma.SortOrderInput | Prisma.SortOrder
+  registrationDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  registrationDecision?: Prisma.SortOrderInput | Prisma.SortOrder
+  registrationExpiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  shelfLife?: Prisma.SortOrderInput | Prisma.SortOrder
+  aliases?: Prisma.DrugAliasOrderByRelationAggregateInput
+  clinicalInformation?: Prisma.DrugClinicalInformationOrderByRelationAggregateInput
+  documents?: Prisma.DrugDocumentOrderByRelationAggregateInput
+  ingredients?: Prisma.DrugIngredientOrderByRelationAggregateInput
   dataVersion?: Prisma.DataVersionOrderByWithRelationInput
   source?: Prisma.DataSourceOrderByWithRelationInput
-  ingredients?: Prisma.DrugIngredientOrderByRelationAggregateInput
-  aliases?: Prisma.DrugAliasOrderByRelationAggregateInput
   prescriptionItems?: Prisma.PrescriptionItemOrderByRelationAggregateInput
 }
 
 export type DrugWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   code_dataVersionId?: Prisma.DrugCodeDataVersionIdCompoundUniqueInput
+  sourceId_externalId_dataVersionId?: Prisma.DrugSourceIdExternalIdDataVersionIdCompoundUniqueInput
   AND?: Prisma.DrugWhereInput | Prisma.DrugWhereInput[]
   OR?: Prisma.DrugWhereInput[]
   NOT?: Prisma.DrugWhereInput | Prisma.DrugWhereInput[]
@@ -342,12 +478,29 @@ export type DrugWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"Drug"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Drug"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Drug"> | Date | string
+  externalId?: Prisma.StringNullableFilter<"Drug"> | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFilter<"Drug"> | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.StringNullableFilter<"Drug"> | string | null
+  isExpired?: Prisma.BoolNullableFilter<"Drug"> | boolean | null
+  isWithdrawn?: Prisma.BoolNullableFilter<"Drug"> | boolean | null
+  manufacturerAddress?: Prisma.StringNullableFilter<"Drug"> | string | null
+  packaging?: Prisma.StringNullableFilter<"Drug"> | string | null
+  previousRegistrationNumber?: Prisma.StringNullableFilter<"Drug"> | string | null
+  qualityStandard?: Prisma.StringNullableFilter<"Drug"> | string | null
+  rawData?: Prisma.JsonNullableFilter<"Drug">
+  registrationCompany?: Prisma.StringNullableFilter<"Drug"> | string | null
+  registrationDate?: Prisma.DateTimeNullableFilter<"Drug"> | Date | string | null
+  registrationDecision?: Prisma.StringNullableFilter<"Drug"> | string | null
+  registrationExpiryDate?: Prisma.DateTimeNullableFilter<"Drug"> | Date | string | null
+  shelfLife?: Prisma.StringNullableFilter<"Drug"> | string | null
+  aliases?: Prisma.DrugAliasListRelationFilter
+  clinicalInformation?: Prisma.DrugClinicalInformationListRelationFilter
+  documents?: Prisma.DrugDocumentListRelationFilter
+  ingredients?: Prisma.DrugIngredientListRelationFilter
   dataVersion?: Prisma.XOR<Prisma.DataVersionScalarRelationFilter, Prisma.DataVersionWhereInput>
   source?: Prisma.XOR<Prisma.DataSourceScalarRelationFilter, Prisma.DataSourceWhereInput>
-  ingredients?: Prisma.DrugIngredientListRelationFilter
-  aliases?: Prisma.DrugAliasListRelationFilter
   prescriptionItems?: Prisma.PrescriptionItemListRelationFilter
-}, "id" | "code_dataVersionId">
+}, "id" | "code_dataVersionId" | "sourceId_externalId_dataVersionId">
 
 export type DrugOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -368,6 +521,21 @@ export type DrugOrderByWithAggregationInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  externalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  ingredientMappingStatus?: Prisma.SortOrder
+  ingredientTextRaw?: Prisma.SortOrderInput | Prisma.SortOrder
+  isExpired?: Prisma.SortOrderInput | Prisma.SortOrder
+  isWithdrawn?: Prisma.SortOrderInput | Prisma.SortOrder
+  manufacturerAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  packaging?: Prisma.SortOrderInput | Prisma.SortOrder
+  previousRegistrationNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  qualityStandard?: Prisma.SortOrderInput | Prisma.SortOrder
+  rawData?: Prisma.SortOrderInput | Prisma.SortOrder
+  registrationCompany?: Prisma.SortOrderInput | Prisma.SortOrder
+  registrationDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  registrationDecision?: Prisma.SortOrderInput | Prisma.SortOrder
+  registrationExpiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  shelfLife?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DrugCountOrderByAggregateInput
   _max?: Prisma.DrugMaxOrderByAggregateInput
   _min?: Prisma.DrugMinOrderByAggregateInput
@@ -395,6 +563,21 @@ export type DrugScalarWhereWithAggregatesInput = {
   isActive?: Prisma.BoolWithAggregatesFilter<"Drug"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Drug"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Drug"> | Date | string
+  externalId?: Prisma.StringNullableWithAggregatesFilter<"Drug"> | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusWithAggregatesFilter<"Drug"> | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.StringNullableWithAggregatesFilter<"Drug"> | string | null
+  isExpired?: Prisma.BoolNullableWithAggregatesFilter<"Drug"> | boolean | null
+  isWithdrawn?: Prisma.BoolNullableWithAggregatesFilter<"Drug"> | boolean | null
+  manufacturerAddress?: Prisma.StringNullableWithAggregatesFilter<"Drug"> | string | null
+  packaging?: Prisma.StringNullableWithAggregatesFilter<"Drug"> | string | null
+  previousRegistrationNumber?: Prisma.StringNullableWithAggregatesFilter<"Drug"> | string | null
+  qualityStandard?: Prisma.StringNullableWithAggregatesFilter<"Drug"> | string | null
+  rawData?: Prisma.JsonNullableWithAggregatesFilter<"Drug">
+  registrationCompany?: Prisma.StringNullableWithAggregatesFilter<"Drug"> | string | null
+  registrationDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Drug"> | Date | string | null
+  registrationDecision?: Prisma.StringNullableWithAggregatesFilter<"Drug"> | string | null
+  registrationExpiryDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Drug"> | Date | string | null
+  shelfLife?: Prisma.StringNullableWithAggregatesFilter<"Drug"> | string | null
 }
 
 export type DrugCreateInput = {
@@ -414,10 +597,27 @@ export type DrugCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
+  aliases?: Prisma.DrugAliasCreateNestedManyWithoutDrugInput
+  clinicalInformation?: Prisma.DrugClinicalInformationCreateNestedManyWithoutDrugsInput
+  documents?: Prisma.DrugDocumentCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientCreateNestedManyWithoutDrugInput
   dataVersion: Prisma.DataVersionCreateNestedOneWithoutDrugsInput
   source: Prisma.DataSourceCreateNestedOneWithoutDrugsInput
-  ingredients?: Prisma.DrugIngredientCreateNestedManyWithoutDrugInput
-  aliases?: Prisma.DrugAliasCreateNestedManyWithoutDrugInput
   prescriptionItems?: Prisma.PrescriptionItemCreateNestedManyWithoutDrugInput
 }
 
@@ -440,8 +640,25 @@ export type DrugUncheckedCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  ingredients?: Prisma.DrugIngredientUncheckedCreateNestedManyWithoutDrugInput
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
   aliases?: Prisma.DrugAliasUncheckedCreateNestedManyWithoutDrugInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedCreateNestedManyWithoutDrugsInput
+  documents?: Prisma.DrugDocumentUncheckedCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientUncheckedCreateNestedManyWithoutDrugInput
   prescriptionItems?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutDrugInput
 }
 
@@ -462,10 +679,27 @@ export type DrugUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aliases?: Prisma.DrugAliasUpdateManyWithoutDrugNestedInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUpdateManyWithoutDrugsNestedInput
+  documents?: Prisma.DrugDocumentUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUpdateManyWithoutDrugNestedInput
   dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDrugsNestedInput
   source?: Prisma.DataSourceUpdateOneRequiredWithoutDrugsNestedInput
-  ingredients?: Prisma.DrugIngredientUpdateManyWithoutDrugNestedInput
-  aliases?: Prisma.DrugAliasUpdateManyWithoutDrugNestedInput
   prescriptionItems?: Prisma.PrescriptionItemUpdateManyWithoutDrugNestedInput
 }
 
@@ -488,8 +722,25 @@ export type DrugUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  ingredients?: Prisma.DrugIngredientUncheckedUpdateManyWithoutDrugNestedInput
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aliases?: Prisma.DrugAliasUncheckedUpdateManyWithoutDrugNestedInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedUpdateManyWithoutDrugsNestedInput
+  documents?: Prisma.DrugDocumentUncheckedUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUncheckedUpdateManyWithoutDrugNestedInput
   prescriptionItems?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutDrugNestedInput
 }
 
@@ -512,6 +763,21 @@ export type DrugCreateManyInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
 }
 
 export type DrugUpdateManyMutationInput = {
@@ -531,6 +797,21 @@ export type DrugUpdateManyMutationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DrugUncheckedUpdateManyInput = {
@@ -552,6 +833,21 @@ export type DrugUncheckedUpdateManyInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DrugNullableScalarRelationFilter = {
@@ -561,6 +857,12 @@ export type DrugNullableScalarRelationFilter = {
 
 export type DrugCodeDataVersionIdCompoundUniqueInput = {
   code: string
+  dataVersionId: string
+}
+
+export type DrugSourceIdExternalIdDataVersionIdCompoundUniqueInput = {
+  sourceId: string
+  externalId: string
   dataVersionId: string
 }
 
@@ -583,6 +885,21 @@ export type DrugCountOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  externalId?: Prisma.SortOrder
+  ingredientMappingStatus?: Prisma.SortOrder
+  ingredientTextRaw?: Prisma.SortOrder
+  isExpired?: Prisma.SortOrder
+  isWithdrawn?: Prisma.SortOrder
+  manufacturerAddress?: Prisma.SortOrder
+  packaging?: Prisma.SortOrder
+  previousRegistrationNumber?: Prisma.SortOrder
+  qualityStandard?: Prisma.SortOrder
+  rawData?: Prisma.SortOrder
+  registrationCompany?: Prisma.SortOrder
+  registrationDate?: Prisma.SortOrder
+  registrationDecision?: Prisma.SortOrder
+  registrationExpiryDate?: Prisma.SortOrder
+  shelfLife?: Prisma.SortOrder
 }
 
 export type DrugMaxOrderByAggregateInput = {
@@ -604,6 +921,20 @@ export type DrugMaxOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  externalId?: Prisma.SortOrder
+  ingredientMappingStatus?: Prisma.SortOrder
+  ingredientTextRaw?: Prisma.SortOrder
+  isExpired?: Prisma.SortOrder
+  isWithdrawn?: Prisma.SortOrder
+  manufacturerAddress?: Prisma.SortOrder
+  packaging?: Prisma.SortOrder
+  previousRegistrationNumber?: Prisma.SortOrder
+  qualityStandard?: Prisma.SortOrder
+  registrationCompany?: Prisma.SortOrder
+  registrationDate?: Prisma.SortOrder
+  registrationDecision?: Prisma.SortOrder
+  registrationExpiryDate?: Prisma.SortOrder
+  shelfLife?: Prisma.SortOrder
 }
 
 export type DrugMinOrderByAggregateInput = {
@@ -625,6 +956,20 @@ export type DrugMinOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  externalId?: Prisma.SortOrder
+  ingredientMappingStatus?: Prisma.SortOrder
+  ingredientTextRaw?: Prisma.SortOrder
+  isExpired?: Prisma.SortOrder
+  isWithdrawn?: Prisma.SortOrder
+  manufacturerAddress?: Prisma.SortOrder
+  packaging?: Prisma.SortOrder
+  previousRegistrationNumber?: Prisma.SortOrder
+  qualityStandard?: Prisma.SortOrder
+  registrationCompany?: Prisma.SortOrder
+  registrationDate?: Prisma.SortOrder
+  registrationDecision?: Prisma.SortOrder
+  registrationExpiryDate?: Prisma.SortOrder
+  shelfLife?: Prisma.SortOrder
 }
 
 export type DrugScalarRelationFilter = {
@@ -656,6 +1001,14 @@ export type DrugUpdateOneWithoutPrescriptionItemsNestedInput = {
   delete?: Prisma.DrugWhereInput | boolean
   connect?: Prisma.DrugWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.DrugUpdateToOneWithWhereWithoutPrescriptionItemsInput, Prisma.DrugUpdateWithoutPrescriptionItemsInput>, Prisma.DrugUncheckedUpdateWithoutPrescriptionItemsInput>
+}
+
+export type EnumIngredientMappingStatusFieldUpdateOperationsInput = {
+  set?: $Enums.IngredientMappingStatus
+}
+
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
 }
 
 export type DrugCreateNestedOneWithoutIngredientsInput = {
@@ -770,6 +1123,34 @@ export type DrugUncheckedUpdateManyWithoutDataVersionNestedInput = {
   deleteMany?: Prisma.DrugScalarWhereInput | Prisma.DrugScalarWhereInput[]
 }
 
+export type DrugCreateNestedOneWithoutClinicalInformationInput = {
+  create?: Prisma.XOR<Prisma.DrugCreateWithoutClinicalInformationInput, Prisma.DrugUncheckedCreateWithoutClinicalInformationInput>
+  connectOrCreate?: Prisma.DrugCreateOrConnectWithoutClinicalInformationInput
+  connect?: Prisma.DrugWhereUniqueInput
+}
+
+export type DrugUpdateOneRequiredWithoutClinicalInformationNestedInput = {
+  create?: Prisma.XOR<Prisma.DrugCreateWithoutClinicalInformationInput, Prisma.DrugUncheckedCreateWithoutClinicalInformationInput>
+  connectOrCreate?: Prisma.DrugCreateOrConnectWithoutClinicalInformationInput
+  upsert?: Prisma.DrugUpsertWithoutClinicalInformationInput
+  connect?: Prisma.DrugWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DrugUpdateToOneWithWhereWithoutClinicalInformationInput, Prisma.DrugUpdateWithoutClinicalInformationInput>, Prisma.DrugUncheckedUpdateWithoutClinicalInformationInput>
+}
+
+export type DrugCreateNestedOneWithoutDocumentsInput = {
+  create?: Prisma.XOR<Prisma.DrugCreateWithoutDocumentsInput, Prisma.DrugUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.DrugCreateOrConnectWithoutDocumentsInput
+  connect?: Prisma.DrugWhereUniqueInput
+}
+
+export type DrugUpdateOneRequiredWithoutDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.DrugCreateWithoutDocumentsInput, Prisma.DrugUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.DrugCreateOrConnectWithoutDocumentsInput
+  upsert?: Prisma.DrugUpsertWithoutDocumentsInput
+  connect?: Prisma.DrugWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DrugUpdateToOneWithWhereWithoutDocumentsInput, Prisma.DrugUpdateWithoutDocumentsInput>, Prisma.DrugUncheckedUpdateWithoutDocumentsInput>
+}
+
 export type DrugCreateWithoutPrescriptionItemsInput = {
   id?: string
   code: string
@@ -787,10 +1168,27 @@ export type DrugCreateWithoutPrescriptionItemsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
+  aliases?: Prisma.DrugAliasCreateNestedManyWithoutDrugInput
+  clinicalInformation?: Prisma.DrugClinicalInformationCreateNestedManyWithoutDrugsInput
+  documents?: Prisma.DrugDocumentCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientCreateNestedManyWithoutDrugInput
   dataVersion: Prisma.DataVersionCreateNestedOneWithoutDrugsInput
   source: Prisma.DataSourceCreateNestedOneWithoutDrugsInput
-  ingredients?: Prisma.DrugIngredientCreateNestedManyWithoutDrugInput
-  aliases?: Prisma.DrugAliasCreateNestedManyWithoutDrugInput
 }
 
 export type DrugUncheckedCreateWithoutPrescriptionItemsInput = {
@@ -812,8 +1210,25 @@ export type DrugUncheckedCreateWithoutPrescriptionItemsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  ingredients?: Prisma.DrugIngredientUncheckedCreateNestedManyWithoutDrugInput
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
   aliases?: Prisma.DrugAliasUncheckedCreateNestedManyWithoutDrugInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedCreateNestedManyWithoutDrugsInput
+  documents?: Prisma.DrugDocumentUncheckedCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientUncheckedCreateNestedManyWithoutDrugInput
 }
 
 export type DrugCreateOrConnectWithoutPrescriptionItemsInput = {
@@ -849,10 +1264,27 @@ export type DrugUpdateWithoutPrescriptionItemsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aliases?: Prisma.DrugAliasUpdateManyWithoutDrugNestedInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUpdateManyWithoutDrugsNestedInput
+  documents?: Prisma.DrugDocumentUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUpdateManyWithoutDrugNestedInput
   dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDrugsNestedInput
   source?: Prisma.DataSourceUpdateOneRequiredWithoutDrugsNestedInput
-  ingredients?: Prisma.DrugIngredientUpdateManyWithoutDrugNestedInput
-  aliases?: Prisma.DrugAliasUpdateManyWithoutDrugNestedInput
 }
 
 export type DrugUncheckedUpdateWithoutPrescriptionItemsInput = {
@@ -874,8 +1306,25 @@ export type DrugUncheckedUpdateWithoutPrescriptionItemsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  ingredients?: Prisma.DrugIngredientUncheckedUpdateManyWithoutDrugNestedInput
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aliases?: Prisma.DrugAliasUncheckedUpdateManyWithoutDrugNestedInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedUpdateManyWithoutDrugsNestedInput
+  documents?: Prisma.DrugDocumentUncheckedUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUncheckedUpdateManyWithoutDrugNestedInput
 }
 
 export type DrugCreateWithoutIngredientsInput = {
@@ -895,9 +1344,26 @@ export type DrugCreateWithoutIngredientsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
+  aliases?: Prisma.DrugAliasCreateNestedManyWithoutDrugInput
+  clinicalInformation?: Prisma.DrugClinicalInformationCreateNestedManyWithoutDrugsInput
+  documents?: Prisma.DrugDocumentCreateNestedManyWithoutDrugsInput
   dataVersion: Prisma.DataVersionCreateNestedOneWithoutDrugsInput
   source: Prisma.DataSourceCreateNestedOneWithoutDrugsInput
-  aliases?: Prisma.DrugAliasCreateNestedManyWithoutDrugInput
   prescriptionItems?: Prisma.PrescriptionItemCreateNestedManyWithoutDrugInput
 }
 
@@ -920,7 +1386,24 @@ export type DrugUncheckedCreateWithoutIngredientsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
   aliases?: Prisma.DrugAliasUncheckedCreateNestedManyWithoutDrugInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedCreateNestedManyWithoutDrugsInput
+  documents?: Prisma.DrugDocumentUncheckedCreateNestedManyWithoutDrugsInput
   prescriptionItems?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutDrugInput
 }
 
@@ -957,9 +1440,26 @@ export type DrugUpdateWithoutIngredientsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aliases?: Prisma.DrugAliasUpdateManyWithoutDrugNestedInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUpdateManyWithoutDrugsNestedInput
+  documents?: Prisma.DrugDocumentUpdateManyWithoutDrugsNestedInput
   dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDrugsNestedInput
   source?: Prisma.DataSourceUpdateOneRequiredWithoutDrugsNestedInput
-  aliases?: Prisma.DrugAliasUpdateManyWithoutDrugNestedInput
   prescriptionItems?: Prisma.PrescriptionItemUpdateManyWithoutDrugNestedInput
 }
 
@@ -982,7 +1482,24 @@ export type DrugUncheckedUpdateWithoutIngredientsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aliases?: Prisma.DrugAliasUncheckedUpdateManyWithoutDrugNestedInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedUpdateManyWithoutDrugsNestedInput
+  documents?: Prisma.DrugDocumentUncheckedUpdateManyWithoutDrugsNestedInput
   prescriptionItems?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutDrugNestedInput
 }
 
@@ -1003,9 +1520,26 @@ export type DrugCreateWithoutAliasesInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
+  clinicalInformation?: Prisma.DrugClinicalInformationCreateNestedManyWithoutDrugsInput
+  documents?: Prisma.DrugDocumentCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientCreateNestedManyWithoutDrugInput
   dataVersion: Prisma.DataVersionCreateNestedOneWithoutDrugsInput
   source: Prisma.DataSourceCreateNestedOneWithoutDrugsInput
-  ingredients?: Prisma.DrugIngredientCreateNestedManyWithoutDrugInput
   prescriptionItems?: Prisma.PrescriptionItemCreateNestedManyWithoutDrugInput
 }
 
@@ -1028,6 +1562,23 @@ export type DrugUncheckedCreateWithoutAliasesInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedCreateNestedManyWithoutDrugsInput
+  documents?: Prisma.DrugDocumentUncheckedCreateNestedManyWithoutDrugsInput
   ingredients?: Prisma.DrugIngredientUncheckedCreateNestedManyWithoutDrugInput
   prescriptionItems?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutDrugInput
 }
@@ -1065,9 +1616,26 @@ export type DrugUpdateWithoutAliasesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicalInformation?: Prisma.DrugClinicalInformationUpdateManyWithoutDrugsNestedInput
+  documents?: Prisma.DrugDocumentUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUpdateManyWithoutDrugNestedInput
   dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDrugsNestedInput
   source?: Prisma.DataSourceUpdateOneRequiredWithoutDrugsNestedInput
-  ingredients?: Prisma.DrugIngredientUpdateManyWithoutDrugNestedInput
   prescriptionItems?: Prisma.PrescriptionItemUpdateManyWithoutDrugNestedInput
 }
 
@@ -1090,6 +1658,23 @@ export type DrugUncheckedUpdateWithoutAliasesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedUpdateManyWithoutDrugsNestedInput
+  documents?: Prisma.DrugDocumentUncheckedUpdateManyWithoutDrugsNestedInput
   ingredients?: Prisma.DrugIngredientUncheckedUpdateManyWithoutDrugNestedInput
   prescriptionItems?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutDrugNestedInput
 }
@@ -1111,9 +1696,26 @@ export type DrugCreateWithoutSourceInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  dataVersion: Prisma.DataVersionCreateNestedOneWithoutDrugsInput
-  ingredients?: Prisma.DrugIngredientCreateNestedManyWithoutDrugInput
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
   aliases?: Prisma.DrugAliasCreateNestedManyWithoutDrugInput
+  clinicalInformation?: Prisma.DrugClinicalInformationCreateNestedManyWithoutDrugsInput
+  documents?: Prisma.DrugDocumentCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientCreateNestedManyWithoutDrugInput
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutDrugsInput
   prescriptionItems?: Prisma.PrescriptionItemCreateNestedManyWithoutDrugInput
 }
 
@@ -1135,8 +1737,25 @@ export type DrugUncheckedCreateWithoutSourceInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  ingredients?: Prisma.DrugIngredientUncheckedCreateNestedManyWithoutDrugInput
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
   aliases?: Prisma.DrugAliasUncheckedCreateNestedManyWithoutDrugInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedCreateNestedManyWithoutDrugsInput
+  documents?: Prisma.DrugDocumentUncheckedCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientUncheckedCreateNestedManyWithoutDrugInput
   prescriptionItems?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutDrugInput
 }
 
@@ -1188,6 +1807,21 @@ export type DrugScalarWhereInput = {
   isActive?: Prisma.BoolFilter<"Drug"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Drug"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Drug"> | Date | string
+  externalId?: Prisma.StringNullableFilter<"Drug"> | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFilter<"Drug"> | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.StringNullableFilter<"Drug"> | string | null
+  isExpired?: Prisma.BoolNullableFilter<"Drug"> | boolean | null
+  isWithdrawn?: Prisma.BoolNullableFilter<"Drug"> | boolean | null
+  manufacturerAddress?: Prisma.StringNullableFilter<"Drug"> | string | null
+  packaging?: Prisma.StringNullableFilter<"Drug"> | string | null
+  previousRegistrationNumber?: Prisma.StringNullableFilter<"Drug"> | string | null
+  qualityStandard?: Prisma.StringNullableFilter<"Drug"> | string | null
+  rawData?: Prisma.JsonNullableFilter<"Drug">
+  registrationCompany?: Prisma.StringNullableFilter<"Drug"> | string | null
+  registrationDate?: Prisma.DateTimeNullableFilter<"Drug"> | Date | string | null
+  registrationDecision?: Prisma.StringNullableFilter<"Drug"> | string | null
+  registrationExpiryDate?: Prisma.DateTimeNullableFilter<"Drug"> | Date | string | null
+  shelfLife?: Prisma.StringNullableFilter<"Drug"> | string | null
 }
 
 export type DrugCreateWithoutDataVersionInput = {
@@ -1207,9 +1841,26 @@ export type DrugCreateWithoutDataVersionInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  source: Prisma.DataSourceCreateNestedOneWithoutDrugsInput
-  ingredients?: Prisma.DrugIngredientCreateNestedManyWithoutDrugInput
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
   aliases?: Prisma.DrugAliasCreateNestedManyWithoutDrugInput
+  clinicalInformation?: Prisma.DrugClinicalInformationCreateNestedManyWithoutDrugsInput
+  documents?: Prisma.DrugDocumentCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientCreateNestedManyWithoutDrugInput
+  source: Prisma.DataSourceCreateNestedOneWithoutDrugsInput
   prescriptionItems?: Prisma.PrescriptionItemCreateNestedManyWithoutDrugInput
 }
 
@@ -1231,8 +1882,25 @@ export type DrugUncheckedCreateWithoutDataVersionInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  ingredients?: Prisma.DrugIngredientUncheckedCreateNestedManyWithoutDrugInput
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
   aliases?: Prisma.DrugAliasUncheckedCreateNestedManyWithoutDrugInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedCreateNestedManyWithoutDrugsInput
+  documents?: Prisma.DrugDocumentUncheckedCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientUncheckedCreateNestedManyWithoutDrugInput
   prescriptionItems?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutDrugInput
 }
 
@@ -1262,6 +1930,358 @@ export type DrugUpdateManyWithWhereWithoutDataVersionInput = {
   data: Prisma.XOR<Prisma.DrugUpdateManyMutationInput, Prisma.DrugUncheckedUpdateManyWithoutDataVersionInput>
 }
 
+export type DrugCreateWithoutClinicalInformationInput = {
+  id?: string
+  code: string
+  name: string
+  nameNormalized: string
+  registrationNumber?: string | null
+  manufacturer?: string | null
+  country?: string | null
+  strengthText?: string | null
+  dosageForm?: string | null
+  route?: string | null
+  releaseType?: string | null
+  description?: string | null
+  sourceLocator?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
+  aliases?: Prisma.DrugAliasCreateNestedManyWithoutDrugInput
+  documents?: Prisma.DrugDocumentCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientCreateNestedManyWithoutDrugInput
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutDrugsInput
+  source: Prisma.DataSourceCreateNestedOneWithoutDrugsInput
+  prescriptionItems?: Prisma.PrescriptionItemCreateNestedManyWithoutDrugInput
+}
+
+export type DrugUncheckedCreateWithoutClinicalInformationInput = {
+  id?: string
+  code: string
+  dataVersionId: string
+  sourceId: string
+  name: string
+  nameNormalized: string
+  registrationNumber?: string | null
+  manufacturer?: string | null
+  country?: string | null
+  strengthText?: string | null
+  dosageForm?: string | null
+  route?: string | null
+  releaseType?: string | null
+  description?: string | null
+  sourceLocator?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
+  aliases?: Prisma.DrugAliasUncheckedCreateNestedManyWithoutDrugInput
+  documents?: Prisma.DrugDocumentUncheckedCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientUncheckedCreateNestedManyWithoutDrugInput
+  prescriptionItems?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutDrugInput
+}
+
+export type DrugCreateOrConnectWithoutClinicalInformationInput = {
+  where: Prisma.DrugWhereUniqueInput
+  create: Prisma.XOR<Prisma.DrugCreateWithoutClinicalInformationInput, Prisma.DrugUncheckedCreateWithoutClinicalInformationInput>
+}
+
+export type DrugUpsertWithoutClinicalInformationInput = {
+  update: Prisma.XOR<Prisma.DrugUpdateWithoutClinicalInformationInput, Prisma.DrugUncheckedUpdateWithoutClinicalInformationInput>
+  create: Prisma.XOR<Prisma.DrugCreateWithoutClinicalInformationInput, Prisma.DrugUncheckedCreateWithoutClinicalInformationInput>
+  where?: Prisma.DrugWhereInput
+}
+
+export type DrugUpdateToOneWithWhereWithoutClinicalInformationInput = {
+  where?: Prisma.DrugWhereInput
+  data: Prisma.XOR<Prisma.DrugUpdateWithoutClinicalInformationInput, Prisma.DrugUncheckedUpdateWithoutClinicalInformationInput>
+}
+
+export type DrugUpdateWithoutClinicalInformationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dosageForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  route?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  releaseType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceLocator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aliases?: Prisma.DrugAliasUpdateManyWithoutDrugNestedInput
+  documents?: Prisma.DrugDocumentUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUpdateManyWithoutDrugNestedInput
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDrugsNestedInput
+  source?: Prisma.DataSourceUpdateOneRequiredWithoutDrugsNestedInput
+  prescriptionItems?: Prisma.PrescriptionItemUpdateManyWithoutDrugNestedInput
+}
+
+export type DrugUncheckedUpdateWithoutClinicalInformationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  dataVersionId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dosageForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  route?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  releaseType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceLocator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aliases?: Prisma.DrugAliasUncheckedUpdateManyWithoutDrugNestedInput
+  documents?: Prisma.DrugDocumentUncheckedUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUncheckedUpdateManyWithoutDrugNestedInput
+  prescriptionItems?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutDrugNestedInput
+}
+
+export type DrugCreateWithoutDocumentsInput = {
+  id?: string
+  code: string
+  name: string
+  nameNormalized: string
+  registrationNumber?: string | null
+  manufacturer?: string | null
+  country?: string | null
+  strengthText?: string | null
+  dosageForm?: string | null
+  route?: string | null
+  releaseType?: string | null
+  description?: string | null
+  sourceLocator?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
+  aliases?: Prisma.DrugAliasCreateNestedManyWithoutDrugInput
+  clinicalInformation?: Prisma.DrugClinicalInformationCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientCreateNestedManyWithoutDrugInput
+  dataVersion: Prisma.DataVersionCreateNestedOneWithoutDrugsInput
+  source: Prisma.DataSourceCreateNestedOneWithoutDrugsInput
+  prescriptionItems?: Prisma.PrescriptionItemCreateNestedManyWithoutDrugInput
+}
+
+export type DrugUncheckedCreateWithoutDocumentsInput = {
+  id?: string
+  code: string
+  dataVersionId: string
+  sourceId: string
+  name: string
+  nameNormalized: string
+  registrationNumber?: string | null
+  manufacturer?: string | null
+  country?: string | null
+  strengthText?: string | null
+  dosageForm?: string | null
+  route?: string | null
+  releaseType?: string | null
+  description?: string | null
+  sourceLocator?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
+  aliases?: Prisma.DrugAliasUncheckedCreateNestedManyWithoutDrugInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedCreateNestedManyWithoutDrugsInput
+  ingredients?: Prisma.DrugIngredientUncheckedCreateNestedManyWithoutDrugInput
+  prescriptionItems?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutDrugInput
+}
+
+export type DrugCreateOrConnectWithoutDocumentsInput = {
+  where: Prisma.DrugWhereUniqueInput
+  create: Prisma.XOR<Prisma.DrugCreateWithoutDocumentsInput, Prisma.DrugUncheckedCreateWithoutDocumentsInput>
+}
+
+export type DrugUpsertWithoutDocumentsInput = {
+  update: Prisma.XOR<Prisma.DrugUpdateWithoutDocumentsInput, Prisma.DrugUncheckedUpdateWithoutDocumentsInput>
+  create: Prisma.XOR<Prisma.DrugCreateWithoutDocumentsInput, Prisma.DrugUncheckedCreateWithoutDocumentsInput>
+  where?: Prisma.DrugWhereInput
+}
+
+export type DrugUpdateToOneWithWhereWithoutDocumentsInput = {
+  where?: Prisma.DrugWhereInput
+  data: Prisma.XOR<Prisma.DrugUpdateWithoutDocumentsInput, Prisma.DrugUncheckedUpdateWithoutDocumentsInput>
+}
+
+export type DrugUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dosageForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  route?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  releaseType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceLocator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aliases?: Prisma.DrugAliasUpdateManyWithoutDrugNestedInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUpdateManyWithoutDrugNestedInput
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDrugsNestedInput
+  source?: Prisma.DataSourceUpdateOneRequiredWithoutDrugsNestedInput
+  prescriptionItems?: Prisma.PrescriptionItemUpdateManyWithoutDrugNestedInput
+}
+
+export type DrugUncheckedUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  dataVersionId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  registrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  strengthText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dosageForm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  route?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  releaseType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceLocator?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aliases?: Prisma.DrugAliasUncheckedUpdateManyWithoutDrugNestedInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUncheckedUpdateManyWithoutDrugNestedInput
+  prescriptionItems?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutDrugNestedInput
+}
+
 export type DrugCreateManySourceInput = {
   id?: string
   code: string
@@ -1280,6 +2300,21 @@ export type DrugCreateManySourceInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
 }
 
 export type DrugUpdateWithoutSourceInput = {
@@ -1299,9 +2334,26 @@ export type DrugUpdateWithoutSourceInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDrugsNestedInput
-  ingredients?: Prisma.DrugIngredientUpdateManyWithoutDrugNestedInput
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aliases?: Prisma.DrugAliasUpdateManyWithoutDrugNestedInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUpdateManyWithoutDrugsNestedInput
+  documents?: Prisma.DrugDocumentUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUpdateManyWithoutDrugNestedInput
+  dataVersion?: Prisma.DataVersionUpdateOneRequiredWithoutDrugsNestedInput
   prescriptionItems?: Prisma.PrescriptionItemUpdateManyWithoutDrugNestedInput
 }
 
@@ -1323,8 +2375,25 @@ export type DrugUncheckedUpdateWithoutSourceInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  ingredients?: Prisma.DrugIngredientUncheckedUpdateManyWithoutDrugNestedInput
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aliases?: Prisma.DrugAliasUncheckedUpdateManyWithoutDrugNestedInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedUpdateManyWithoutDrugsNestedInput
+  documents?: Prisma.DrugDocumentUncheckedUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUncheckedUpdateManyWithoutDrugNestedInput
   prescriptionItems?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutDrugNestedInput
 }
 
@@ -1346,6 +2415,21 @@ export type DrugUncheckedUpdateManyWithoutSourceInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DrugCreateManyDataVersionInput = {
@@ -1366,6 +2450,21 @@ export type DrugCreateManyDataVersionInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  externalId?: string | null
+  ingredientMappingStatus?: $Enums.IngredientMappingStatus
+  ingredientTextRaw?: string | null
+  isExpired?: boolean | null
+  isWithdrawn?: boolean | null
+  manufacturerAddress?: string | null
+  packaging?: string | null
+  previousRegistrationNumber?: string | null
+  qualityStandard?: string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: string | null
+  registrationDate?: Date | string | null
+  registrationDecision?: string | null
+  registrationExpiryDate?: Date | string | null
+  shelfLife?: string | null
 }
 
 export type DrugUpdateWithoutDataVersionInput = {
@@ -1385,9 +2484,26 @@ export type DrugUpdateWithoutDataVersionInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  source?: Prisma.DataSourceUpdateOneRequiredWithoutDrugsNestedInput
-  ingredients?: Prisma.DrugIngredientUpdateManyWithoutDrugNestedInput
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aliases?: Prisma.DrugAliasUpdateManyWithoutDrugNestedInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUpdateManyWithoutDrugsNestedInput
+  documents?: Prisma.DrugDocumentUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUpdateManyWithoutDrugNestedInput
+  source?: Prisma.DataSourceUpdateOneRequiredWithoutDrugsNestedInput
   prescriptionItems?: Prisma.PrescriptionItemUpdateManyWithoutDrugNestedInput
 }
 
@@ -1409,8 +2525,25 @@ export type DrugUncheckedUpdateWithoutDataVersionInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  ingredients?: Prisma.DrugIngredientUncheckedUpdateManyWithoutDrugNestedInput
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   aliases?: Prisma.DrugAliasUncheckedUpdateManyWithoutDrugNestedInput
+  clinicalInformation?: Prisma.DrugClinicalInformationUncheckedUpdateManyWithoutDrugsNestedInput
+  documents?: Prisma.DrugDocumentUncheckedUpdateManyWithoutDrugsNestedInput
+  ingredients?: Prisma.DrugIngredientUncheckedUpdateManyWithoutDrugNestedInput
   prescriptionItems?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutDrugNestedInput
 }
 
@@ -1432,6 +2565,21 @@ export type DrugUncheckedUpdateManyWithoutDataVersionInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  externalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ingredientMappingStatus?: Prisma.EnumIngredientMappingStatusFieldUpdateOperationsInput | $Enums.IngredientMappingStatus
+  ingredientTextRaw?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isExpired?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isWithdrawn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  manufacturerAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packaging?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  previousRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStandard?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  registrationCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  registrationDecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationExpiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shelfLife?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1440,14 +2588,18 @@ export type DrugUncheckedUpdateManyWithoutDataVersionInput = {
  */
 
 export type DrugCountOutputType = {
-  ingredients: number
   aliases: number
+  clinicalInformation: number
+  documents: number
+  ingredients: number
   prescriptionItems: number
 }
 
 export type DrugCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  ingredients?: boolean | DrugCountOutputTypeCountIngredientsArgs
   aliases?: boolean | DrugCountOutputTypeCountAliasesArgs
+  clinicalInformation?: boolean | DrugCountOutputTypeCountClinicalInformationArgs
+  documents?: boolean | DrugCountOutputTypeCountDocumentsArgs
+  ingredients?: boolean | DrugCountOutputTypeCountIngredientsArgs
   prescriptionItems?: boolean | DrugCountOutputTypeCountPrescriptionItemsArgs
 }
 
@@ -1464,15 +2616,29 @@ export type DrugCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
 /**
  * DrugCountOutputType without action
  */
-export type DrugCountOutputTypeCountIngredientsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.DrugIngredientWhereInput
+export type DrugCountOutputTypeCountAliasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DrugAliasWhereInput
 }
 
 /**
  * DrugCountOutputType without action
  */
-export type DrugCountOutputTypeCountAliasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.DrugAliasWhereInput
+export type DrugCountOutputTypeCountClinicalInformationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DrugClinicalInformationWhereInput
+}
+
+/**
+ * DrugCountOutputType without action
+ */
+export type DrugCountOutputTypeCountDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DrugDocumentWhereInput
+}
+
+/**
+ * DrugCountOutputType without action
+ */
+export type DrugCountOutputTypeCountIngredientsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DrugIngredientWhereInput
 }
 
 /**
@@ -1502,10 +2668,27 @@ export type DrugSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  externalId?: boolean
+  ingredientMappingStatus?: boolean
+  ingredientTextRaw?: boolean
+  isExpired?: boolean
+  isWithdrawn?: boolean
+  manufacturerAddress?: boolean
+  packaging?: boolean
+  previousRegistrationNumber?: boolean
+  qualityStandard?: boolean
+  rawData?: boolean
+  registrationCompany?: boolean
+  registrationDate?: boolean
+  registrationDecision?: boolean
+  registrationExpiryDate?: boolean
+  shelfLife?: boolean
+  aliases?: boolean | Prisma.Drug$aliasesArgs<ExtArgs>
+  clinicalInformation?: boolean | Prisma.Drug$clinicalInformationArgs<ExtArgs>
+  documents?: boolean | Prisma.Drug$documentsArgs<ExtArgs>
+  ingredients?: boolean | Prisma.Drug$ingredientsArgs<ExtArgs>
   dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  ingredients?: boolean | Prisma.Drug$ingredientsArgs<ExtArgs>
-  aliases?: boolean | Prisma.Drug$aliasesArgs<ExtArgs>
   prescriptionItems?: boolean | Prisma.Drug$prescriptionItemsArgs<ExtArgs>
   _count?: boolean | Prisma.DrugCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["drug"]>
@@ -1529,6 +2712,21 @@ export type DrugSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  externalId?: boolean
+  ingredientMappingStatus?: boolean
+  ingredientTextRaw?: boolean
+  isExpired?: boolean
+  isWithdrawn?: boolean
+  manufacturerAddress?: boolean
+  packaging?: boolean
+  previousRegistrationNumber?: boolean
+  qualityStandard?: boolean
+  rawData?: boolean
+  registrationCompany?: boolean
+  registrationDate?: boolean
+  registrationDecision?: boolean
+  registrationExpiryDate?: boolean
+  shelfLife?: boolean
   dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["drug"]>
@@ -1552,6 +2750,21 @@ export type DrugSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  externalId?: boolean
+  ingredientMappingStatus?: boolean
+  ingredientTextRaw?: boolean
+  isExpired?: boolean
+  isWithdrawn?: boolean
+  manufacturerAddress?: boolean
+  packaging?: boolean
+  previousRegistrationNumber?: boolean
+  qualityStandard?: boolean
+  rawData?: boolean
+  registrationCompany?: boolean
+  registrationDate?: boolean
+  registrationDecision?: boolean
+  registrationExpiryDate?: boolean
+  shelfLife?: boolean
   dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["drug"]>
@@ -1575,14 +2788,31 @@ export type DrugSelectScalar = {
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  externalId?: boolean
+  ingredientMappingStatus?: boolean
+  ingredientTextRaw?: boolean
+  isExpired?: boolean
+  isWithdrawn?: boolean
+  manufacturerAddress?: boolean
+  packaging?: boolean
+  previousRegistrationNumber?: boolean
+  qualityStandard?: boolean
+  rawData?: boolean
+  registrationCompany?: boolean
+  registrationDate?: boolean
+  registrationDecision?: boolean
+  registrationExpiryDate?: boolean
+  shelfLife?: boolean
 }
 
-export type DrugOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "dataVersionId" | "sourceId" | "name" | "nameNormalized" | "registrationNumber" | "manufacturer" | "country" | "strengthText" | "dosageForm" | "route" | "releaseType" | "description" | "sourceLocator" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["drug"]>
+export type DrugOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "dataVersionId" | "sourceId" | "name" | "nameNormalized" | "registrationNumber" | "manufacturer" | "country" | "strengthText" | "dosageForm" | "route" | "releaseType" | "description" | "sourceLocator" | "isActive" | "createdAt" | "updatedAt" | "externalId" | "ingredientMappingStatus" | "ingredientTextRaw" | "isExpired" | "isWithdrawn" | "manufacturerAddress" | "packaging" | "previousRegistrationNumber" | "qualityStandard" | "rawData" | "registrationCompany" | "registrationDate" | "registrationDecision" | "registrationExpiryDate" | "shelfLife", ExtArgs["result"]["drug"]>
 export type DrugInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  aliases?: boolean | Prisma.Drug$aliasesArgs<ExtArgs>
+  clinicalInformation?: boolean | Prisma.Drug$clinicalInformationArgs<ExtArgs>
+  documents?: boolean | Prisma.Drug$documentsArgs<ExtArgs>
+  ingredients?: boolean | Prisma.Drug$ingredientsArgs<ExtArgs>
   dataVersion?: boolean | Prisma.DataVersionDefaultArgs<ExtArgs>
   source?: boolean | Prisma.DataSourceDefaultArgs<ExtArgs>
-  ingredients?: boolean | Prisma.Drug$ingredientsArgs<ExtArgs>
-  aliases?: boolean | Prisma.Drug$aliasesArgs<ExtArgs>
   prescriptionItems?: boolean | Prisma.Drug$prescriptionItemsArgs<ExtArgs>
   _count?: boolean | Prisma.DrugCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1598,10 +2828,12 @@ export type DrugIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type $DrugPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Drug"
   objects: {
+    aliases: Prisma.$DrugAliasPayload<ExtArgs>[]
+    clinicalInformation: Prisma.$DrugClinicalInformationPayload<ExtArgs>[]
+    documents: Prisma.$DrugDocumentPayload<ExtArgs>[]
+    ingredients: Prisma.$DrugIngredientPayload<ExtArgs>[]
     dataVersion: Prisma.$DataVersionPayload<ExtArgs>
     source: Prisma.$DataSourcePayload<ExtArgs>
-    ingredients: Prisma.$DrugIngredientPayload<ExtArgs>[]
-    aliases: Prisma.$DrugAliasPayload<ExtArgs>[]
     prescriptionItems: Prisma.$PrescriptionItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1623,6 +2855,21 @@ export type $DrugPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     isActive: boolean
     createdAt: Date
     updatedAt: Date
+    externalId: string | null
+    ingredientMappingStatus: $Enums.IngredientMappingStatus
+    ingredientTextRaw: string | null
+    isExpired: boolean | null
+    isWithdrawn: boolean | null
+    manufacturerAddress: string | null
+    packaging: string | null
+    previousRegistrationNumber: string | null
+    qualityStandard: string | null
+    rawData: runtime.JsonValue | null
+    registrationCompany: string | null
+    registrationDate: Date | null
+    registrationDecision: string | null
+    registrationExpiryDate: Date | null
+    shelfLife: string | null
   }, ExtArgs["result"]["drug"]>
   composites: {}
 }
@@ -2017,10 +3264,12 @@ readonly fields: DrugFieldRefs;
  */
 export interface Prisma__DrugClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  aliases<T extends Prisma.Drug$aliasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Drug$aliasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DrugAliasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  clinicalInformation<T extends Prisma.Drug$clinicalInformationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Drug$clinicalInformationArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DrugClinicalInformationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  documents<T extends Prisma.Drug$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Drug$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DrugDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ingredients<T extends Prisma.Drug$ingredientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Drug$ingredientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DrugIngredientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dataVersion<T extends Prisma.DataVersionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DataVersionDefaultArgs<ExtArgs>>): Prisma.Prisma__DataVersionClient<runtime.Types.Result.GetResult<Prisma.$DataVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   source<T extends Prisma.DataSourceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DataSourceDefaultArgs<ExtArgs>>): Prisma.Prisma__DataSourceClient<runtime.Types.Result.GetResult<Prisma.$DataSourcePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  ingredients<T extends Prisma.Drug$ingredientsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Drug$ingredientsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DrugIngredientPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  aliases<T extends Prisma.Drug$aliasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Drug$aliasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DrugAliasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   prescriptionItems<T extends Prisma.Drug$prescriptionItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Drug$prescriptionItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrescriptionItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2069,6 +3318,21 @@ export interface DrugFieldRefs {
   readonly isActive: Prisma.FieldRef<"Drug", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Drug", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Drug", 'DateTime'>
+  readonly externalId: Prisma.FieldRef<"Drug", 'String'>
+  readonly ingredientMappingStatus: Prisma.FieldRef<"Drug", 'IngredientMappingStatus'>
+  readonly ingredientTextRaw: Prisma.FieldRef<"Drug", 'String'>
+  readonly isExpired: Prisma.FieldRef<"Drug", 'Boolean'>
+  readonly isWithdrawn: Prisma.FieldRef<"Drug", 'Boolean'>
+  readonly manufacturerAddress: Prisma.FieldRef<"Drug", 'String'>
+  readonly packaging: Prisma.FieldRef<"Drug", 'String'>
+  readonly previousRegistrationNumber: Prisma.FieldRef<"Drug", 'String'>
+  readonly qualityStandard: Prisma.FieldRef<"Drug", 'String'>
+  readonly rawData: Prisma.FieldRef<"Drug", 'Json'>
+  readonly registrationCompany: Prisma.FieldRef<"Drug", 'String'>
+  readonly registrationDate: Prisma.FieldRef<"Drug", 'DateTime'>
+  readonly registrationDecision: Prisma.FieldRef<"Drug", 'String'>
+  readonly registrationExpiryDate: Prisma.FieldRef<"Drug", 'DateTime'>
+  readonly shelfLife: Prisma.FieldRef<"Drug", 'String'>
 }
     
 
@@ -2470,30 +3734,6 @@ export type DrugDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
- * Drug.ingredients
- */
-export type Drug$ingredientsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the DrugIngredient
-   */
-  select?: Prisma.DrugIngredientSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the DrugIngredient
-   */
-  omit?: Prisma.DrugIngredientOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.DrugIngredientInclude<ExtArgs> | null
-  where?: Prisma.DrugIngredientWhereInput
-  orderBy?: Prisma.DrugIngredientOrderByWithRelationInput | Prisma.DrugIngredientOrderByWithRelationInput[]
-  cursor?: Prisma.DrugIngredientWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.DrugIngredientScalarFieldEnum | Prisma.DrugIngredientScalarFieldEnum[]
-}
-
-/**
  * Drug.aliases
  */
 export type Drug$aliasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2515,6 +3755,78 @@ export type Drug$aliasesArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.DrugAliasScalarFieldEnum | Prisma.DrugAliasScalarFieldEnum[]
+}
+
+/**
+ * Drug.clinicalInformation
+ */
+export type Drug$clinicalInformationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DrugClinicalInformation
+   */
+  select?: Prisma.DrugClinicalInformationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DrugClinicalInformation
+   */
+  omit?: Prisma.DrugClinicalInformationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DrugClinicalInformationInclude<ExtArgs> | null
+  where?: Prisma.DrugClinicalInformationWhereInput
+  orderBy?: Prisma.DrugClinicalInformationOrderByWithRelationInput | Prisma.DrugClinicalInformationOrderByWithRelationInput[]
+  cursor?: Prisma.DrugClinicalInformationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DrugClinicalInformationScalarFieldEnum | Prisma.DrugClinicalInformationScalarFieldEnum[]
+}
+
+/**
+ * Drug.documents
+ */
+export type Drug$documentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DrugDocument
+   */
+  select?: Prisma.DrugDocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DrugDocument
+   */
+  omit?: Prisma.DrugDocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DrugDocumentInclude<ExtArgs> | null
+  where?: Prisma.DrugDocumentWhereInput
+  orderBy?: Prisma.DrugDocumentOrderByWithRelationInput | Prisma.DrugDocumentOrderByWithRelationInput[]
+  cursor?: Prisma.DrugDocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DrugDocumentScalarFieldEnum | Prisma.DrugDocumentScalarFieldEnum[]
+}
+
+/**
+ * Drug.ingredients
+ */
+export type Drug$ingredientsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DrugIngredient
+   */
+  select?: Prisma.DrugIngredientSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DrugIngredient
+   */
+  omit?: Prisma.DrugIngredientOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DrugIngredientInclude<ExtArgs> | null
+  where?: Prisma.DrugIngredientWhereInput
+  orderBy?: Prisma.DrugIngredientOrderByWithRelationInput | Prisma.DrugIngredientOrderByWithRelationInput[]
+  cursor?: Prisma.DrugIngredientWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DrugIngredientScalarFieldEnum | Prisma.DrugIngredientScalarFieldEnum[]
 }
 
 /**
