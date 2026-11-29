@@ -12,7 +12,14 @@ import { limit } from './password';
 const shared = globalThis as typeof globalThis & { spOcrBusy?: boolean };
 const imageDir=()=>path.join(process.cwd(),'data','private','prescription-images');
 const imagePath=(key:string)=> {if(!/^[a-f0-9-]{36}\.jpg$/.test(key)) throw new ApiError(404,'IMAGE_NOT_FOUND','Không tìm thấy ảnh'); return path.join(imageDir(),key);};
-const resultSchema=z.object({text:z.string().max(40000),confidence:z.number().min(0).max(100).nullable(),width:z.number().int().positive(),height:z.number().int().positive(),engineVersion:z.string().max(40)});
+const resultSchema=z.object({text:z.string().max(40000),confidence:z.number().min(0).max(100).nullable(),width:z.number().int().positive(),height:z.number().int().positive(),engineVersion:z.string().max(40),adaptive:z.object({
+  selected:z.string().max(80),
+  angle:z.number().min(-15).max(15),
+  projectionAngle:z.number().min(-15).max(15),
+  projectionGain:z.number().nonnegative(),
+  targetSize:z.number().int().positive().max(2400),
+  attempts:z.number().int().min(1).max(20)
+})});
 function recognize(input:Buffer,key:string):Promise<z.infer<typeof resultSchema>> {
   return new Promise((resolve,reject)=>{
     const env={...process.env};delete env.DATABASE_URL;delete env.AUTH_SECRET;delete env.NEXTAUTH_SECRET;
@@ -72,7 +79,7 @@ export async function runPrescriptionOcr(request:Request,userId:string,id:string
       await claimRevision(tx,userId,id,revision,{revision:{increment:1},imageKey:key,confirmedAt:null,confirmedRevision:null},true);
       await tx.prescriptionItem.deleteMany({where:{prescriptionId:id}});
       if(extraction.items.length)await tx.prescriptionItem.createMany({data:extraction.items});
-      await tx.ocrResult.create({data:{prescriptionId:id,engine:'Tesseract.js',engineVersion:result.engineVersion,language:'vie+eng',status:'COMPLETED',rawText:result.text,confidence:result.confidence,processingMs:Date.now()-started,completedAt:new Date(),preprocessing:{orientation:'EXIF',resizeMax:2400,grayscale:true,normalize:true},imageQuality:{width:result.width,height:result.height},extractedFields:{catalogVersion:extraction.version,prescriptionRevision:revision+1,requiresReview:true,suggestions:extraction.suggestions}}});
+      await tx.ocrResult.create({data:{prescriptionId:id,engine:'Tesseract.js',engineVersion:result.engineVersion,language:'vie+eng',status:'COMPLETED',rawText:result.text,confidence:result.confidence,processingMs:Date.now()-started,completedAt:new Date(),preprocessing:{algorithm:'ADAPTIVE_V532',orientation:'EXIF',resizeMax:2400,grayscale:true,normalize:'adaptive',deskewAngle:result.adaptive.angle,projectionAngle:result.adaptive.projectionAngle,projectionGain:result.adaptive.projectionGain,selectedMethod:result.adaptive.selected,attempts:result.adaptive.attempts,targetSize:result.adaptive.targetSize},imageQuality:{width:result.width,height:result.height},extractedFields:{catalogVersion:extraction.version,prescriptionRevision:revision+1,requiresReview:true,suggestions:extraction.suggestions}}});
     });
     if(current.imageKey&&current.imageKey!==key) {try{await unlink(imagePath(current.imageKey));}catch{/* prior file may not exist */}}
     return getPrescription(userId,id);

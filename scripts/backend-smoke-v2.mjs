@@ -45,9 +45,13 @@ try{
   await request(p+'/confirm',400,{method:'POST',cookies,json:{revision:1,reviewed:true}});
   let current=created;
   if(withOcr){
-    const png=await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="850"><rect width="100%" height="100%" fill="white"/><g font-family="Arial, sans-serif" font-size="56" fill="black"><text x="60" y="100">SYNTHETIC OCR TEST</text><text x="60" y="260">1. Paracetamol 500 mg</text><text x="60" y="400">2. Ibuprofen 200 mg</text></g></svg>')).png().toBuffer();
+    const png=await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="850"><rect width="100%" height="100%" fill="white"/><g font-family="Arial, sans-serif" font-size="56" fill="black"><text x="60" y="100">SYNTHETIC OCR TEST</text><text x="60" y="260">1. Paracetamol 500 mg</text><text x="60" y="400">2. Ibuprofen 200 mg</text></g></svg>')).rotate(7,{background:'#ffffff'}).png().toBuffer();
     const result=await request(p+'/ocr?revision=1',200,{method:'POST',cookies,body:png,headers:{'Content-Type':'image/png','X-Demo-Data':'1'},timeout:220000});current=result.data;
-    assert.equal(current.revision,2);assert.equal(current.ocr.status,'COMPLETED');assert.ok(current.ocr.rawText.trim().length>0);assert.ok(current.imageUrl);
+    assert.equal(current.revision,2);assert.equal(current.ocr.status,'COMPLETED');assert.ok(current.ocr.rawText.trim().length>0);
+    console.log('V5.3.2 OCR TEXT:',current.ocr.rawText);
+    assert.match(current.ocr.rawText,/Paracetamol/i,'Rotated OCR missed Paracetamol');
+    assert.match(current.ocr.rawText,/Ibuprofen/i,'Rotated OCR missed Ibuprofen');
+    console.log('V5.3.2 ROTATED OCR ASSERTIONS PASSED');assert.ok(current.imageUrl);
     const image=await request(current.imageUrl,200,{cookies,raw:true});assert.equal(image.headers.get('content-type'),'image/jpeg');await image.arrayBuffer();
     await request(current.imageUrl,404,{cookies:b.cookies});
     console.log('OCR engine smoke passed (nonempty synthetic text, not accuracy benchmark).');
