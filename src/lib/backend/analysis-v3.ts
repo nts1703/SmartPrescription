@@ -6,6 +6,15 @@ import { ApiError } from './http';
 import { catalogVersion } from './catalog';
 import { idSchema, revisionSchema } from './prescriptions';
 import { screen, type Entry } from './analysis-engine-v3.mjs';
+import { validReview } from './verified-risk-policy';
+import {
+  assessDosage,
+  type DoseRule
+} from './dosage-assessment';
+import {
+  evaluateVerifiedAnalysis,
+  type VerifiedEntry
+} from './verified-analysis';
 
 import {
   type PrescriptionOwner,
@@ -110,7 +119,16 @@ export async function analyze(userId:PrescriptionOwner,id:string,input:z.infer<t
       );
     }
 
-    const all=await tx.prescription.findMany({where:{id:{in:[id,...contextIds]},profileId:current.profileId,...prescriptionOwnerWhere(userId)},select:{id:true,revision:true,confirmedRevision:true,status:true,items:{select:{id:true,drugId:true,drugName:true,isConfirmed:true}}}});
+    const all=await tx.prescription.findMany({where:{id:{in:[id,...contextIds]},profileId:current.profileId,...prescriptionOwnerWhere(userId)},select:{id:true,revision:true,confirmedRevision:true,status:true,items:{select:{id:true,drugId:true,
+        drugName:true,
+        isConfirmed:true,
+        strengthText:true,
+        dosageForm:true,
+        route:true,
+        dosePerIntake:true,
+        doseUnit:true,
+        frequencyPerDay:true,
+        usageText:true}}}});
     if(all.length!==contextIds.length+1)throw new ApiError(404,'CONTEXT_NOT_FOUND','Không tìm thấy đơn thuốc cùng hồ sơ');
     if(all.some(p=>p.status==='DRAFT'||p.confirmedRevision!==p.revision||!p.items.length||p.items.some(i=>!i.isConfirmed)))throw new ApiError(409,'CONFIRMATION_REQUIRED','Tất cả đơn thuốc phải được xác nhận');
     const chosen=new Set(selectedIds);
@@ -122,7 +140,15 @@ export async function analyze(userId:PrescriptionOwner,id:string,input:z.infer<t
     );
     if(items.length>100)throw new ApiError(400,'TOO_MANY_ITEMS','Tối đa 100 dòng thuốc mỗi lần phân tích');
     const drugIds=[...new Set(items.flatMap(i=>i.drugId?[i.drugId]:[]))];
-    const drugs=await tx.drug.findMany({where:{id:{in:drugIds},dataVersionId:version.id,isActive:true},select:{id:true,ingredients:{select:{ingredient:{select:{id:true,code:true,name:true,ddinterId:true}},mappingStatus:true}}}});
+    const drugs=await tx.drug.findMany({where:{id:{in:drugIds},dataVersionId:version.id,isActive:true},select:{id:true,ingredients:{select:{ingredient:{select:{id:true,code:true,name:true,ddinterId:true}},
+      strengthValue:true,
+      strengthUnit:true,
+      denominatorValue:true,
+      denominatorUnit:true,
+      strengthText:true,
+      mappingStatus:true,
+      reviewedById:true,
+      reviewedAt:true}}}});
     const lookup=new Map(drugs.map(d=>[d.id,d]));
     const ingredientIds=[...new Set(
       drugs.flatMap(d=>d.ingredients.map(l=>l.ingredient.id))
@@ -145,26 +171,362 @@ export async function analyze(userId:PrescriptionOwner,id:string,input:z.infer<t
         targetIngredientId:true,
         reviewStatus:true,
         reviewedById:true,
-        reviewedAt:true
+        reviewedAt:true,
+        sourceLocator:true
       }
     });
 
     const cross=buildMappingIndex(mappings);
     const entries:Entry[]=[];
-    for(const i of items){const d=i.drugId?lookup.get(i.drugId):undefined;if(!d?.ingredients.length){entries.push({itemId:i.id,ingredientId:null,targetId:null,name:i.drugName});continue;}
-      for(const l of d.ingredients){const a=l.ingredient;const target=selectMapping(cross,a.id);entries.push({itemId:i.id,ingredientId:a.id,targetId:a.ddinterId?a.id:target,name:a.name});}}
+
+    const verifiedEntries:VerifiedEntry[]=[];
+
+    const reviewTime=new Date();
+
+    for(const i of items){
+
+      const d=i.drugId
+        ? lookup.get(i.drugId)
+        : undefined;
+
+      if(!d?.ingredients.length){
+
+        const entry={
+          itemId:i.id,
+          ingredientId:null,
+          targetId:null,
+          name:i.drugName
+        };
+
+        entries.push(entry);
+
+        verifiedEntries.push({
+
+          ...entry,
+
+          identityVerified:false,
+
+          mappingVerified:false
+        });
+
+        continue;
+      }
+
+      for(const l of d.ingredients){
+
+        const a=l.ingredient;
+
+        const target=selectMapping(
+          cross,a.id
+        );
+
+        const entry={
+
+          itemId:i.id,
+
+          ingredientId:a.id,
+
+          targetId:a.ddinterId
+            ? a.id
+            : target,
+
+          name:a.name
+        };
+
+        entries.push(entry);
+
+        const identityVerified=
+
+          l.mappingStatus==='VERIFIED' &&
+
+          validReview(l,reviewTime);
+
+        const mappingVerified=
+
+          Boolean(a.ddinterId) ||
+
+          mappings.some(m=>
+
+            m.sourceIngredientId===a.id &&
+
+            m.targetIngredientId===
+              entry.targetId &&
+
+            m.reviewStatus==='VERIFIED' &&
+
+            validReview(m,reviewTime) &&
+
+            Boolean(
+              m.sourceLocator?.trim()
+            )
+          );
+
+        verifiedEntries.push({
+
+          ...entry,
+
+          identityVerified,
+
+          mappingVerified
+        });
+      }
+    }
+
     if(entries.length>160)throw new ApiError(400,'TOO_MANY_INGREDIENTS','Tối đa 160 thành phần ứng viên');
     const targets=[...new Set(entries.flatMap(e=>e.targetId?[e.targetId]:[]))];
-    const hits=await tx.drugInteraction.findMany({where:{dataVersionId:version.id,ingredientAId:{in:targets},ingredientBId:{in:targets}},select:{id:true,ingredientAId:true,ingredientBId:true,level:true,evidence:true,sourceLocator:true,sourceSeverity:true,reviewStatus:true,reviewedAt:true,source:{select:{name:true,citation:true,url:true}}}});
+    const hits=await tx.drugInteraction.findMany({where:{dataVersionId:version.id,ingredientAId:{in:targets},ingredientBId:{in:targets}},select:{id:true,ingredientAId:true,ingredientBId:true,level:true,evidence:true,sourceLocator:true,sourceSeverity:true,reviewStatus:true,
+      reviewedAt:true,
+      reviewedById:true,
+      dataVersionId:true,
+      mechanism:true,
+      clinicalEffect:true,
+      recommendation:true,
+      source:{select:{name:true,citation:true,url:true}}}});
     const map=new Map(hits.map(h=>[JSON.stringify([h.ingredientAId,h.ingredientBId].sort()),h]));
     const result=screen(entries,map);
+
+    const verifiedResult=
+      evaluateVerifiedAnalysis(
+
+        verifiedEntries,
+
+        map,
+
+        {
+          id:version.id,
+          status:version.status
+        }
+      );
+
+    // FR-11: dosage assessment.
+    // Never infer a strength basis from the
+    // absence of denominator information.
+
+    const doseRules=await tx.dosageRule.findMany({
+
+      where:{
+
+        dataVersionId:version.id,
+
+        ingredientId:{
+          in:ingredientIds
+        },
+
+        reviewStatus:'VERIFIED'
+      },
+
+      select:{
+
+        id:true,
+
+        ingredientId:true,
+
+        dataVersionId:true,
+
+        reviewStatus:true,
+
+        reviewedById:true,
+
+        reviewedAt:true,
+
+        sourceLocator:true,
+
+        route:true,
+
+        dosageForm:true,
+
+        doseUnit:true,
+
+        maxDailyDose:true,
+
+        maxSingleDose:true,
+
+        population:true,
+
+        indication:true,
+
+        minAgeYears:true,
+
+        maxAgeYears:true,
+
+        conditions:true,
+
+        limitations:true
+      }
+    });
+
+    const normalizedRules:DoseRule[]=
+      doseRules.map(rule=>({
+
+        ...rule,
+
+        maxDailyDose:
+          rule.maxDailyDose?.toString()??null,
+
+        maxSingleDose:
+          rule.maxSingleDose?.toString()??null
+      }));
+
+    const dosageAssessment=ingredientIds.map(
+      ingredientId=>{
+
+        const rows=items.flatMap(item=>{
+
+          const drug=item.drugId
+            ? lookup.get(item.drugId)
+            : undefined;
+
+          return (
+            drug?.ingredients??[]
+          ).filter(link=>
+
+            link.ingredient.id===ingredientId
+
+          ).map(link=>({
+
+            item,
+
+            link
+          }));
+        });
+
+        const routes=new Set(
+          rows.map(row=>
+
+            row.item.route
+              ?.trim()
+              .toLowerCase()??null
+          )
+        );
+
+        const forms=new Set(
+          rows.map(row=>
+
+            row.item.dosageForm
+              ?.trim()
+              .toLowerCase()??null
+          )
+        );
+
+        const route=routes.size===1
+          ? [...routes][0]
+          : null;
+
+        const dosageForm=forms.size===1
+          ? [...forms][0]
+          : null;
+
+        const doses=rows.map(
+          ({item,link})=>({
+
+            // No approved structured strength
+            // basis or schedule confirmation yet.
+            // Keep clinical calculation disabled.
+
+            verified:false,
+
+            basis:'CONCENTRATION' as const,
+
+            strengthValue:
+              link.strengthValue?.toString()??'',
+
+            strengthUnit:
+              link.strengthUnit??'',
+
+            denominatorValue:
+              link.denominatorValue?.toString()??undefined,
+
+            denominatorUnit:
+              link.denominatorUnit??undefined,
+
+            dosePerIntake:
+              item.dosePerIntake?.toString()??'',
+
+            doseUnit:
+              item.doseUnit??'',
+
+            frequencyPerDay:
+              item.frequencyPerDay?.toString()??'',
+
+            scheduleIndeterminate:true
+          })
+        );
+
+        return {
+
+          ingredientId,
+
+          affectedItems:[
+            ...new Set(
+              rows.map(row=>row.item.id)
+            )
+          ],
+
+          ...assessDosage(
+
+            doses,
+
+            normalizedRules.filter(
+              rule=>rule.ingredientId===ingredientId
+            ),
+
+            {
+
+              ingredientId,
+
+              dataVersionId:version.id,
+
+              publicationStatus:
+                version.status,
+
+              route,
+
+              dosageForm,
+
+              ageYears:null
+            }
+          )
+        };
+      }
+    );
+
+    const dosageSnapshot={
+
+      status:'UNKNOWN',
+
+      evaluated:false,
+
+      evaluatedIngredientCount:0,
+
+      totalKnownIngredients:
+        ingredientIds.length,
+
+      unresolvedItemIds:
+        verifiedResult.unresolvedItemIds,
+
+      ruleCount:
+        normalizedRules.length,
+
+      assessments:
+        dosageAssessment,
+
+      notice:
+        'Verified dosage basis, schedule and applicable rules are required.'
+    };
+
+
     const snapshot={demo:true,clinicalVerified:false,contexts:all.map(p=>({
       id:p.id,
       revision:p.revision
     })),
     selectedContextItemIds:selectedIds,
-    entries};
-    const resultSnapshot={demo:true,clinicalVerified:false,highestCandidateLevel:result.highestCandidateLevel,candidatePairs:result.candidatePairs,unresolvedCandidatePairs:result.unknownPairs,unmappedItems:result.unmappedItems,highestVerifiedLevel:result.highestVerifiedLevel,verifiedPairs:result.verifiedPairs,dosageEvaluated:false,notice:'Sàng lọc ứng viên chưa xác minh. Không thay đổi điều trị dựa trên kết quả này.'};
+    entries,
+    verifiedEntries};
+    const resultSnapshot={demo:true,clinicalVerified:false,highestCandidateLevel:result.highestCandidateLevel,candidatePairs:result.candidatePairs,unresolvedCandidatePairs:result.unknownPairs,unmappedItems:result.unmappedItems,highestVerifiedLevel:result.highestVerifiedLevel,verifiedPairs:verifiedResult.verifiedPairs,
+      verifiedAssessment:verifiedResult,
+      dosageEvaluated:false,
+      dosageAssessment:dosageSnapshot,
+      notice:'Sàng lọc ứng viên chưa xác minh. Không thay đổi điều trị dựa trên kết quả này.'};
     const claim=await tx.prescription.updateMany({where:{...ownedPrescriptionWhere(userId,id),revision:input.revision,confirmedRevision:input.revision,status:{in:['CONFIRMED','ANALYZED']}},data:{status:'ANALYZED'}});
     if(claim.count!==1)throw new ApiError(409,'REVISION_CONFLICT','Đơn thuốc đã thay đổi');
     await tx.prescriptionContext.deleteMany({where:{prescriptionId:id}});
