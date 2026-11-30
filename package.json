@@ -149,7 +149,7 @@
     "prisma:generate": "prisma generate && npm run prisma:clean",
     "test:backend:identity": "tsx --test scripts/backend-identity.test.ts",
     "test:backend:reset": "tsx --test scripts/password-reset-policy.test.ts",
-    "test:backend:all": "npm run test:backend && npm run test:backend:identity && npm run test:backend:reset && npm run test:backend:account && npm run test:backend:access && npm run test:backend:matching && npm run test:backend:image-quality && npm run test:backend:ocr-fields && npm run test:backend:strength && npm run test:backend:verified-risk && npm run test:backend:verified-analysis && npm run test:backend:dosage-assessment && npm run test:backend:history",
+    "test:backend:all": "npm run test:backend && npm run test:backend:identity && npm run test:backend:reset && npm run test:backend:account && npm run test:backend:access && npm run test:backend:matching && npm run test:backend:image-quality && npm run test:backend:ocr-fields && npm run test:backend:strength && npm run test:backend:verified-risk && npm run test:backend:verified-analysis && npm run test:backend:dosage-assessment && npm run test:backend:history && npm run test:backend:catalog-governance",
     "test:backend:account": "tsx --test scripts/account-policy.test.ts",
     "test:backend:access": "tsx --test scripts/prescription-access.test.ts",
     "test:backend:matching": "tsx --test scripts/matching-policy.test.ts",
@@ -159,7 +159,8 @@
     "test:backend:verified-risk": "tsx --test scripts/verified-risk-policy.test.ts",
     "test:backend:verified-analysis": "tsx --test scripts/verified-analysis.test.ts",
     "test:backend:dosage-assessment": "tsx --test scripts/dosage-assessment.test.ts",
-    "test:backend:history": "tsx --test scripts/history-policy.test.ts"
+    "test:backend:history": "tsx --test scripts/history-policy.test.ts",
+    "test:backend:catalog-governance": "tsx --test scripts/catalog-governance.test.ts"
   },
   "keywords": [],
   "author": "",

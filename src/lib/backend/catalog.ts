@@ -37,7 +37,39 @@ export async function searchDrugs(params: URLSearchParams) {
   const form = folded(Prisma.sql`d."dosageForm"`);
   const manufacturer = folded(Prisma.sql`d.manufacturer`);
   const conditions = [Prisma.sql`d."dataVersionId" = ${version.id} AND d."isActive" = true`];
-  if (q) conditions.push(Prisma.sql`(strpos(${name}, ${q}) > 0 OR strpos(${registration}, ${q}) > 0 OR strpos(${oldRegistration}, ${q}) > 0 OR strpos(${ingredient}, ${q}) > 0)`);
+  if (q) conditions.push(Prisma.sql`(strpos(${name}, ${q}) > 0 OR strpos(${registration}, ${q}) > 0 OR strpos(${oldRegistration}, ${q}) > 0 OR strpos(${ingredient}, ${q}) > 0
+
+    OR EXISTS (
+
+      SELECT 1
+      FROM drug_ingredients di
+
+      JOIN active_ingredients ai
+        ON ai.id=di."ingredientId"
+
+      WHERE di."drugId"=d.id
+
+      AND ai."dataVersionId"=d."dataVersionId"
+
+      AND strpos(
+        ${folded(Prisma.sql`ai.name`)},
+        ${q}
+      ) > 0
+    )
+
+    OR EXISTS (
+
+      SELECT 1
+      FROM drug_aliases da
+
+      WHERE da."drugId"=d.id
+
+      AND strpos(
+        ${folded(Prisma.sql`da.alias`)},
+        ${q}
+      ) > 0
+    )
+    )`);
   if (input.dosageForm) conditions.push(Prisma.sql`strpos(${form}, ${fold(input.dosageForm)}) > 0`);
   if (input.manufacturer) conditions.push(Prisma.sql`strpos(${manufacturer}, ${fold(input.manufacturer)}) > 0`);
   const where = Prisma.join(conditions, ' AND ');
@@ -56,19 +88,135 @@ export async function drugDetail(id: string) {
   const version = await catalogVersion();
   const item = await db().drug.findFirst({ where: { id, dataVersionId: version.id, isActive: true }, select: { ...listFields, route: true, packaging: true, registrationCompany: true, previousRegistrationNumber: true, registrationDate: true, registrationExpiryDate: true,
     source: { select: { name: true, publisher: true, url: true, citation: true } },
-    ingredients: { select: { id: true, ingredientNameRaw: true, substanceForm: true, mappingStatus: true, ingredient: { select: { id: true, name: true } } }, orderBy: { id: 'asc' } },
-    documents: { select: { id: true, documentType: true, title: true, url: true }, orderBy: { id: 'asc' } },
-    clinicalInformation: { where: { reviewStatus: 'VERIFIED' }, select: { indications: true, contraindications: true, adverseEffects: true, warnings: true, dosageInstructions: true, reviewStatus: true }, take: 10 }
+    ingredients: { select: { id: true, ingredientNameRaw: true, substanceForm: true,
+
+    strengthText:true,
+
+    strengthValue:true,
+
+    strengthUnit:true,
+
+    denominatorValue:true,
+
+    denominatorUnit:true,
+
+    mappingStatus: true,
+
+    ingredient: { select: { id: true, name: true } } }, orderBy: { id: 'asc' } },
+    documents: { select: { id: true, documentType: true,
+
+    title: true,
+
+    url: true,
+
+    sourceLocator:true,
+
+    language:true,
+
+    publishedAt:true,
+
+    data_sources:{
+
+      select:{
+
+        name:true,
+
+        citation:true
+      }
+    } }, orderBy: { id: 'asc' } },
+    clinicalInformation: {
+
+      where:{
+
+        reviewStatus:'VERIFIED',
+
+        reviewedById:{
+          not:null
+        },
+
+        reviewedAt:{
+          not:null,
+          lte:new Date()
+        },
+
+        sourceLocator:{
+          not:null
+        }
+      }, select: { indications: true, contraindications: true, adverseEffects: true, warnings: true, dosageInstructions: true,
+
+    reviewStatus: true,
+
+    sourceLocator:true,
+
+    reviewedAt:true,
+
+    data_sources:{
+
+      select:{
+
+        name:true,
+
+        citation:true
+      }
+    } }, take: 10 }
   } });
   if (!item) throw new ApiError(404, 'DRUG_NOT_FOUND', 'Không tìm thấy thuốc');
-  return { ...item, source: { ...item.source, url: publicUrl(item.source.url) }, documents: item.documents.map(d => ({ ...d, url: publicUrl(d.url) })), catalog: catalogMeta(version) };
+  const clinicalInformation=
+
+      version.status==='PUBLISHED'
+
+        ? item.clinicalInformation.filter(
+
+          row=>Boolean(
+            row.sourceLocator?.trim()
+          )
+        )
+
+        : [];
+
+    const missingFields=[
+
+      ['strengthText',item.strengthText],
+
+      ['dosageForm',item.dosageForm],
+
+      ['route',item.route],
+
+      ['registrationNumber',item.registrationNumber]
+
+    ].filter(
+
+      ([,value])=>!value?.trim()
+
+    ).map(([key])=>key);
+
+    return {
+
+      ...item,
+
+      clinicalInformation,
+
+      clinicalInformationStatus:
+
+        clinicalInformation.length>0
+
+          ? 'VERIFIED_RECORDS_AVAILABLE'
+
+          : 'INSUFFICIENT_VERIFIED_DATA',
+
+      missingFields,
+
+      source: { ...item.source, url: publicUrl(item.source.url) }, documents: item.documents.map(d => ({ ...d, url: publicUrl(d.url) })), catalog: catalogMeta(version) };
 }
-export async function relatedDrugs(id: string) {
-  const version = await catalogVersion();
-  const p = db();
-  const drug = await p.drug.findFirst({ where: { id, dataVersionId: version.id, isActive: true }, select: { id: true, ingredientMappingStatus: true, ingredients: { where: { mappingStatus: 'VERIFIED' }, select: { ingredientId: true } } } });
-  if (!drug) throw new ApiError(404, 'DRUG_NOT_FOUND', 'Không tìm thấy thuốc');
-  const ids = drug.ingredients.map(x => x.ingredientId);
-  const items = drug.ingredientMappingStatus === 'VERIFIED' && ids.length ? await p.drug.findMany({ where: { id: { not: id }, dataVersionId: version.id, isActive: true, ingredientMappingStatus: 'VERIFIED', ingredients: { some: { ingredientId: { in: ids }, mappingStatus: 'VERIFIED' } } }, select: listFields, orderBy: [{ name: 'asc' }, { id: 'asc' }], take: 20 }) : [];
-  return { items, status: drug.ingredientMappingStatus === 'VERIFIED' && ids.length ? 'REVIEWED_LINKS_ONLY' : 'INSUFFICIENT_VERIFIED_DATA', catalog: catalogMeta(version), notice: 'Chỉ là thuốc có chung hoạt chất đã xác minh, không phải thuốc thay thế tương đương.' };
+
+export async function relatedDrugs(_id:string){
+
+  throw new ApiError(
+
+    410,
+
+    'FEATURE_REMOVED',
+
+    'Related drug suggestions are outside the project scope'
+  );
 }
