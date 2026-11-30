@@ -55,7 +55,7 @@ def write_csv(path, rows, fields):
 LEVEL_MAP = {
     "major": "RED",
     "moderate": "YELLOW",
-    "minor": "GREEN",
+    "minor": "YELLOW",
     "unknown": "UNKNOWN"
 }
 
@@ -245,7 +245,7 @@ for (a, b), entry in sorted(pairs.items()):
         key=lambda level: LEVEL_RANK[level]
     )
 
-    conflict = len(levels) > 1
+    conflict = len({norm(x) for x in entry["originalLevels"]}) > 1
 
     if conflict:
         stats["levelConflictPairs"] += 1

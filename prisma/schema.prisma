@@ -26,6 +26,13 @@ model User {
   resetTokens   PasswordResetToken[]
   profiles      Profile[]
 
+  reviewedIngredientMappings  IngredientMapping[]       @relation("MappingReviewer")
+  reviewedDrugInteractions    DrugInteraction[]         @relation("InteractionReviewer")
+  reviewedDrugIngredients     DrugIngredient[]          @relation("DrugIngredientReviewer")
+  reviewedDosageRules         DosageRule[]              @relation("DosageReviewer")
+  reviewedIngredientAliases   ActiveIngredientAlias[]   @relation("AliasReviewer")
+  reviewedClinicalInformation DrugClinicalInformation[] @relation("ClinicalReviewer")
+
   @@map("users")
 }
 
@@ -72,7 +79,7 @@ model Consent {
 
 model Prescription {
   id                String                @id @default(cuid())
-  profileId         String
+  profileId         String?
   title             String?
   prescriptionDate  DateTime?             @db.Date
   hospitalName      String?
@@ -89,8 +96,12 @@ model Prescription {
   usedBy            PrescriptionContext[] @relation("ExistingPrescription")
   contextItems      PrescriptionContext[] @relation("CurrentPrescription")
   items             PrescriptionItem[]
-  profile           Profile               @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profile           Profile?              @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
+  guestSessionId String?
+  guestSession   GuestSession? @relation(fields: [guestSessionId], references: [id], onDelete: Cascade)
+
+  @@index([guestSessionId, createdAt])
   @@index([profileId, createdAt])
   @@index([status])
   @@map("prescriptions")
@@ -123,6 +134,10 @@ model PrescriptionItem {
   drug            Drug?        @relation(fields: [drugId], references: [id], onDelete: Restrict)
   prescription    Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
 
+  usageStatus        MedicationUsageStatus     @default(UNKNOWN)
+  selectedInContexts PrescriptionContextItem[]
+
+  @@index([prescriptionId, usageStatus])
   @@index([prescriptionId, sortOrder])
   @@index([drugId])
   @@map("prescription_items")
@@ -225,6 +240,9 @@ model ActiveIngredient {
   interactionsAsA DrugInteraction[]       @relation("IngredientA")
   interactionsAsB DrugInteraction[]       @relation("IngredientB")
 
+  mappingsAsSource IngredientMapping[] @relation("MappingSource")
+  mappingsAsTarget IngredientMapping[] @relation("MappingTarget")
+
   @@unique([code, dataVersionId])
   @@unique([nameNormalized, dataVersionId])
   @@index([atcCode])
@@ -251,7 +269,11 @@ model DrugIngredient {
   drug              Drug                    @relation(fields: [drugId], references: [id], onDelete: Cascade)
   ingredient        ActiveIngredient        @relation(fields: [ingredientId], references: [id])
 
+  reviewedById String?
+  reviewedBy   User?   @relation("DrugIngredientReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
   @@unique([drugId, ingredientId])
+  @@index([reviewedById])
   @@index([ingredientId])
   @@index([mappingStatus])
   @@map("drug_ingredients")
@@ -272,28 +294,34 @@ model DrugAlias {
 }
 
 model DrugInteraction {
-  id             String              @id @default(cuid())
+  id             String               @id @default(cuid())
   ingredientAId  String
   ingredientBId  String
   sourceId       String
   dataVersionId  String
-  level          AlertLevel          @default(UNKNOWN)
-  evidence       InteractionEvidence @default(NOT_REVIEWED)
+  level          AlertLevel           @default(UNKNOWN)
+  evidence       InteractionEvidence  @default(NOT_REVIEWED)
   mechanism      String?
   clinicalEffect String?
   recommendation String?
   sourceLocator  String?
   reviewNote     String?
+  sourceSeverity String?
+  reviewStatus   ClinicalReviewStatus @default(UNREVIEWED)
   reviewedAt     DateTime?
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
   alerts         AnalysisAlert[]
-  dataVersion    DataVersion         @relation(fields: [dataVersionId], references: [id])
-  ingredientA    ActiveIngredient    @relation("IngredientA", fields: [ingredientAId], references: [id])
-  ingredientB    ActiveIngredient    @relation("IngredientB", fields: [ingredientBId], references: [id])
-  source         DataSource          @relation(fields: [sourceId], references: [id])
+  dataVersion    DataVersion          @relation(fields: [dataVersionId], references: [id])
+  ingredientA    ActiveIngredient     @relation("IngredientA", fields: [ingredientAId], references: [id])
+  ingredientB    ActiveIngredient     @relation("IngredientB", fields: [ingredientBId], references: [id])
+  source         DataSource           @relation(fields: [sourceId], references: [id])
+
+  reviewedById String?
+  reviewedBy   User?   @relation("InteractionReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
 
   @@unique([ingredientAId, ingredientBId, dataVersionId])
+  @@index([reviewedById])
   @@index([ingredientBId, dataVersionId])
   @@index([dataVersionId, level])
   @@map("drug_interactions")
@@ -324,6 +352,12 @@ model DosageRule {
   ingredient    ActiveIngredient @relation(fields: [ingredientId], references: [id])
   source        DataSource       @relation(fields: [sourceId], references: [id])
 
+  reviewStatus ClinicalReviewStatus @default(UNREVIEWED)
+  reviewNote   String?
+  reviewedById String?
+  reviewedBy   User?                @relation("DosageReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([reviewedById])
   @@index([ingredientId, route, dataVersionId])
   @@map("dosage_rules")
 }
@@ -370,6 +404,8 @@ model DataVersion {
   dosageRules     DosageRule[]
   interactions    DrugInteraction[]
   drugs           Drug[]
+
+  ingredientMappings IngredientMapping[]
 
   @@index([status, isCurrent])
   @@map("data_versions")
@@ -460,6 +496,8 @@ model PrescriptionContext {
   existingPrescription   Prescription @relation("ExistingPrescription", fields: [existingPrescriptionId], references: [id], onDelete: Cascade)
   prescription           Prescription @relation("CurrentPrescription", fields: [prescriptionId], references: [id], onDelete: Cascade)
 
+  selectedItems PrescriptionContextItem[]
+
   @@unique([prescriptionId, existingPrescriptionId])
   @@index([existingPrescriptionId])
   @@map("prescription_contexts")
@@ -481,7 +519,11 @@ model ActiveIngredientAlias {
   active_ingredients ActiveIngredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
   data_sources       DataSource?      @relation(fields: [sourceId], references: [id], onDelete: Restrict)
 
+  reviewedById String?
+  reviewedBy   User?   @relation("AliasReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
   @@unique([ingredientId, aliasNormalized])
+  @@index([reviewedById])
   @@index([aliasNormalized])
   @@index([isVerified])
   @@index([sourceId])
@@ -553,6 +595,10 @@ model DrugClinicalInformation {
   drugs              Drug                 @relation(fields: [drugId], references: [id], onDelete: Cascade)
   data_sources       DataSource           @relation(fields: [sourceId], references: [id])
 
+  reviewedById String?
+  reviewedBy   User?   @relation("ClinicalReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([reviewedById])
   @@index([drugId])
   @@index([reviewStatus])
   @@index([sourceId])
@@ -676,4 +722,70 @@ enum IngredientMappingStatus {
   MAPPED
   NEEDS_REVIEW
   VERIFIED
+}
+
+model IngredientMapping {
+  id                 String               @id @default(cuid())
+  sourceIngredientId String
+  targetIngredientId String
+  dataVersionId      String
+  matchMethod        String
+  matchScore         Float?
+  reviewStatus       ClinicalReviewStatus @default(NEEDS_REVIEW)
+  sourceLocator      String
+  reviewedById       String?
+  reviewedAt         DateTime?
+  reviewNote         String?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  sourceIngredient ActiveIngredient @relation("MappingSource", fields: [sourceIngredientId], references: [id], onDelete: Restrict)
+  targetIngredient ActiveIngredient @relation("MappingTarget", fields: [targetIngredientId], references: [id], onDelete: Restrict)
+  dataVersion      DataVersion      @relation(fields: [dataVersionId], references: [id], onDelete: Restrict)
+  reviewedBy       User?            @relation("MappingReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@unique([sourceIngredientId, targetIngredientId, dataVersionId], map: "ingredient_mapping_unique_pair")
+  @@unique([sourceIngredientId, dataVersionId], map: "ingredient_mapping_one_verified", where: raw("(\\\"reviewStatus\\\" = 'VERIFIED'::\\\"ClinicalReviewStatus\\\")"))
+  @@index([targetIngredientId, dataVersionId], map: "ingredient_mapping_target_idx")
+  @@index([dataVersionId, reviewStatus], map: "ingredient_mapping_review_idx")
+  @@index([reviewedById], map: "ingredient_mapping_reviewer_idx")
+  @@map("ingredient_mappings")
+}
+
+enum MedicationUsageStatus {
+  ACTIVE
+  STOPPED
+  COMPLETED
+  UNKNOWN
+}
+
+model GuestSession {
+  id                String    @id @default(cuid())
+  tokenHash         String    @unique
+  createdAt         DateTime  @default(now())
+  lastActivityAt    DateTime  @default(now())
+  expiresAt         DateTime
+  consentVersion    String?
+  consentAcceptedAt DateTime?
+  revokedAt         DateTime?
+
+  prescriptions Prescription[]
+
+  @@index([expiresAt])
+  @@index([lastActivityAt])
+  @@map("guest_sessions")
+}
+
+model PrescriptionContextItem {
+  id                 String   @id @default(cuid())
+  contextId          String
+  prescriptionItemId String
+  createdAt          DateTime @default(now())
+
+  context          PrescriptionContext @relation(fields: [contextId], references: [id], onDelete: Cascade)
+  prescriptionItem PrescriptionItem    @relation(fields: [prescriptionItemId], references: [id], onDelete: Cascade)
+
+  @@unique([contextId, prescriptionItemId])
+  @@index([prescriptionItemId])
+  @@map("prescription_context_items")
 }

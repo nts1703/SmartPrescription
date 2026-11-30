@@ -14,7 +14,14 @@ export const createSchema = meta.extend({ profileId: idSchema }).strict();
 export const profileSchema = z.object({ name: z.string().trim().min(1).max(100), relation: optionalText(60), birthDate: optionalDate }).strict();
 // Decimal values must be explicitly entered by the user. No OCR dosage inference.
 const dec = (digits: number, scale: number) => z.union([z.string(), z.number()]).transform(String).refine(v => new RegExp(`^\\d{1,${digits-scale}}(?:\\.\\d{1,${scale}})?$`).test(v) && Number(v)>0).nullable().optional();
-const itemSchema = z.object({ drugId: idSchema.nullable().optional(), drugName: z.string().trim().min(1).max(300), drugNameRaw: optionalText(500), strengthText: optionalText(300), dosageForm: optionalText(150), route: optionalText(150), dosePerIntake: dec(14,6), doseUnit: optionalText(80), frequencyPerDay: dec(10,4), durationDays: z.number().int().min(1).max(3650).nullable().optional(), quantity: dec(14,4), quantityUnit: optionalText(80), usageText: optionalText(1000) }).strict();
+const itemSchema = z.object({ drugId: idSchema.nullable().optional(), drugName: z.string().trim().min(1).max(300), drugNameRaw: optionalText(500), strengthText: optionalText(300), dosageForm: optionalText(150), route: optionalText(150), dosePerIntake: dec(14,6), doseUnit: optionalText(80), frequencyPerDay: dec(10,4), durationDays: z.number().int().min(1).max(3650).nullable().optional(), quantity: dec(14,4), quantityUnit: optionalText(80), usageText: optionalText(1000),
+    usageStatus:z.enum([
+      'ACTIVE',
+      'STOPPED',
+      'COMPLETED',
+      'UNKNOWN'
+    ]).default('UNKNOWN')
+  }).strict();
 export const patchSchema = meta.extend({ revision: revisionSchema, items: z.array(itemSchema).max(100) }).strict();
 export const confirmSchema = z.object({ revision: revisionSchema, reviewed: z.literal(true) }).strict();
 export function checkOrigin(r: Request) { const origin = r.headers.get('origin'); if (origin && origin !== expectedRequestOrigin(r)) throw new ApiError(403,'ORIGIN_DENIED','Nguồn yêu cầu không hợp lệ'); }
@@ -34,7 +41,7 @@ export async function prescriptionJson(r: Request) {
 }
 function dateValue(s: string|null|undefined) { return s===undefined?undefined:s===null?null:new Date(s+'T00:00:00.000Z'); }
 const owned = (userId:string,id:string) => ({ id, profile: { userId } });
-const detailSelect = { id:true, profileId:true, title:true, prescriptionDate:true, hospitalName:true, doctorName:true, imageKey:true, status:true, revision:true, confirmedAt:true, confirmedRevision:true, createdAt:true, updatedAt:true, items:{orderBy:[{sortOrder:'asc'},{id:'asc'}],select:{id:true,drugId:true,drugName:true,drugNameRaw:true,strengthText:true,dosageForm:true,route:true,dosePerIntake:true,doseUnit:true,frequencyPerDay:true,durationDays:true,quantity:true,quantityUnit:true,usageText:true,matchStatus:true,matchScore:true,isConfirmed:true,sortOrder:true}}, ocrResults:{orderBy:[{createdAt:'desc'},{id:'desc'}],take:1,select:{id:true,status:true,rawText:true,extractedFields:true,confidence:true,processingMs:true,errorCode:true,createdAt:true}} } satisfies Prisma.PrescriptionSelect;
+const detailSelect = { id:true, profileId:true, title:true, prescriptionDate:true, hospitalName:true, doctorName:true, imageKey:true, status:true, revision:true, confirmedAt:true, confirmedRevision:true, createdAt:true, updatedAt:true, items:{orderBy:[{sortOrder:'asc'},{id:'asc'}],select:{id:true,drugId:true,drugName:true,drugNameRaw:true,strengthText:true,dosageForm:true,route:true,dosePerIntake:true,doseUnit:true,frequencyPerDay:true,durationDays:true,quantity:true,quantityUnit:true,usageText:true,matchStatus:true,matchScore:true,isConfirmed:true,usageStatus:true,sortOrder:true}}, ocrResults:{orderBy:[{createdAt:'desc'},{id:'desc'}],take:1,select:{id:true,status:true,rawText:true,extractedFields:true,confidence:true,processingMs:true,errorCode:true,createdAt:true}} } satisfies Prisma.PrescriptionSelect;
 // Prisma expects mutable arrays in some client versions; use a typed select, not an as-const tuple.
 export async function getPrescription(userId:string,id:string) {
   const p=await db().prescription.findFirst({where:owned(userId,id),select:detailSelect});

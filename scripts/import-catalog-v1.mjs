@@ -52,6 +52,10 @@ async function preflight(){
   const r=await q('SELECT current_database() AS name, current_schema() AS schema');
   if(r.rows[0].name!=='neondb'||r.rows[0].schema!=='public')throw Error('Unexpected target database/schema');
   const mig=await q('SELECT migration_name FROM public._prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL');
+  if(mig.rows.some(r=>r.migration_name==='0003_interaction_safety')){
+    throw Error('Legacy V1 importer is disabled after migration 0003. Do not re-import historical catalog.');
+  }
+
   for(const m of ['0001_initial','0002_extend_drug_catalog'])if(!mig.rows.some(r=>r.migration_name===m))throw Error('Missing migration '+m);
   report.databaseBytesBefore=await guard();
 }

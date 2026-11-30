@@ -62,12 +62,36 @@ try{
   await request(p+'/analyze',403,{method:'POST',cookies,json:payload,headers:{Origin:'https://invalid.example'}});
   const result=(await request(p+'/analyze',201,{method:'POST',cookies,json:payload})).data;
   assert.equal(result.highestLevel,'UNKNOWN');assert.equal(result.evaluatedPairs,0);assert.equal(result.resultSnapshot.clinicalVerified,false);
-  assert.ok(result.alerts.some(a=>a.type==='INTERACTION'&&a.level==='RED'));assert.ok(result.alerts.some(a=>a.type==='DUPLICATE_INGREDIENT'));assert.ok(result.alerts.some(a=>a.type==='UNKNOWN_DRUG'));
+  assert.equal(result.engineVersion,'candidate-v3.2');
+   assert.equal(result.resultSnapshot.highestCandidateLevel,'RED');
+   assert.equal(result.resultSnapshot.highestVerifiedLevel,'UNKNOWN');
+   assert.equal(result.resultSnapshot.verifiedPairs,0);
+   assert.equal(result.unknownPairs,result.totalPairs);
+   assert.ok(result.alerts.every(a=>a.level==='UNKNOWN'));
+   assert.ok(result.alerts.some(a=>
+     a.type==='INTERACTION' &&
+     a.level==='UNKNOWN' &&
+     a.evidenceSnapshot?.candidateLevel==='RED' &&
+     a.evidenceSnapshot?.clinicalVerified===false &&
+     a.evidenceSnapshot?.sourceSeverity?.toLowerCase()==='major'
+   ));assert.ok(result.alerts.some(a=>a.type==='DUPLICATE_INGREDIENT'));assert.ok(result.alerts.some(a=>a.type==='UNKNOWN_DRUG'));
   await request(p+'/analyze',404,{cookies:b.cookies});
-  assert.equal((await request(p+'/analyze',200,{cookies})).data.stale,false);
+  const latest=(await request(p+'/analyze',200,{cookies})).data;
+   assert.equal(latest.stale,false);
+   assert.equal(latest.id,result.id);
+   assert.equal(latest.highestLevel,'UNKNOWN');
+   assert.ok(latest.alerts.every(a=>a.level==='UNKNOWN'));
+   assert.equal(latest.resultSnapshot.clinicalVerified,false);
   await request(p,200,{method:'PATCH',cookies,json:{revision:confirmed.revision,items:[{drugName:'Synthetic edited row'}]}});
   assert.equal((await request(p+'/analyze',200,{cookies})).data.stale,true);
-  console.log('BACKEND V3 SMOKE TEST PASSED');
+     await request(p+'/analyze',409,{
+     method:'POST',
+     cookies,
+     json:payload
+   });
+
+   console.log('PASS: Edited prescription requires confirmation again');
+   console.log('BACKEND V3.1 SMOKE TEST PASSED');
 
 }catch(e){failure=true;console.error('V3 SMOKE FAILED:',e instanceof Error?e.message:'Unknown error');}
 finally{
