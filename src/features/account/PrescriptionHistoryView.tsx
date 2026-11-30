@@ -1,14 +1,14 @@
-﻿"use client";
+﻿﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { accountService } from "@/services/frontend/account.service";
-import { PrescriptionRecord } from "@/services/frontend/types";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { accountService } from "../../services/frontend/account.service";
+import { PrescriptionRecord } from "../../services/frontend/types";
+import { Card } from "../../components/ui/Card";
+import { Button } from "../../components/ui/Button";
+import { Badge } from "../../components/ui/Badge";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { Breadcrumb } from "../../components/ui/Breadcrumb";
 
 export const PrescriptionHistoryView: React.FC = () => {
   const [list, setList] = useState<PrescriptionRecord[]>([]);

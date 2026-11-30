@@ -46,25 +46,25 @@ function throwIfScenarioTriggered(context: "READ" | "WRITE" | "ANALYZE"): void {
     return;
   }
   if (activeScenario === "UNAUTHORIZED_401") {
-    throw mapHttpStatusToError(401, "MÃ´ phá»ng lá»—i 401: PhiÃªn lÃ m viá»‡c chÆ°a xÃ¡c thá»±c.");
+    throw mapHttpStatusToError(401, "Mô phỏng lỗi 401: Phiên làm việc chưa xác thực.");
   }
   if (activeScenario === "FORBIDDEN_403") {
-    throw mapHttpStatusToError(403, "MÃ´ phá»ng lá»—i 403: KhÃ´ng cÃ³ quyá»n truy cáº­p Ä‘Æ¡n thuá»‘c nÃ y.");
+    throw mapHttpStatusToError(403, "Mô phỏng lỗi 403: Không có quyền truy cập đơn thuốc này.");
   }
   if (activeScenario === "SERVER_ERROR_500") {
-    throw mapHttpStatusToError(500, "MÃ´ phá»ng lá»—i 500: Dá»‹ch vá»¥ xá»­ lÃ½ Ä‘Æ¡n thuá»‘c Ä‘ang gáº·p sá»± cá»‘.");
+    throw mapHttpStatusToError(500, "Mô phỏng lỗi 500: Dịch vụ xử lý đơn thuốc đang gặp sự cố.");
   }
   if (activeScenario === "GUEST_EXPIRED") {
     throw new ApiClientError({
       status: 401,
       code: "GUEST_SESSION_EXPIRED",
-      message: "PhiÃªn khÃ¡ch mÃ´ phá»ng Ä‘Ã£ háº¿t háº¡n. Vui lÃ²ng khá»Ÿi táº¡o phiÃªn khÃ¡ch má»›i Ä‘á»ƒ tiáº¿p tá»¥c.",
+      message: "Phiên khách mô phỏng đã hết hạn. Vui lòng khởi tạo phiên khách mới để tiếp tục.",
     });
   }
   if (activeScenario === "REVISION_CONFLICT_409" && (context === "WRITE" || context === "ANALYZE")) {
     throw mapHttpStatusToError(
       409,
-      "MÃ´ phá»ng lá»—i 409: Revision Ä‘Æ¡n thuá»‘c Ä‘Ã£ thay Ä‘á»•i hoáº·c chÆ°a khá»›p báº£n xÃ¡c nháº­n. Vui lÃ²ng táº£i láº¡i dá»¯ liá»‡u vÃ  xÃ¡c nháº­n láº¡i."
+      "Mô phỏng lỗi 409: Revision đơn thuốc đã thay đổi hoặc chưa khớp bản xác nhận. Vui lòng tải lại dữ liệu và xác nhận lại."
     );
   }
 }
@@ -121,7 +121,7 @@ export const prescriptionService = {
           matchedDrugName: null,
           strength: m.strength?.trim() || null,
           dosageForm: null,
-          route: "Uá»‘ng",
+          route: "Uống",
           dosePerTime: m.dosePerTime?.trim() || null,
           timesPerDay: m.timesPerDay?.trim() || null,
           durationDays: null,
@@ -141,14 +141,14 @@ export const prescriptionService = {
           matchedDrugId: null,
           matchedDrugName: null,
           strength: "500 mg / 65 mg",
-          dosageForm: "ViÃªn nÃ©n bao phim",
-          route: "Uá»‘ng",
-          dosePerTime: "1 viÃªn",
-          timesPerDay: "2 láº§n/ngÃ y",
+          dosageForm: "Viên nén bao phim",
+          route: "Uống",
+          dosePerTime: "1 viên",
+          timesPerDay: "2 lần/ngày",
           durationDays: 3,
           quantity: 6,
-          unit: "viÃªn",
-          instructions: "Uá»‘ng sau Äƒn (OCR mÃ´ phá»ng)",
+          unit: "viên",
+          instructions: "Uống sau ăn (OCR mô phỏng)",
           ocrConfidence: 0.91,
           matchStatus: "UNMATCHED",
           uncertain: false,
@@ -160,8 +160,8 @@ export const prescriptionService = {
           matchedDrugName: null,
           strength: activeScenario === "MISSING_FIELDS" ? null : "650 mg",
           dosageForm: null,
-          route: "Uá»‘ng",
-          dosePerTime: activeScenario === "MISSING_FIELDS" ? null : "1 viÃªn",
+          route: "Uống",
+          dosePerTime: activeScenario === "MISSING_FIELDS" ? null : "1 viên",
           timesPerDay: null,
           durationDays: null,
           quantity: null,
@@ -177,7 +177,7 @@ export const prescriptionService = {
     const record: PrescriptionRecord = {
       id,
       revision: 1,
-      title: input.title.trim() || "ÄÆ¡n thuá»‘c mÃ´ phá»ng má»›i",
+      title: input.title.trim() || "Đơn thuốc mô phỏng mới",
       profileId: profile.id,
       profileName: profile.fullName,
       prescriptionDate: input.prescriptionDate?.trim() || null,
@@ -187,8 +187,8 @@ export const prescriptionService = {
       imageName: input.imageName,
       rawOcrText:
         items.length > 0
-          ? items.map((x) => `${x.rawDrugName} (${x.strength || "chÆ°a rÃµ hÃ m lÆ°á»£ng"})`).join("\n")
-          : "[KhÃ´ng trÃ­ch xuáº¥t Ä‘Æ°á»£c dÃ²ng thuá»‘c nÃ o trong ká»‹ch báº£n trá»‘ng]",
+          ? items.map((x) => `${x.rawDrugName} (${x.strength || "chưa rõ hàm lượng"})`).join("\n")
+          : "[Không trích xuất được dòng thuốc nào trong kịch bản trống]",
       status: "DRAFT",
       isConfirmedForAnalysis: false,
       confirmedAt: null,
@@ -203,7 +203,7 @@ export const prescriptionService = {
       sourceMode: "MOCK",
       data: record,
       message:
-        "ÄÃ£ táº¡o báº£n nhÃ¡p (OCR mÃ´ phá»ng). Há»‡ thá»‘ng khÃ´ng tá»± Ä‘á»™ng chá»n thuá»‘c; vui lÃ²ng Ä‘á»‘i sÃ¡nh vÃ  xÃ¡c nháº­n trÆ°á»›c khi phÃ¢n tÃ­ch.",
+        "Đã tạo bản nháp (OCR mô phỏng). Hệ thống không tự động chọn thuốc; vui lòng đối sánh và xác nhận trước khi phân tích.",
     };
   },
 
@@ -224,7 +224,7 @@ export const prescriptionService = {
     throwIfScenarioTriggered("WRITE");
     const current = runtimeStore.get(id);
     if (!current) {
-      throw mapHttpStatusToError(404, "KhÃ´ng tÃ¬m tháº¥y Ä‘Æ¡n thuá»‘c trong phiÃªn lÃ m viá»‡c hiá»‡n táº¡i.");
+      throw mapHttpStatusToError(404, "Không tìm thấy đơn thuốc trong phiên làm việc hiện tại.");
     }
 
     const wasConfirmed = current.isConfirmedForAnalysis;
@@ -247,8 +247,8 @@ export const prescriptionService = {
       sourceMode: "MOCK",
       data: updated,
       message: wasConfirmed
-        ? `ÄÆ¡n thuá»‘c Ä‘Ã£ tÄƒng lÃªn revision #${nextRevision} sau khi chá»‰nh sá»­a. Tráº¡ng thÃ¡i xÃ¡c nháº­n trÆ°á»›c Ä‘Ã³ Ä‘Ã£ bá»‹ há»§y â€” vui lÃ²ng xÃ¡c nháº­n láº¡i trÆ°á»›c khi phÃ¢n tÃ­ch.`
-        : `ÄÃ£ lÆ°u báº£n nhÃ¡p (revision #${nextRevision}).`,
+        ? `Đơn thuốc đã tăng lên revision #${nextRevision} sau khi chỉnh sửa. Trạng thái xác nhận trước đó đã bị hủy — vui lòng xác nhận lại trước khi phân tích.`
+        : `Đã lưu bản nháp (revision #${nextRevision}).`,
     };
   },
 
@@ -260,10 +260,10 @@ export const prescriptionService = {
     throwIfScenarioTriggered("WRITE");
     const current = runtimeStore.get(id);
     if (!current) {
-      throw mapHttpStatusToError(404, "KhÃ´ng tÃ¬m tháº¥y Ä‘Æ¡n thuá»‘c Ä‘á»ƒ xÃ¡c nháº­n.");
+      throw mapHttpStatusToError(404, "Không tìm thấy đơn thuốc để xác nhận.");
     }
     if (items.length === 0) {
-      throw mapHttpStatusToError(400, "Cáº§n cÃ³ Ã­t nháº¥t 1 dÃ²ng thuá»‘c trÆ°á»›c khi xÃ¡c nháº­n Ä‘Æ¡n thuá»‘c.");
+      throw mapHttpStatusToError(400, "Cần có ít nhất 1 dòng thuốc trước khi xác nhận đơn thuốc.");
     }
 
     const confirmed: PrescriptionRecord = {
@@ -280,7 +280,7 @@ export const prescriptionService = {
     return {
       sourceMode: "MOCK",
       data: confirmed,
-      message: `ÄÃ£ xÃ¡c nháº­n Ä‘Æ¡n thuá»‘c á»Ÿ revision #${current.revision}. CÃ³ thá»ƒ tiáº¿n hÃ nh phÃ¢n tÃ­ch.`,
+      message: `Đã xác nhận đơn thuốc ở revision #${current.revision}. Có thể tiến hành phân tích.`,
     };
   },
 
@@ -291,7 +291,7 @@ export const prescriptionService = {
     throwIfScenarioTriggered("ANALYZE");
     const current = runtimeStore.get(id);
     if (!current) {
-      throw mapHttpStatusToError(404, "KhÃ´ng tÃ¬m tháº¥y Ä‘Æ¡n thuá»‘c Ä‘á»ƒ phÃ¢n tÃ­ch.");
+      throw mapHttpStatusToError(404, "Không tìm thấy đơn thuốc để phân tích.");
     }
     if (
       !current.isConfirmedForAnalysis ||
@@ -300,7 +300,7 @@ export const prescriptionService = {
     ) {
       throw mapHttpStatusToError(
         409,
-        "ÄÆ¡n thuá»‘c chÆ°a Ä‘Æ°á»£c xÃ¡c nháº­n hoáº·c Ä‘Ã£ thay Ä‘á»•i revision. Vui lÃ²ng xÃ¡c nháº­n láº¡i trÆ°á»›c khi phÃ¢n tÃ­ch."
+        "Đơn thuốc chưa được xác nhận hoặc đã thay đổi revision. Vui lòng xác nhận lại trước khi phân tích."
       );
     }
 

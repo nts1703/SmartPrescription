@@ -1,4 +1,4 @@
-﻿export class ApiClientError extends Error {
+﻿﻿export class ApiClientError extends Error {
   status: number;
   code: string;
   requiresReconfirmation?: boolean;

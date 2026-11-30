@@ -1,4 +1,4 @@
-﻿import { MOCK_PRESCRIPTIONS, MOCK_PROFILES } from "@/mocks/prescriptions";
+﻿﻿import { MOCK_PRESCRIPTIONS, MOCK_PROFILES } from "@/mocks/prescriptions";
 import { PrescriptionRecord, ServiceResult } from "./types";
 
 const delay = (ms = 180) => new Promise((resolve) => setTimeout(resolve, ms));

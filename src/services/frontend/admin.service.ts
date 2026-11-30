@@ -1,4 +1,4 @@
-﻿import { MOCK_DRUGS } from "@/mocks/drugs";
+﻿﻿import { MOCK_DRUGS } from "@/mocks/drugs";
 import { ServiceResult, VerificationBadgeStatus } from "./types";
 
 const delay = (ms = 160) => new Promise((resolve) => setTimeout(resolve, ms));
