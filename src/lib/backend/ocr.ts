@@ -10,6 +10,10 @@ import { ApiError } from './http';
 import { catalogVersion } from './catalog';
 import { boundedBody, claimRevision, getOwnedRevision, getPrescription, revisionSchema } from './prescriptions';
 import { limit } from './password';
+import { selectTopCandidates } from './matching-policy';
+import { inspectImage } from './image-quality';
+import { parseOcrFields } from './ocr-field-parser';
+import { filterStrengthCandidates } from './strength-matching';
 import { CONSENT_VERSION } from './identity-policy';
 import {
   type PrescriptionOwner,
@@ -427,8 +431,25 @@ async function extract(text:string,id:string){
             }
         }
 
-        const include =
-            line.numbered || candidates.length>0;
+        const fields=parseOcrFields(line.raw);
+
+        const originalCandidateCount=
+            candidates.length;
+
+        const compatibleCandidates=
+            filterStrengthCandidates(
+                fields.strengthText.value,
+                candidates
+            );
+
+        const topCandidates=
+            selectTopCandidates(
+                compatibleCandidates
+            );
+
+        const include=
+            line.numbered ||
+            originalCandidateCount>0;
 
         if(include){
 
@@ -439,6 +460,46 @@ async function extract(text:string,id:string){
                 drugNameRaw:line.raw,
 
                 drugName:line.clean.slice(0,300),
+
+                strengthText:
+                    fields.strengthText.value,
+
+                quantity:
+                    fields.quantity.value,
+
+                quantityUnit:
+                    fields.quantityUnit.value,
+
+                dosePerIntake:
+                    fields.dosePerIntake.value,
+
+                doseUnit:
+                    fields.doseUnit.value,
+
+                frequencyPerDay:
+                    fields.frequencyPerDay.value,
+
+                durationDays:
+                    fields.durationDays.value,
+
+                route:
+                    fields.route.value,
+
+                usageText:
+                    fields.usageText.value,
+
+                fieldConfidence:{
+                    drugName:null,
+                    strengthText:null,
+                    quantity:null,
+                    quantityUnit:null,
+                    dosePerIntake:null,
+                    doseUnit:null,
+                    frequencyPerDay:null,
+                    durationDays:null,
+                    route:null,
+                    usageText:null
+                },
 
                 matchStatus:'UNMATCHED',
 
@@ -456,9 +517,20 @@ async function extract(text:string,id:string){
 
             matchedPrefix:matched??null,
 
-            candidateCount:candidates.length,
+            candidateCount:topCandidates.length,
 
-            candidates:candidates.slice(0,10)
+            originalCandidateCount,
+
+            compatibleCandidateCount:
+                compatibleCandidates.length,
+
+            excludedStrengthCandidates:
+                originalCandidateCount-
+                compatibleCandidates.length,
+
+            parsedFields:fields,
+
+            candidates:topCandidates
                 .map(product=>({
 
                     id:product.id,
@@ -472,6 +544,9 @@ async function extract(text:string,id:string){
                         product.strengthText,
 
                     matchScore:product.score,
+
+                    strengthComparison:
+                        product.strengthComparison,
 
                     matchMethod:product.matchMethod
                 })),
@@ -510,6 +585,17 @@ export async function runPrescriptionOcr(request:Request,userId:PrescriptionOwne
   const key=randomUUID()+'.jpg';let saved=false,attemptedCommit=false;const started=Date.now();
   try{
     const input=await boundedBody(request,8*1024*1024); if(!input.length)throw new ApiError(400,'EMPTY_IMAGE','Ảnh trống');
+    const quality=await inspectImage(input);
+
+    if(!quality.accepted){
+
+      throw new ApiError(
+        422,
+        'IMAGE_QUALITY_REJECTED',
+        quality.reasons.join(', ')
+      );
+    }
+
     await mkdir(imageDir(),{recursive:true});
     const result=await recognize(input,key);saved=true;
     const extraction=await extract(result.text,id);
@@ -568,7 +654,14 @@ export async function runPrescriptionOcr(request:Request,userId:PrescriptionOwne
       await claimRevision(tx,userId,id,revision,{revision:{increment:1},imageKey:retainImage?key:null,confirmedAt:null,confirmedRevision:null},true);
       await tx.prescriptionItem.deleteMany({where:{prescriptionId:id}});
       if(extraction.items.length)await tx.prescriptionItem.createMany({data:extraction.items});
-      await tx.ocrResult.create({data:{prescriptionId:id,engine:'Tesseract.js',engineVersion:result.engineVersion,language:'vie+eng',status:'COMPLETED',rawText:result.text,confidence:result.confidence,processingMs:Date.now()-started,completedAt:new Date(),preprocessing:{algorithm:'ADAPTIVE_V532',orientation:'EXIF',resizeMax:2400,grayscale:true,normalize:'adaptive',deskewAngle:result.adaptive.angle,projectionAngle:result.adaptive.projectionAngle,projectionGain:result.adaptive.projectionGain,selectedMethod:result.adaptive.selected,attempts:result.adaptive.attempts,targetSize:result.adaptive.targetSize},imageQuality:{width:result.width,height:result.height},extractedFields:{catalogVersion:extraction.version,prescriptionRevision:revision+1,requiresReview:true,suggestions:extraction.suggestions}}});
+      await tx.ocrResult.create({data:{prescriptionId:id,engine:'Tesseract.js',engineVersion:result.engineVersion,language:'vie+eng',status:'COMPLETED',rawText:result.text,confidence:result.confidence,processingMs:Date.now()-started,completedAt:new Date(),preprocessing:{algorithm:'ADAPTIVE_V532',orientation:'EXIF',resizeMax:2400,grayscale:true,normalize:'adaptive',deskewAngle:result.adaptive.angle,projectionAngle:result.adaptive.projectionAngle,projectionGain:result.adaptive.projectionGain,selectedMethod:result.adaptive.selected,attempts:result.adaptive.attempts,targetSize:result.adaptive.targetSize},imageQuality:{
+        width:result.width,
+        height:result.height,
+        accepted:quality.accepted,
+        reasons:quality.reasons,
+        originalMetrics:quality.metrics,
+        policyVersion:'IMAGE_QUALITY_V1'
+      },extractedFields:{catalogVersion:extraction.version,prescriptionRevision:revision+1,requiresReview:true,suggestions:extraction.suggestions}}});
     });
     if(current.imageKey&&current.imageKey!==key) {try{await unlink(imagePath(current.imageKey));}catch{/* prior file may not exist */}}
     if(!retainImage){

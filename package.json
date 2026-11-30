@@ -149,9 +149,13 @@
     "prisma:generate": "prisma generate && npm run prisma:clean",
     "test:backend:identity": "tsx --test scripts/backend-identity.test.ts",
     "test:backend:reset": "tsx --test scripts/password-reset-policy.test.ts",
-    "test:backend:all": "npm run test:backend && npm run test:backend:identity && npm run test:backend:reset && npm run test:backend:account && npm run test:backend:access",
+    "test:backend:all": "npm run test:backend && npm run test:backend:identity && npm run test:backend:reset && npm run test:backend:account && npm run test:backend:access && npm run test:backend:matching && npm run test:backend:image-quality && npm run test:backend:ocr-fields && npm run test:backend:strength",
     "test:backend:account": "tsx --test scripts/account-policy.test.ts",
-    "test:backend:access": "tsx --test scripts/prescription-access.test.ts"
+    "test:backend:access": "tsx --test scripts/prescription-access.test.ts",
+    "test:backend:matching": "tsx --test scripts/matching-policy.test.ts",
+    "test:backend:image-quality": "tsx --test scripts/image-quality.test.ts",
+    "test:backend:ocr-fields": "tsx --test scripts/ocr-field-parser.test.ts",
+    "test:backend:strength": "tsx --test scripts/strength-matching.test.ts"
   },
   "keywords": [],
   "author": "",
