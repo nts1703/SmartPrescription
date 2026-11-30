@@ -6,11 +6,40 @@ import { ApiError } from './http';
 import { catalogVersion } from './catalog';
 import { idSchema, revisionSchema } from './prescriptions';
 import { screen, type Entry } from './analysis-engine-v3.mjs';
+
+import {
+  type PrescriptionOwner,
+  isGuestOwner,
+  prescriptionOwnerWhere,
+  ownedPrescriptionWhere
+} from './prescription-access';
+
+import {
+  requireOperationConsent
+} from './operation-consent';
 export const analyzeSchema=z.object({revision:revisionSchema,contextIds:z.array(idSchema).max(5).default([]),
   contextItemIds:z.array(idSchema).max(100).default([]),acknowledgeDemo:z.literal(true)}).strict();
 const versionSelect={id:true,version:true,status:true} as const;
-export async function analyze(userId:string,id:string,input:z.infer<typeof analyzeSchema>){
+export async function analyze(userId:PrescriptionOwner,id:string,input:z.infer<typeof analyzeSchema>){
   const start=Date.now();
+
+  await requireOperationConsent(userId);
+
+  const guest=isGuestOwner(userId);
+
+  if(
+    guest &&
+    (
+      input.contextIds.length ||
+      input.contextItemIds.length
+    )
+  ){
+    throw new ApiError(
+      400,
+      'GUEST_CONTEXT_FORBIDDEN',
+      'Guest cannot use historical medications'
+    );
+  }
   const version=await catalogVersion();
   if(!version.demo) throw new ApiError(503,'ANALYSIS_DEMO_ONLY','Chức năng sàng lọc ứng viên chỉ dành cho thử nghiệm');
   if(input.contextIds.length){
@@ -26,7 +55,7 @@ export async function analyze(userId:string,id:string,input:z.infer<typeof analy
   ];
 
   return db().$transaction(async tx=>{
-    const current=await tx.prescription.findFirst({where:{id,profile:{userId}},select:{id:true,profileId:true,revision:true,status:true,confirmedRevision:true}});
+    const current=await tx.prescription.findFirst({where:ownedPrescriptionWhere(userId,id),select:{id:true,profileId:true,revision:true,status:true,confirmedRevision:true}});
     if(!current)throw new ApiError(404,'PRESCRIPTION_NOT_FOUND','Không tìm thấy đơn thuốc');
     if(current.revision!==input.revision||current.confirmedRevision!==current.revision||current.status==='DRAFT')throw new ApiError(409,'CONFIRMATION_REQUIRED','Cần xác nhận phiên bản hiện tại');
     const selected=selectedIds.length
@@ -36,7 +65,7 @@ export async function analyze(userId:string,id:string,input:z.infer<typeof analy
           prescription:{
             id:{not:id},
             profileId:current.profileId,
-            profile:{userId}
+            ...prescriptionOwnerWhere(userId)
           }
         },
         select:{
@@ -81,7 +110,7 @@ export async function analyze(userId:string,id:string,input:z.infer<typeof analy
       );
     }
 
-    const all=await tx.prescription.findMany({where:{id:{in:[id,...contextIds]},profileId:current.profileId,profile:{userId}},select:{id:true,revision:true,confirmedRevision:true,status:true,items:{select:{id:true,drugId:true,drugName:true,isConfirmed:true}}}});
+    const all=await tx.prescription.findMany({where:{id:{in:[id,...contextIds]},profileId:current.profileId,...prescriptionOwnerWhere(userId)},select:{id:true,revision:true,confirmedRevision:true,status:true,items:{select:{id:true,drugId:true,drugName:true,isConfirmed:true}}}});
     if(all.length!==contextIds.length+1)throw new ApiError(404,'CONTEXT_NOT_FOUND','Không tìm thấy đơn thuốc cùng hồ sơ');
     if(all.some(p=>p.status==='DRAFT'||p.confirmedRevision!==p.revision||!p.items.length||p.items.some(i=>!i.isConfirmed)))throw new ApiError(409,'CONFIRMATION_REQUIRED','Tất cả đơn thuốc phải được xác nhận');
     const chosen=new Set(selectedIds);
@@ -136,7 +165,7 @@ export async function analyze(userId:string,id:string,input:z.infer<typeof analy
     selectedContextItemIds:selectedIds,
     entries};
     const resultSnapshot={demo:true,clinicalVerified:false,highestCandidateLevel:result.highestCandidateLevel,candidatePairs:result.candidatePairs,unresolvedCandidatePairs:result.unknownPairs,unmappedItems:result.unmappedItems,highestVerifiedLevel:result.highestVerifiedLevel,verifiedPairs:result.verifiedPairs,dosageEvaluated:false,notice:'Sàng lọc ứng viên chưa xác minh. Không thay đổi điều trị dựa trên kết quả này.'};
-    const claim=await tx.prescription.updateMany({where:{id,profile:{userId},revision:input.revision,confirmedRevision:input.revision,status:{in:['CONFIRMED','ANALYZED']}},data:{status:'ANALYZED'}});
+    const claim=await tx.prescription.updateMany({where:{...ownedPrescriptionWhere(userId,id),revision:input.revision,confirmedRevision:input.revision,status:{in:['CONFIRMED','ANALYZED']}},data:{status:'ANALYZED'}});
     if(claim.count!==1)throw new ApiError(409,'REVISION_CONFLICT','Đơn thuốc đã thay đổi');
     await tx.prescriptionContext.deleteMany({where:{prescriptionId:id}});
     for(const existingPrescriptionId of contextIds){
@@ -164,14 +193,14 @@ export async function analyze(userId:string,id:string,input:z.infer<typeof analy
     return {...saved,stale:false};
   },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,timeout:30000,maxWait:5000}).catch(e=>{if(e instanceof Prisma.PrismaClientKnownRequestError&&e.code==='P2034')throw new ApiError(409,'REVISION_CONFLICT','Dữ liệu thay đổi đồng thời; hãy thử lại');throw e;});
 }
-export async function latestAnalysis(userId:string,id:string){
-  const p=await db().prescription.findFirst({where:{id,profile:{userId}},select:{id:true,revision:true,status:true,confirmedRevision:true}});
+export async function latestAnalysis(userId:PrescriptionOwner,id:string){
+  const p=await db().prescription.findFirst({where:ownedPrescriptionWhere(userId,id),select:{id:true,revision:true,status:true,confirmedRevision:true}});
   if(!p)throw new ApiError(404,'PRESCRIPTION_NOT_FOUND','Không tìm thấy đơn thuốc');
   const a=await db().analysisResult.findFirst({where:{prescriptionId:id},orderBy:[{createdAt:'desc'},{id:'desc'}],include:{alerts:true,dataVersion:{select:versionSelect}}});
   if(!a)return null;
   const snap=a.inputSnapshot as {contexts?:{id:string;revision:number}[]};
   const contexts=snap.contexts??[];
-  const rows=await db().prescription.findMany({where:{id:{in:contexts.map(c=>c.id)},profile:{userId}},select:{id:true,revision:true,confirmedRevision:true,status:true}});
+  const rows=await db().prescription.findMany({where:{id:{in:contexts.map(c=>c.id)},...prescriptionOwnerWhere(userId)},select:{id:true,revision:true,confirmedRevision:true,status:true}});
   const stale=a.engineVersion!=='candidate-v3.2'||p.revision!==a.prescriptionRevision||p.status==='DRAFT'||!contexts.length||contexts.some(c=>!rows.some(r=>r.id===c.id&&r.revision===c.revision&&r.confirmedRevision===r.revision&&r.status!=='DRAFT'));
   if(a.engineVersion!=='candidate-v3.2'){
     return {

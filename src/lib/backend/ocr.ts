@@ -10,6 +10,15 @@ import { ApiError } from './http';
 import { catalogVersion } from './catalog';
 import { boundedBody, claimRevision, getOwnedRevision, getPrescription, revisionSchema } from './prescriptions';
 import { limit } from './password';
+import { CONSENT_VERSION } from './identity-policy';
+import {
+  type PrescriptionOwner,
+  isGuestOwner
+} from './prescription-access';
+
+import {
+  requireOperationConsent
+} from './operation-consent';
 const shared = globalThis as typeof globalThis & { spOcrBusy?: boolean };
 const imageDir=()=>path.join(process.cwd(),'data','private','prescription-images');
 const imagePath=(key:string)=> {if(!/^[a-f0-9-]{36}\.jpg$/.test(key)) throw new ApiError(404,'IMAGE_NOT_FOUND','Không tìm thấy ảnh'); return path.join(imageDir(),key);};
@@ -483,15 +492,20 @@ async function extract(text:string,id:string){
     };
 }
 
-export async function runPrescriptionOcr(request:Request,userId:string,id:string){
+export async function runPrescriptionOcr(request:Request,userId:PrescriptionOwner,id:string){
   const current=await getOwnedRevision(userId,id);
+  const consent=await requireOperationConsent(userId);
   const query=new URL(request.url).searchParams;
   const revision=revisionSchema.parse(Number(query.get('revision')));
   if(current.revision!==revision||current.status!=='DRAFT') throw new ApiError(409,'REVISION_CONFLICT','Chỉ OCR bản nháp hiện tại');
   if(current._count.items>0&&query.get('replace')!=='1')throw new ApiError(409,'REPLACE_CONFIRMATION_REQUIRED','Cần xác nhận thay danh sách nháp hiện có');
   if(request.headers.get('x-demo-data')!=='1')throw new ApiError(400,'DEMO_DATA_REQUIRED','Chỉ dùng ảnh tổng hợp hoặc đã loại bỏ thông tin cá nhân trong bản thử nghiệm');
   const type=request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();if(!type||!['image/jpeg','image/png','image/webp'].includes(type))throw new ApiError(415,'UNSUPPORTED_IMAGE','Chỉ hỗ trợ JPEG, PNG, WebP');
-  limit(`ocr:${userId}`,6,600000);
+  const ownerKey=isGuestOwner(userId)
+    ? `guest:${userId.guestSessionId}`
+    : `user:${userId}`;
+
+  limit(`ocr:${ownerKey}`,6,600000);
   if(shared.spOcrBusy)throw new ApiError(429,'OCR_BUSY','OCR đang xử lý, thử lại sau');shared.spOcrBusy=true;
   const key=randomUUID()+'.jpg';let saved=false,attemptedCommit=false;const started=Date.now();
   try{
@@ -499,14 +513,79 @@ export async function runPrescriptionOcr(request:Request,userId:string,id:string
     await mkdir(imageDir(),{recursive:true});
     const result=await recognize(input,key);saved=true;
     const extraction=await extract(result.text,id);
+    const finalConsent=await requireOperationConsent(userId);
+
+    let retainImage=
+      consent.imageStorageAccepted &&
+      finalConsent.imageStorageAccepted &&
+      !isGuestOwner(userId);
+
     attemptedCommit=true;
     await db().$transaction(async tx=>{
-      await claimRevision(tx,userId,id,revision,{revision:{increment:1},imageKey:key,confirmedAt:null,confirmedRevision:null},true);
+
+      if(typeof userId==='string'){
+
+        await tx.$queryRaw`
+          SELECT id FROM public.users
+          WHERE id=${userId}
+          FOR UPDATE
+        `;
+
+        const currentConsent = await tx.consent.findMany({
+
+          where:{
+            userId,
+            version:CONSENT_VERSION,
+            withdrawnAt:null,
+
+            consentType:{
+              in:['TERMS','IMAGE_STORAGE']
+            }
+          },
+
+          select:{
+            consentType:true
+          }
+        });
+
+        if(!currentConsent.some(
+          row=>row.consentType==='TERMS'
+        )){
+          throw new ApiError(
+            403,
+            'CONSENT_REQUIRED',
+            'Current terms must be accepted'
+          );
+        }
+
+        retainImage =
+          retainImage &&
+          currentConsent.some(
+            row=>row.consentType==='IMAGE_STORAGE'
+          );
+      }
+
+      await claimRevision(tx,userId,id,revision,{revision:{increment:1},imageKey:retainImage?key:null,confirmedAt:null,confirmedRevision:null},true);
       await tx.prescriptionItem.deleteMany({where:{prescriptionId:id}});
       if(extraction.items.length)await tx.prescriptionItem.createMany({data:extraction.items});
       await tx.ocrResult.create({data:{prescriptionId:id,engine:'Tesseract.js',engineVersion:result.engineVersion,language:'vie+eng',status:'COMPLETED',rawText:result.text,confidence:result.confidence,processingMs:Date.now()-started,completedAt:new Date(),preprocessing:{algorithm:'ADAPTIVE_V532',orientation:'EXIF',resizeMax:2400,grayscale:true,normalize:'adaptive',deskewAngle:result.adaptive.angle,projectionAngle:result.adaptive.projectionAngle,projectionGain:result.adaptive.projectionGain,selectedMethod:result.adaptive.selected,attempts:result.adaptive.attempts,targetSize:result.adaptive.targetSize},imageQuality:{width:result.width,height:result.height},extractedFields:{catalogVersion:extraction.version,prescriptionRevision:revision+1,requiresReview:true,suggestions:extraction.suggestions}}});
     });
     if(current.imageKey&&current.imageKey!==key) {try{await unlink(imagePath(current.imageKey));}catch{/* prior file may not exist */}}
+    if(!retainImage){
+      try{
+        await unlink(imagePath(key));
+      }catch(error){
+        if(
+          typeof error!=='object' ||
+          error===null ||
+          !('code' in error) ||
+          error.code!=='ENOENT'
+        ){
+          console.warn('[ocr] temporary image cleanup failed');
+        }
+      }
+    }
+
     return getPrescription(userId,id);
   }catch(e){
     // Do not delete a possibly committed image if the database response was ambiguous.
@@ -516,6 +595,17 @@ export async function runPrescriptionOcr(request:Request,userId:string,id:string
   }finally{shared.spOcrBusy=false;}
 }
 export async function getPrescriptionImage(userId:string,id:string){
+
+  const consent=await requireOperationConsent(userId);
+
+  if(!consent.imageStorageAccepted){
+    throw new ApiError(
+      403,
+      'IMAGE_STORAGE_CONSENT_REQUIRED',
+      'Image storage consent is required'
+    );
+  }
+
   const current=await getOwnedRevision(userId,id);if(!current.imageKey)throw new ApiError(404,'IMAGE_NOT_FOUND','Không tìm thấy ảnh');
   let bytes:Buffer;try{bytes=await readFile(imagePath(current.imageKey));}catch{throw new ApiError(404,'IMAGE_NOT_FOUND','Ảnh không còn trên máy chủ thử nghiệm');}
   return new Response(new Uint8Array(bytes),{headers:{'Content-Type':'image/jpeg','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});

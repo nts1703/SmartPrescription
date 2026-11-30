@@ -3,6 +3,11 @@ import { Prisma } from '@/generated/prisma/client';
 import { db } from './db';
 import { ApiError, expectedRequestOrigin } from './http';
 import { catalogVersion } from './catalog';
+import {
+  ownedPrescriptionWhere,
+  isGuestOwner,
+  type PrescriptionOwner
+} from './prescription-access';
 
 export const idSchema = z.string().min(1).max(120).regex(/^[A-Za-z0-9_-]+$/);
 export const revisionSchema = z.number().int().min(1).max(2147483646);
@@ -40,16 +45,23 @@ export async function prescriptionJson(r: Request) {
   try { return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buf)) as unknown; } catch { throw new ApiError(400,'INVALID_JSON','JSON không hợp lệ'); }
 }
 function dateValue(s: string|null|undefined) { return s===undefined?undefined:s===null?null:new Date(s+'T00:00:00.000Z'); }
-const owned = (userId:string,id:string) => ({ id, profile: { userId } });
+const owned = (
+  userId: PrescriptionOwner,
+  id: string
+) => ownedPrescriptionWhere(userId,id);
 const detailSelect = { id:true, profileId:true, title:true, prescriptionDate:true, hospitalName:true, doctorName:true, imageKey:true, status:true, revision:true, confirmedAt:true, confirmedRevision:true, createdAt:true, updatedAt:true, items:{orderBy:[{sortOrder:'asc'},{id:'asc'}],select:{id:true,drugId:true,drugName:true,drugNameRaw:true,strengthText:true,dosageForm:true,route:true,dosePerIntake:true,doseUnit:true,frequencyPerDay:true,durationDays:true,quantity:true,quantityUnit:true,usageText:true,matchStatus:true,matchScore:true,isConfirmed:true,usageStatus:true,sortOrder:true}}, ocrResults:{orderBy:[{createdAt:'desc'},{id:'desc'}],take:1,select:{id:true,status:true,rawText:true,extractedFields:true,confidence:true,processingMs:true,errorCode:true,createdAt:true}} } satisfies Prisma.PrescriptionSelect;
 // Prisma expects mutable arrays in some client versions; use a typed select, not an as-const tuple.
-export async function getPrescription(userId:string,id:string) {
+export async function getPrescription(userId:PrescriptionOwner,id:string) {
   const p=await db().prescription.findFirst({where:owned(userId,id),select:detailSelect});
   if(!p) throw new ApiError(404,'PRESCRIPTION_NOT_FOUND','Không tìm thấy đơn thuốc');
   const {imageKey,ocrResults,...rest}=p;
-  return {...rest,imageUrl:imageKey?`/api/prescriptions/${id}/image`:null,ocr:ocrResults[0]??null};
+  return {...rest,imageUrl:imageKey
+    ? isGuestOwner(userId)
+      ? `/api/guest/prescriptions/${id}/image`
+      : `/api/prescriptions/${id}/image`
+    : null,ocr:ocrResults[0]??null};
 }
-export async function getOwnedRevision(userId:string,id:string) {
+export async function getOwnedRevision(userId:PrescriptionOwner,id:string) {
   const p=await db().prescription.findFirst({where:owned(userId,id),select:{id:true,revision:true,status:true,imageKey:true,_count:{select:{items:true}}}});
   if(!p) throw new ApiError(404,'PRESCRIPTION_NOT_FOUND','Không tìm thấy đơn thuốc'); return p;
 }
@@ -67,11 +79,11 @@ export async function createPrescription(userId:string,input:z.infer<typeof crea
   const created=await db().prescription.create({data:{...input,prescriptionDate:dateValue(input.prescriptionDate)},select:{id:true}}); return getPrescription(userId,created.id);
 }
 // Optimistic concurrency: update the row before mutating items, in the same transaction.
-export async function claimRevision(tx:Prisma.TransactionClient,userId:string,id:string,revision:number,data:Prisma.PrescriptionUpdateManyMutationInput,requireDraft=false){
+export async function claimRevision(tx:Prisma.TransactionClient,userId:PrescriptionOwner,id:string,revision:number,data:Prisma.PrescriptionUpdateManyMutationInput,requireDraft=false){
   const result=await tx.prescription.updateMany({where:{...owned(userId,id),revision,...(requireDraft?{status:'DRAFT' as const}:{})},data});
   if(result.count!==1) throw new ApiError(409,'REVISION_CONFLICT','Đơn thuốc đã thay đổi; hãy tải lại dữ liệu');
 }
-export async function patchPrescription(userId:string,id:string,input:z.infer<typeof patchSchema>){
+export async function patchPrescription(userId:PrescriptionOwner,id:string,input:z.infer<typeof patchSchema>){
   const current=await getOwnedRevision(userId,id); if(current.revision!==input.revision) throw new ApiError(409,'REVISION_CONFLICT','Đơn thuốc đã thay đổi');
   const ids=[...new Set(input.items.flatMap(x=>x.drugId?[x.drugId]:[]))];
   const drugs=ids.length?await db().drug.findMany({where:{id:{in:ids},dataVersionId:(await catalogVersion()).id,isActive:true},select:{id:true,name:true}}):[];
@@ -83,7 +95,7 @@ export async function patchPrescription(userId:string,id:string,input:z.infer<ty
   });
   return getPrescription(userId,id);
 }
-export async function confirmPrescription(userId:string,id:string,input:z.infer<typeof confirmSchema>){
+export async function confirmPrescription(userId:PrescriptionOwner,id:string,input:z.infer<typeof confirmSchema>){
   const current=await getOwnedRevision(userId,id); if(current.revision!==input.revision||current.status!=='DRAFT') throw new ApiError(409,'REVISION_CONFLICT','Đơn thuốc không còn ở bản nháp này');
   if(!current._count.items) throw new ApiError(400,'EMPTY_PRESCRIPTION','Cần ít nhất một dòng thuốc');
   await db().$transaction(async tx=>{

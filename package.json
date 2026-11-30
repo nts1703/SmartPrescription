@@ -146,7 +146,12 @@
     "typecheck": "tsc --noEmit",
     "test:backend": "node --test scripts/backend-engine-v3.test.mjs scripts/ingredient-mapping.test.mjs scripts/guest-session.test.mjs scripts/dosage-units.test.mjs",
     "prisma:clean": "node scripts/clean-prisma-generated.mjs",
-    "prisma:generate": "prisma generate && npm run prisma:clean"
+    "prisma:generate": "prisma generate && npm run prisma:clean",
+    "test:backend:identity": "tsx --test scripts/backend-identity.test.ts",
+    "test:backend:reset": "tsx --test scripts/password-reset-policy.test.ts",
+    "test:backend:all": "npm run test:backend && npm run test:backend:identity && npm run test:backend:reset && npm run test:backend:account && npm run test:backend:access",
+    "test:backend:account": "tsx --test scripts/account-policy.test.ts",
+    "test:backend:access": "tsx --test scripts/prescription-access.test.ts"
   },
   "keywords": [],
   "author": "",

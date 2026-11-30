@@ -160,7 +160,29 @@ async function account(){
   const res=await fetch(base+'/api/auth/callback/credentials',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','Origin':base,'Cookie':[...cookies].map(([k,v])=>`${k}=${v}`).join('; ')},body:new URLSearchParams({email,password,csrfToken:csrf.csrfToken,callbackUrl:base+'/'}),redirect:'manual',signal:AbortSignal.timeout(30000)});
   for(const c of res.headers.getSetCookie()){const first=c.split(';',1)[0];const i=first.indexOf('=');if(i>0)cookies.set(first.slice(0,i),first.slice(i+1));}
   assert.ok([200,302,303].includes(res.status),'Credentials callback failed');
-  const me=await request('/api/me',200,{cookies});assert.equal(me.data.id,record.id);return {cookies,id:record.id};
+  const me=await request('/api/me',200,{cookies});assert.equal(me.data.id,record.id);
+
+    await request('/api/me/consents',200,{
+      method:'POST',
+      cookies,
+      json:{
+        consentType:'TERMS',
+        version:'sp-demo-v1',
+        accepted:true
+      }
+    });
+
+    await request('/api/me/consents',200,{
+      method:'POST',
+      cookies,
+      json:{
+        consentType:'IMAGE_STORAGE',
+        version:'sp-demo-v1',
+        accepted:true
+      }
+    });
+
+    return {cookies,id:record.id};
 }
 let failure=false;
 try{
