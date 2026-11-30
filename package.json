@@ -144,7 +144,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:backend": "node --test scripts/backend-engine-v3.test.mjs scripts/ingredient-mapping.test.mjs scripts/guest-session.test.mjs",
+    "test:backend": "node --test scripts/backend-engine-v3.test.mjs scripts/ingredient-mapping.test.mjs scripts/guest-session.test.mjs scripts/dosage-units.test.mjs",
     "prisma:clean": "node scripts/clean-prisma-generated.mjs",
     "prisma:generate": "prisma generate && npm run prisma:clean"
   },
