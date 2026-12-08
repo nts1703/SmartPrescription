@@ -1,0 +1,16 @@
+import {describe,it,expect,vi,afterEach} from 'vitest';
+import {live} from '../../src/services/frontend/live-api';
+import {emptyItem,itemPayload,patchRx,confirmRx,analyzeRx,uploadOcr,type Rx} from '../../src/services/frontend/rx-live';
+import {drugService} from '../../src/services/frontend/drug.service';
+const rx={id:'rx-test',revision:7,status:'DRAFT'} as Rx;
+const response=(data:unknown)=>new Response(JSON.stringify({ok:true,data}),{status:200});
+afterEach(()=>vi.unstubAllGlobals());
+describe('Real API transport contracts (stubbed fetch; no database writes)',()=>{
+ it('unwraps the real success envelope, including null',async()=>{vi.stubGlobal('fetch',vi.fn(async()=>response(null)));expect(await live('/api/test')).toBeNull();});
+ it('preserves backend error codes and HTTP 409',async()=>{vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({ok:false,error:{code:'REVISION_CONFLICT',message:'changed'}}),{status:409})));await expect(live('/api/test')).rejects.toMatchObject({status:409,code:'REVISION_CONFLICT'});});
+ it('rejects invalid numeric units and preserves unknown values',()=>{vi.stubGlobal('crypto',{randomUUID:()=> 'item-test'});const i={...emptyItem(),drugName:'Test'};expect(itemPayload(i,false).dosePerIntake).toBeNull();expect(()=>itemPayload({...i,dosePerIntake:'1 viên'},false)).toThrow();expect(itemPayload({...i,usageStatus:'ACTIVE'},true).usageStatus).toBe('UNKNOWN');});
+ it('uses the caller revision, with separate patch and confirmation',async()=>{const fetcher=vi.fn(async(_url:string,_init:RequestInit)=>response(rx));vi.stubGlobal('fetch',fetcher);await patchRx(rx,[],false);await confirmRx(rx,false);expect(fetcher.mock.calls[0][0]).toBe('/api/prescriptions/rx-test');expect(JSON.parse(String(fetcher.mock.calls[0][1].body))).toEqual({revision:7,items:[]});expect(JSON.parse(String(fetcher.mock.calls[1][1].body))).toEqual({revision:7,reviewed:true});});
+ it('does not pass historical context to guest analysis',async()=>{const fetcher=vi.fn(async(_url:string,_init:RequestInit)=>response({}));vi.stubGlobal('fetch',fetcher);await analyzeRx(rx,['historical-item'],true);expect(fetcher.mock.calls[0][0]).toBe('/api/guest/prescriptions/rx-test/analyze');expect(JSON.parse(String(fetcher.mock.calls[0][1].body)).contextItemIds).toEqual([]);});
+ it('sends raw image body and demo header for OCR',async()=>{const fetcher=vi.fn(async(_url:string,_init:RequestInit)=>response(rx));vi.stubGlobal('fetch',fetcher);const file=new File(['test'],'test.png',{type:'image/png'});await uploadOcr(rx,file,true);expect(fetcher.mock.calls[0][0]).toBe('/api/guest/prescriptions/rx-test/ocr?revision=7');expect(fetcher.mock.calls[0][1].body).toBe(file);expect(new Headers(fetcher.mock.calls[0][1].headers).get('x-demo-data')).toBe('1');});
+ it('uses API drug lookup and does not invent clinical verification',async()=>{vi.stubGlobal('fetch',vi.fn(async()=>response({items:[{id:'real',name:'Test',ingredientMappingStatus:'NEEDS_REVIEW'}],pagination:{page:1,limit:6,total:1,totalPages:1},catalog:{version:'draft',status:'DRAFT',demo:true,clinicalVerified:false}})));const r=await drugService.searchDrugs({query:'Test'});expect(r.sourceMode).toBe('API');expect(r.data.items[0]).toMatchObject({id:'real',isMock:false,verificationStatus:'CANDIDATE'});});
+});
