@@ -10,7 +10,7 @@ import { ApiError } from './http';
 import { catalogVersion } from './catalog';
 import { boundedBody, claimRevision, getOwnedRevision, getPrescription, revisionSchema } from './prescriptions';
 import { limit } from './password';
-import { selectTopCandidates } from './matching-policy';
+import { adaptiveFallback } from './adaptive-fallback';
 import {
   inspectImage,
   formatImageQualityReasons
@@ -636,14 +636,17 @@ if (process.env.NODE_ENV === 'development') {
                 candidates
             );
 
-        const topCandidates=
-            selectTopCandidates(
-                compatibleCandidates
-            );
+        const adaptiveResult = adaptiveFallback(
+            compatibleCandidates
+        );
+
+        const topCandidates =
+            adaptiveResult.candidates;
 
         const include=
             line.numbered ||
-            originalCandidateCount>0;
+            originalCandidateCount>0 ||
+            Boolean(fields.strengthText.value);
 
         if(include){
 
@@ -721,6 +724,12 @@ if (process.env.NODE_ENV === 'development') {
             ].join('\n'),
 
             matchedPrefix: matched ?? null,
+
+            matchingPolicy: adaptiveResult.policyVersion,
+            adaptiveThreshold: adaptiveResult.threshold,
+            adaptiveStatus: adaptiveResult.status,
+            diagnosticCandidateCount:
+                adaptiveResult.diagnosticCandidates.length,
 
             candidateCount:topCandidates.length,
 
