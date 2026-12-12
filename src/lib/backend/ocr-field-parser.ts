@@ -36,14 +36,21 @@ function decimal(value:string) {
 export function parseOcrFields(raw:string){
 
   const text=raw.normalize('NFC');
+  // V5476 - Exclude explicit quantity spans
+// from strength recognition.
+
+const strengthSource = text.replace(
+  /(?:s\u1ed1\s*l\u01b0\u1ee3ng|sl)\s*[:=]\s*[+-]?\d+(?:[.,]\d+)?\s*(vi\u00ean|\u1ed1ng|g\u00f3i|chai|l\u1ecd|ml)(?!\p{L})/giu,
+  match => ' '.repeat(match.length)
+);
 
   // Extract a single explicitly labelled value.
   // Multiple occurrences remain ambiguous.
 
-  const find=(pattern:RegExp)=>{
+  const find=(pattern:RegExp, source = text)=>{
 
     const matches=[
-      ...text.matchAll(pattern)
+      ...source.matchAll(pattern)
     ];
 
     return matches.length===1
@@ -52,7 +59,8 @@ export function parseOcrFields(raw:string){
   };
 
   const strength=find(
-    /(?<![\p{L}\d.,])(\d+(?:[.,]\d+)?)\s*(mcg|\u00b5g|\u03bcg|mg|g|ml|iu)(?![\p{L}\d])(?:\s*\/\s*(?:\d+(?:[.,]\d+)?\s*)?(?:ml|l|mg|g))?/giu
+  /(?<![\p{L}\d.,])(\d+(?:[.,]\d+)?)\s*(mcg|\u00b5g|\u03bcg|mg|g|ml|iu)(?![\p{L}\d])(?:\s*\/\s*(?:\d+(?:[.,]\d+)?\s*)?(?:ml|l|mg|g))?/giu,
+  strengthSource
   );
 
   const quantity=find(
@@ -98,7 +106,9 @@ export function parseOcrFields(raw:string){
     ),
 
     quantityUnit:field(
-      quantity?.[2].toLowerCase()??null,
+      quantity && decimal(quantity[1]) !== null
+        ? quantity[2].toLowerCase()
+        : null,
       quantity?.[0]??null
     ),
 
