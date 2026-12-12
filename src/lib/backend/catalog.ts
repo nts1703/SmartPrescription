@@ -1,3 +1,4 @@
+import { distance as editDistance } from 'fastest-levenshtein';
 import { Prisma } from '@/generated/prisma/client';
 import { z } from 'zod';
 import { db } from './db';
@@ -26,6 +27,123 @@ const folded = (field: Prisma.Sql) => Prisma.sql`translate(lower(coalesce(${fiel
 const querySchema = z.object({ q: z.string().trim().max(100).default(''), page: z.coerce.number().int().min(1).max(1000).default(1), limit: z.coerce.number().int().min(1).max(50).default(20), dosageForm: z.string().trim().max(100).default(''), manufacturer: z.string().trim().max(150).default('') });
 const listFields = { id: true, code: true, name: true, registrationNumber: true, strengthText: true, dosageForm: true, manufacturer: true, country: true, ingredientTextRaw: true, ingredientMappingStatus: true, isExpired: true, isWithdrawn: true } as const;
 type ListRow = Prisma.DrugGetPayload<{ select: typeof listFields }>;
+
+export type FuzzyCatalogEntry = {
+  id: string;
+  name: string;
+  foldedName: string;
+  strippedName: string;
+  firstToken: string;
+  foldedForm: string;
+  foldedManufacturer: string;
+};
+
+type FuzzyCatalogCache = {
+  versionId: string;
+  entries: FuzzyCatalogEntry[];
+  expiresAt: number;
+};
+
+let fuzzyCache: FuzzyCatalogCache | null = null;
+
+export function buildFuzzyCatalogEntry(row: {
+  id: string;
+  name: string;
+  dosageForm: string | null;
+  manufacturer: string | null;
+}): FuzzyCatalogEntry {
+  const foldedName = fold(row.name).replace(/\s+/g, ' ');
+  const strippedName = foldedName
+    .replace(/\s+\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu|%)\b.*$/i, '')
+    .trim();
+  const firstToken = (strippedName.split(' ')[0] ?? '').replace(/[^a-z0-9]/g, '');
+  return {
+    id: row.id,
+    name: row.name,
+    foldedName,
+    strippedName: strippedName || foldedName,
+    firstToken,
+    foldedForm: fold(row.dosageForm ?? ''),
+    foldedManufacturer: fold(row.manufacturer ?? '')
+  };
+}
+
+function similarity(a: string, b: string): number {
+  if (!a || !b) return 0;
+  const maxLen = Math.max(a.length, b.length);
+  if (maxLen === 0) return 0;
+  return 1 - editDistance(a, b) / maxLen;
+}
+
+export function rankFuzzyCatalogEntries(
+  query: string,
+  entries: readonly FuzzyCatalogEntry[],
+  filters: { dosageForm?: string; manufacturer?: string } = {},
+  maxResults = 100
+): Array<{ id: string; score: number }> {
+  const q = fold(query).replace(/\s+/g, ' ');
+  if (q.length < 3 || q.length > 100) return [];
+
+  const qStripped = q
+    .replace(/\s+\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu|%)\b.*$/i, '')
+    .trim() || q;
+  const isSingleToken = !qStripped.includes(' ');
+  const formFilter = filters.dosageForm ? fold(filters.dosageForm) : '';
+  const mfgFilter = filters.manufacturer ? fold(filters.manufacturer) : '';
+  const threshold = qStripped.length <= 5 ? 0.8 : 0.72;
+
+  const ranked: Array<{ id: string; name: string; score: number }> = [];
+
+  for (const entry of entries) {
+    if (formFilter && !entry.foldedForm.includes(formFilter)) continue;
+    if (mfgFilter && !entry.foldedManufacturer.includes(mfgFilter)) continue;
+
+    let bestScore = 0;
+    const candidates = [entry.foldedName, entry.strippedName];
+    if (isSingleToken && qStripped.length >= 4 && entry.firstToken.length >= 4) {
+      candidates.push(entry.firstToken);
+    }
+
+    for (const target of candidates) {
+      const maxLen = Math.max(qStripped.length, target.length);
+      if (maxLen === 0) continue;
+      const upperBound = 1 - Math.abs(qStripped.length - target.length) / maxLen;
+      if (upperBound < threshold) continue;
+      const score = similarity(qStripped, target);
+      if (score > bestScore) bestScore = score;
+    }
+
+    if (bestScore < threshold) continue;
+    ranked.push({ id: entry.id, name: entry.name, score: Number(bestScore.toFixed(6)) });
+  }
+
+  ranked.sort((a, b) =>
+    b.score - a.score ||
+    (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) ||
+    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  );
+
+  return ranked.slice(0, maxResults).map(({ id, score }) => ({ id, score }));
+}
+
+async function getFuzzyCatalogEntries(versionId: string): Promise<FuzzyCatalogEntry[]> {
+  if (fuzzyCache && fuzzyCache.versionId === versionId && fuzzyCache.expiresAt > Date.now()) {
+    return fuzzyCache.entries;
+  }
+  const rows = await db().drug.findMany({
+    where: { dataVersionId: versionId, isActive: true },
+    select: { id: true, name: true, dosageForm: true, manufacturer: true },
+    orderBy: [{ name: 'asc' }, { id: 'asc' }]
+  });
+  const entries = rows.map(buildFuzzyCatalogEntry);
+  fuzzyCache = {
+    versionId,
+    entries,
+    expiresAt: Date.now() + 300_000
+  };
+  return entries;
+}
+
 export async function searchDrugs(params: URLSearchParams) {
   const input = querySchema.parse(Object.fromEntries(params));
   const version = await catalogVersion();
@@ -80,6 +198,42 @@ export async function searchDrugs(params: URLSearchParams) {
     p.$queryRaw<{ count: bigint }[]>(Prisma.sql`SELECT count(*) AS count FROM drugs d WHERE ${where}`)
   ]);
   const total = Number(counts[0]?.count ?? 0);
+
+  if (total === 0 && q.length >= 3) {
+    const entries = await getFuzzyCatalogEntries(version.id);
+    const fuzzyMatches = rankFuzzyCatalogEntries(input.q, entries, {
+      dosageForm: input.dosageForm,
+      manufacturer: input.manufacturer
+    });
+    const fuzzyTotal = fuzzyMatches.length;
+    if (fuzzyTotal > 0) {
+      const offset = (input.page - 1) * input.limit;
+      const pageMatches = fuzzyMatches.slice(offset, offset + input.limit);
+      const pageIds = pageMatches.map(m => m.id);
+      const rows = pageIds.length
+        ? await p.drug.findMany({
+            where: { id: { in: pageIds }, dataVersionId: version.id, isActive: true },
+            select: listFields
+          })
+        : [];
+      const byId = new Map(rows.map(r => [r.id, r]));
+      const orderedItems = pageIds.flatMap(id => {
+        const row = byId.get(id);
+        return row ? [row] : [];
+      });
+      return {
+        items: orderedItems,
+        pagination: {
+          page: input.page,
+          limit: input.limit,
+          total: fuzzyTotal,
+          totalPages: Math.ceil(fuzzyTotal / input.limit)
+        },
+        catalog: catalogMeta(version)
+      };
+    }
+  }
+
   return { items, pagination: { page: input.page, limit: input.limit, total, totalPages: Math.ceil(total / input.limit) }, catalog: catalogMeta(version) };
 }
 function publicUrl(value: string | null) { try { const u = new URL(value ?? ''); return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password ? u.href : null; } catch { return null; } }

@@ -12,11 +12,155 @@ import {
 export const idSchema = z.string().min(1).max(120).regex(/^[A-Za-z0-9_-]+$/);
 export const revisionSchema = z.number().int().min(1).max(2147483646);
 const optionalText = (max: number) => z.string().trim().max(max).nullable().optional();
-const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s => { const d = new Date(s+'T00:00:00.000Z'); return !isNaN(d.getTime()) && d.toISOString().slice(0,10)===s; });
+
+function isCalendarDateYmd(s: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + 'T00:00:00.000Z');
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
+export function todayInVietnamYmd(now = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(now);
+}
+
+export function isValidBirthDate(s: string, todayYmd = todayInVietnamYmd()): boolean {
+  if (!isCalendarDateYmd(s)) return false;
+  return s >= '1900-01-01' && s <= todayYmd;
+}
+
+const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isCalendarDateYmd);
 const optionalDate = dateOnly.nullable().optional();
+
+const birthDateOnly = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Ngày sinh phải có định dạng YYYY-MM-DD')
+  .refine(isCalendarDateYmd, 'Ngày sinh không tồn tại trên lịch')
+  .refine(s => s >= '1900-01-01', 'Ngày sinh không hợp lệ (trước năm 1900)')
+  .refine(s => s <= todayInVietnamYmd(), 'Ngày sinh không được lớn hơn ngày hiện tại');
+
+const optionalBirthDate = birthDateOnly.nullable().optional();
+
+export const PROFILE_RELATIONS = [
+  'SELF',
+  'PARENT',
+  'CHILD',
+  'SPOUSE',
+  'SIBLING',
+  'OTHER'
+] as const;
+
+export type ProfileRelation = (typeof PROFILE_RELATIONS)[number];
+
+const RELATION_ALIASES: Record<string, ProfileRelation> = {
+  self: 'SELF',
+  'ban than': 'SELF',
+  'bản thân': 'SELF',
+  'chinh minh': 'SELF',
+  'chính mình': 'SELF',
+  toi: 'SELF',
+  'tôi': 'SELF',
+  parent: 'PARENT',
+  bo: 'PARENT',
+  'bố': 'PARENT',
+  me: 'PARENT',
+  'mẹ': 'PARENT',
+  cha: 'PARENT',
+  ba: 'PARENT',
+  'má': 'PARENT',
+  'bo me': 'PARENT',
+  'bố mẹ': 'PARENT',
+  'cha me': 'PARENT',
+  'cha mẹ': 'PARENT',
+  ong: 'PARENT',
+  'ông': 'PARENT',
+  'bà': 'PARENT',
+  'phu huynh': 'PARENT',
+  'phụ huynh': 'PARENT',
+  child: 'CHILD',
+  con: 'CHILD',
+  'con trai': 'CHILD',
+  'con gai': 'CHILD',
+  'con gái': 'CHILD',
+  be: 'CHILD',
+  'bé': 'CHILD',
+  'em be': 'CHILD',
+  'em bé': 'CHILD',
+  spouse: 'SPOUSE',
+  vo: 'SPOUSE',
+  'vợ': 'SPOUSE',
+  chong: 'SPOUSE',
+  'chồng': 'SPOUSE',
+  'vo chong': 'SPOUSE',
+  'vợ chồng': 'SPOUSE',
+  sibling: 'SIBLING',
+  anh: 'SIBLING',
+  chi: 'SIBLING',
+  'chị': 'SIBLING',
+  em: 'SIBLING',
+  'anh chi em': 'SIBLING',
+  'anh chị em': 'SIBLING',
+  'anh/chi/em': 'SIBLING',
+  'anh/chị/em': 'SIBLING',
+  other: 'OTHER',
+  khac: 'OTHER',
+  'khác': 'OTHER',
+  'nguoi than': 'OTHER',
+  'người thân': 'OTHER'
+};
+
+export function normalizeProfileRelation(value: string): ProfileRelation | null {
+  const key = value.trim().toLowerCase().replace(/\s+/g, ' ');
+  return RELATION_ALIASES[key] ?? null;
+}
+
+export function isValidProfileName(value: string): boolean {
+  const trimmed = value.trim();
+  if (trimmed.length < 1 || trimmed.length > 100) return false;
+  return /\p{L}/u.test(trimmed) && /^[\p{L}\s'.-]+$/u.test(trimmed);
+}
+
+const profileNameSchema = z
+  .string()
+  .trim()
+  .min(1, 'Tên hồ sơ không được để trống')
+  .max(100, 'Tên hồ sơ tối đa 100 ký tự')
+  .refine(
+    isValidProfileName,
+    'Tên hồ sơ chỉ được chứa chữ cái, khoảng trắng và dấu nối tên hợp lệ'
+  );
+
+const profileRelationSchema = z
+  .string()
+  .trim()
+  .max(60, 'Mối quan hệ tối đa 60 ký tự')
+  .transform((val, ctx) => {
+    if (val === '') return null;
+    const normalized = normalizeProfileRelation(val);
+    if (!normalized) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'Mối quan hệ không hợp lệ (chấp nhận: SELF, PARENT, CHILD, SPOUSE, SIBLING, OTHER hoặc tên quan hệ tiếng Việt tương ứng)'
+      });
+      return z.NEVER;
+    }
+    return normalized;
+  })
+  .nullable()
+  .optional();
+
 const meta = z.object({ title: optionalText(200), hospitalName: optionalText(200), doctorName: optionalText(150), prescriptionDate: optionalDate });
 export const createSchema = meta.extend({ profileId: idSchema }).strict();
-export const profileSchema = z.object({ name: z.string().trim().min(1).max(100), relation: optionalText(60), birthDate: optionalDate }).strict();
+export const profileSchema = z.object({
+  name: profileNameSchema,
+  relation: profileRelationSchema,
+  birthDate: optionalBirthDate
+}).strict();
 // Decimal values must be explicitly entered by the user. No OCR dosage inference.
 const dec = (digits: number, scale: number) => z.union([z.string(), z.number()]).transform(String).refine(v => new RegExp(`^\\d{1,${digits-scale}}(?:\\.\\d{1,${scale}})?$`).test(v) && Number(v)>0).nullable().optional();
 const itemSchema = z.object({ drugId: idSchema.nullable().optional(), drugName: z.string().trim().min(1).max(300), drugNameRaw: optionalText(500), strengthText: optionalText(300), dosageForm: optionalText(150), route: optionalText(150), dosePerIntake: dec(14,6), doseUnit: optionalText(80), frequencyPerDay: dec(10,4), durationDays: z.number().int().min(1).max(3650).nullable().optional(), quantity: dec(14,4), quantityUnit: optionalText(80), usageText: optionalText(1000),
