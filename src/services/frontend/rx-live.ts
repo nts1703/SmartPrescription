@@ -2,8 +2,51 @@ import { live,json,rxApi,guestMode,profiles,consents,guest,type Profile } from '
 export type Usage='ACTIVE'|'STOPPED'|'COMPLETED'|'UNKNOWN';
 export type Item={id:string;drugId:string|null;drugName:string;drugNameRaw:string|null;strengthText:string|null;dosageForm:string|null;route:string|null;dosePerIntake:string|number|null;doseUnit:string|null;frequencyPerDay:string|number|null;durationDays:number|null;quantity:string|number|null;quantityUnit:string|null;usageText:string|null;matchStatus:string;matchScore:number|null;isConfirmed:boolean;usageStatus:Usage;sortOrder:number};
 export type Candidate={id:string;name:string;registrationNumber:string|null;strengthText:string|null;matchScore:number};
-export type Rx={id:string;profileId:string|null;title:string|null;prescriptionDate:string|null;hospitalName:string|null;doctorName:string|null;imageUrl:string|null;status:'DRAFT'|'CONFIRMED'|'ANALYZED';revision:number;confirmedAt:string|null;confirmedRevision:number|null;updatedAt:string;items:Item[];ocr:null|{rawText:string|null;confidence:number|null;extractedFields:null|{prescriptionRevision:number;suggestions?:{raw:string;includedAsDraft:boolean;candidates:Candidate[]}[]}}};
-export type RxListRow=Pick<Rx,'id'|'profileId'|'title'|'status'|'revision'|'updatedAt'> & {confirmedRevision?:number|null;_count:{items:number}};
+
+export type Rx = {
+    id: string;
+    profileId: string | null;
+    title: string | null;
+    prescriptionDate: string | null;
+    hospitalName: string | null;
+    doctorName: string | null;
+    imageUrl: string | null;
+    status: 'DRAFT' | 'CONFIRMED' | 'ANALYZED';
+    revision: number;
+    confirmedAt: string | null;
+    confirmedRevision: number | null;
+    updatedAt: string;
+    items: Item[];
+
+    ocr: null | {
+        rawText: string | null;
+        confidence: number | null;
+
+        extractedFields: null | {
+            prescriptionRevision: number;
+
+            suggestions?: {
+                raw: string;
+                includedAsDraft: boolean;
+                candidates: Candidate[];
+                continuationLines?: string[];
+                continuationRequiresReview?: boolean;
+                reviewText?: string;
+            }[];
+        };
+    };
+};
+
+export type RxListRow = Pick<
+    Rx,
+    'id' | 'profileId' | 'title' | 'status' | 'revision' | 'updatedAt'
+> & {
+    confirmedRevision?: number | null;
+    _count: {
+        items: number;
+    };
+};
+
 export type Page<T>={items:T[];pagination:{page:number;limit:number;total:number;totalPages:number}};
 export type Med={id:string;prescriptionId:string;drugName:string;strengthText:string|null;usageStatus:Usage;dosePerIntake:string|null;doseUnit:string|null;frequencyPerDay:string|null;prescription:{title:string|null;revision:number}};
 export type Analysis={id:string;prescriptionId:string;prescriptionRevision:number;createdAt:string;stale:boolean;highestLevel:string;totalPairs:number;evaluatedPairs:number;unknownPairs:number;summary:string|null;dataVersion:{version:string;status:string};alerts:{id:string;type:string;level:string;title:string;description:string|null;recommendation:string|null;affectedItems:string[]|null;evidenceSnapshot:{candidateLevel?:string;sourceSeverity?:string;sourceLocator?:string;source?:{name?:string;citation?:string};clinicalVerified?:boolean}|null}[];resultSnapshot:{demo:boolean;clinicalVerified:boolean;highestCandidateLevel?:string;highestVerifiedLevel?:string;unmappedItems?:string[];dosageAssessment?:unknown;notice?:string}|null};

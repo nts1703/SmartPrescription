@@ -113,11 +113,11 @@ export function parseOcrFields(raw:string){
     ),
 
     frequencyPerDay:field(
-      frequency&&!indeterminateSchedule
-        ? decimal(frequency[1])
-        : null,
-      frequency?.[0]??null
-    ),
+    frequency && !indeterminateSchedule
+      ? decimal(frequency[1])
+      : null,
+    frequency?.[0] ?? null
+  ),
 
     durationDays:field(
       duration?decimal(duration[1]):null,
