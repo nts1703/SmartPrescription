@@ -176,9 +176,7 @@ export function candidateLines(text: string) {
             continuationHint.test(normalized)
         ) {
             if (current) {
-                current.continuationLines.push(
-                    raw.slice(0, 500)
-                );
+                current.continuationLines.push(raw);
 
                 current.continuationRequiresReview = true;
             }
@@ -218,7 +216,7 @@ export function candidateLines(text: string) {
 
         current = {
             lineNumber: i + 1,
-            raw: raw.slice(0, 500),
+            raw,
             clean,
             numbered,
             continuationLines: [],

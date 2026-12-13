@@ -19,14 +19,17 @@ test('PAR-R31 | Preserve numeric name after numbering', () => {
     assert.equal(rows[0].clean, '3 Synthetic A');
 });
 
+
 test('PAR-R32 | Preserve numeric name in pipeline', () => {
     const rows = candidateLines('1. 3 Synthetic A');
 
     assert.equal(
-        extractObservedDrugName(rows[0].clean),
+        extractObservedDrugName(rows[0].clean, 'CLEAN'),
         '3 Synthetic A'
     );
 });
+
+
 
 test('PAR-R33 | Preserve numeric search prefix', () => {
     const rows = candidateLines('1. 3 Synthetic A');
@@ -34,11 +37,13 @@ test('PAR-R33 | Preserve numeric search prefix', () => {
     assert.equal(
         resolveObservedSearchName(
             rows[0].clean,
-            '3 synthetic a'
+            '3 synthetic a',
+            'CLEAN'
         ),
         '3 Synthetic A'
     );
 });
+
 
 test('PAR-R34 | Normalize ordinary name consistently', () => {
     const rows = candidateLines('1. ..Synthetic A');
