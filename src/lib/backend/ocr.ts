@@ -54,11 +54,56 @@ const norm=(s:string)=>s.normalize('NFC').trim().toLowerCase().replace(/\s+/g,' 
 // Only propose exact names from the start of a numbered line or a line with a strength.
 // Unmatched numbered lines are retained for manual review, not asserted to be medicines.
 
-// V543.1 - Preserve multiline OCR evidence for review.
-export function candidateLines(text: string) {
+/**
+ * V551.1 - Normalize OCR line prefixes.
+ *
+ * Preserve original OCR evidence separately.
+ * Remove only recognized numbering and leading noise.
+ * Never infer missing characters or confirmed identities.
+ */
+function normalizeOcrLinePrefix(text: string): {
+    clean: string;
+    numbered: boolean;
+} {
+    let clean = text.normalize('NFC').trim();
 
+    // Remove leading table separator.
+    clean = clean.replace(/^\|\s*/u, '');
+
+    // Remove punctuation only before a letter.
+    const leadingNoise =
+        /^[.\u201E\u201C\u201D\u2018\u2019"'•·…\s]+(?=\p{L})/u;
+
+    clean = clean.replace(leadingNoise, '');
+
+    // Do not interpret decimal numbers as numbering.
     const numberedPattern =
-        /^\s*\d{1,3}(?:[.)|:]\s*|\s+\|\s*|\s+(?=\p{L}))/u;
+        /^\d{1,3}(?:\.(?!\d)\s*|[):|]\s*|\s+\|\s*|\s+(?=\p{L}))/u;
+
+    const numbered = numberedPattern.test(clean);
+
+    if (numbered) {
+        clean = clean.replace(numberedPattern, '');
+    }
+
+    clean = clean
+        .trim()
+        .replace(leadingNoise, '')
+        .trim();
+
+    return {
+        clean,
+        numbered
+    };
+}
+
+// V543.1 - Preserve multiline OCR evidence for review.
+
+/**
+ * V551.1 - OCR candidate line detection.
+ * Preserve raw evidence and reject administrative rows.
+ */
+export function candidateLines(text: string) {
 
     const continuationPattern =
         /^\s*\d+(?:[.,]\d+)?\s*(?:phút|giờ|ngày|tuần|tháng)(?!\p{L})/iu;
@@ -67,7 +112,13 @@ export function candidateLines(text: string) {
         /\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu)\b/i;
 
     const excludedPattern =
-        /^(?:ngày|tên bệnh|chẩn đoán|địa chỉ|bệnh viện|đơn thuốc|hướng dẫn|liều dùng|số lượng|uống|tiêm|sáng|trưa|chiều|tối)(?!\p{L})/iu;
+        /^(?:ngày|tên bệnh|chẩn đoán|địa chỉ|bệnh viện|đơn thuốc|hướng dẫn|liều dùng|số lượng|uống|tiêm|sáng|trưa|chiều|tối|họ\s+và\s+tên|họ\s+tên|tên\s+bệnh\s+nhân|bệnh\s+nhân|tuổi|giới\s+tính|cân\s+nặng|chiều\s+cao|ngày\s+sinh|mã\s+bệnh\s+nhân|số\s+điện\s+thoại)(?!\p{L})/iu;
+
+    const metadataValuePattern =
+        /^\d+(?:[.,]\d+)?\s*(?:tuổi|kg|cm|mm|tháng|năm|giờ|phút|ngày|tuần)(?!\p{L})/iu;
+
+    const numericOnlyPattern =
+        /^\d+(?:[.,]\d+)?$/u;
 
     const sectionBoundary =
         /^(?:ghi\s*chú|ghi\s*chi|lưu\s*ý|bác\s*sĩ|chữ\s*ký|tái\s*khám|stt)(?!\p{L})/iu;
@@ -92,9 +143,10 @@ export function candidateLines(text: string) {
 
     for (let i = 0; i < sourceLines.length; i++) {
 
-        const raw = sourceLines[i].trim();
+        // Keep original source line.
+        const raw = sourceLines[i];
 
-        if (!raw) {
+        if (!raw.trim()) {
             current = null;
             continue;
         }
@@ -104,13 +156,21 @@ export function candidateLines(text: string) {
             .replace(/^\s*\|\s*/u, '')
             .trim();
 
-        // Do not cross section boundaries.
-        if (sectionBoundary.test(normalized)) {
+        const {
+            clean,
+            numbered
+        } = normalizeOcrLinePrefix(normalized);
+
+        // Reject section boundaries, including numbered ones.
+        if (
+            sectionBoundary.test(normalized) ||
+            sectionBoundary.test(clean)
+        ) {
             current = null;
             continue;
         }
 
-        // Preserve possible continuation separately.
+        // Preserve continuation evidence separately.
         if (
             continuationPattern.test(normalized) ||
             continuationHint.test(normalized)
@@ -126,30 +186,32 @@ export function candidateLines(text: string) {
             continue;
         }
 
-        const numbered =
-            numberedPattern.test(raw);
-
-        const clean = raw
-            .replace(numberedPattern, '')
-            .trim();
+        // Reject standalone administrative values.
+        if (
+            metadataValuePattern.test(normalized) ||
+            numericOnlyPattern.test(normalized)
+        ) {
+            current = null;
+            continue;
+        }
 
         const validCandidate =
             clean.length > 1 &&
             clean.length <= 500 &&
+            /\p{L}/u.test(clean) &&
             (
                 numbered ||
                 strengthPattern.test(clean)
             ) &&
-            !excludedPattern.test(clean);
+            !excludedPattern.test(clean) &&
+            !metadataValuePattern.test(clean);
 
         if (!validCandidate) {
-
-            // Unknown text must not silently join a row.
             current = null;
-
             continue;
         }
 
+        // Preserve existing candidate limit.
         if (result.length >= 50) {
             break;
         }
@@ -170,17 +232,34 @@ export function candidateLines(text: string) {
 }
 
 // V542.2 - Extract observed name for manual review.
+
+/**
+ * V551.1 - Extract observed name from normalized OCR text.
+ * The result remains unconfirmed.
+ */
+type OcrInputMode = 'RAW' | 'CLEAN';
+
+function prepareOcrNameInput(
+    text: string,
+    mode: OcrInputMode
+): string {
+    if (mode === 'CLEAN') {
+        return text.normalize('NFC').trim();
+    }
+
+    return normalizeOcrLinePrefix(text).clean;
+}
+
+/**
+ * V551.2 - Extract observed name.
+ * CLEAN input must not be stripped twice.
+ */
 export function extractObservedDrugName(
-    text: string
+    text: string,
+    mode: OcrInputMode = 'RAW'
 ): string {
 
-    const clean = text
-        .normalize('NFC')
-        .replace(
-            /^\s*\d{1,3}(?:[.)]\s+|\s+(?=\p{L}))/u,
-            ''
-        )
-        .trim();
+    const clean = prepareOcrNameInput(text, mode);
 
     const boundary = clean.search(
         /\d+(?:[.,]\d+)?\s*(?:mcg|µg|μg|mg|g|ml|iu)(?![\p{L}\d])|(?:^|\s)(?:uống|tiêm|bôi|nhỏ mắt|nhỏ mũi)(?!\p{L})/iu
@@ -196,28 +275,48 @@ export function extractObservedDrugName(
         .slice(0, 300);
 }
 
+
 // V542.2.2 - Resolve an unconfirmed search name.
+
+/**
+ * V551.1 - Resolve an unconfirmed search name.
+ * Preserve observed capitalization.
+ */
+
+/**
+ * V551.2 - Resolve an unconfirmed search name.
+ * Normalize the input only once.
+ */
 export function resolveObservedSearchName(
-    clean: string,
-    matched?: string | null
+    text: string,
+    matched?: string | null,
+    mode: OcrInputMode = 'RAW'
 ): string {
 
+    const normalized =
+        prepareOcrNameInput(text, mode);
+
     const observedName =
-        extractObservedDrugName(clean);
+        extractObservedDrugName(normalized, 'CLEAN');
 
     if (!matched) {
         return observedName;
     }
 
-    const exactObservedPrefix = clean
-        .trim()
+    const normalizedMatch = norm(matched);
+
+    if (!normalizedMatch) {
+        return observedName;
+    }
+
+    const exactObservedPrefix = normalized
         .split(/\s+/u)
-        .slice(0, matched.split(' ').length)
+        .slice(0, normalizedMatch.split(' ').length)
         .join(' ');
 
     if (
         exactObservedPrefix &&
-        norm(exactObservedPrefix) === matched
+        norm(exactObservedPrefix) === normalizedMatch
     ) {
         return exactObservedPrefix;
     }
@@ -535,8 +634,8 @@ async function extract(text:string,id:string){
 
         const line=lines[i];
 
-        const observedName =
-    extractObservedDrugName(line.clean);
+      const observedName =
+    extractObservedDrugName(line.clean, 'CLEAN');
 
 const matched=prefixes[i].find(
     key=>lookup.has(key)
@@ -547,7 +646,8 @@ const matched=prefixes[i].find(
 const searchName =
     resolveObservedSearchName(
         line.clean,
-        matched
+        matched,
+        'CLEAN'
     );
 
         let candidates = matched
