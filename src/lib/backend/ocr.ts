@@ -36,20 +36,165 @@ const resultSchema=z.object({text:z.string().max(40000),confidence:z.number().mi
   targetSize:z.number().int().positive().max(2400),
   attempts:z.number().int().min(1).max(20),recognitionCalls:z.number().int().nonnegative().optional(),cacheHits:z.number().int().nonnegative().optional()
 })});
-function recognize(input:Buffer,key:string):Promise<z.infer<typeof resultSchema>> {
-  return new Promise((resolve,reject)=>{
-    const env={...process.env};delete env.DATABASE_URL;delete env.AUTH_SECRET;delete env.NEXTAUTH_SECRET;
-    const child=spawn(process.execPath,[path.join(process.cwd(),'scripts','ocr-worker-v534.mjs'),imagePath(key)],{cwd:process.cwd(),env,windowsHide:true,stdio:['pipe','pipe','pipe']});
-    let output='',size=0,failed=false;
-    const timer=setTimeout(()=>{failed=true;child.kill();},180000);
-    child.stdout.setEncoding('utf8'); child.stdout.on('data',(chunk:string)=>{size+=Buffer.byteLength(chunk);if(size>256*1024){failed=true;child.kill();}else output+=chunk;});
-    // Do not store raw OCR output or stack traces in server logs.
-    child.stderr.resume(); child.stdin.on('error',()=>{});
-    child.on('error',()=>{clearTimeout(timer);reject(new ApiError(503,'OCR_WORKER_FAILED','Không thể khởi động OCR'));});
-    child.on('close',code=>{clearTimeout(timer);if(code!==0||failed){reject(new ApiError(422,'OCR_FAILED','Không đọc được ảnh hoặc OCR quá thời gian; kiểm tra ảnh và gói ngôn ngữ'));return;}try{resolve(resultSchema.parse(JSON.parse(output)));}catch{reject(new ApiError(422,'OCR_OUTPUT_INVALID','Kết quả OCR không hợp lệ'));}});
-    child.stdin.end(input);
-  });
+
+function recognize(
+    input: Buffer,
+    key: string
+): Promise<z.infer<typeof resultSchema>> {
+
+    return new Promise((resolve, reject) => {
+
+        const env = { ...process.env };
+
+        delete env.DATABASE_URL;
+        delete env.AUTH_SECRET;
+        delete env.NEXTAUTH_SECRET;
+
+        const child = spawn(
+            process.execPath,
+            [
+                path.join(
+                    process.cwd(),
+                    'scripts',
+                    'ocr-worker-v534.mjs'
+                ),
+                imagePath(key)
+            ],
+            {
+                cwd: process.cwd(),
+                env,
+                windowsHide: true,
+                stdio: ['pipe', 'pipe', 'pipe']
+            }
+        );
+
+        let output = '';
+        let size = 0;
+        let failure: ApiError | null = null;
+        let settled = false;
+
+        function stopWorker(error: ApiError) {
+            if (settled || failure) return;
+
+            failure = error;
+
+            try {
+                child.kill('SIGKILL');
+            } catch {
+                // Preserve the original failure.
+            }
+        }
+
+        function finish(error?: ApiError) {
+            if (settled) return;
+
+            settled = true;
+            clearTimeout(timer);
+
+            if (error) {
+                reject(error);
+                return;
+            }
+
+            try {
+                resolve(
+                    resultSchema.parse(
+                        JSON.parse(output)
+                    )
+                );
+            } catch {
+                reject(
+                    new ApiError(
+                        422,
+                        'OCR_OUTPUT_INVALID',
+                        'Kết quả OCR không hợp lệ'
+                    )
+                );
+            }
+        }
+
+        const timer = setTimeout(() => {
+            stopWorker(
+                new ApiError(
+                    422,
+                    'OCR_FAILED',
+                    'OCR quá thời gian xử lý. Vui lòng thử lại.'
+                )
+            );
+        }, 180000);
+
+        child.stdout.setEncoding('utf8');
+
+        child.stdout.on('data', (chunk: string) => {
+
+            if (settled || failure) return;
+
+            size += Buffer.byteLength(chunk);
+
+            if (size > 256 * 1024) {
+                stopWorker(
+                    new ApiError(
+                        422,
+                        'OCR_OUTPUT_INVALID',
+                        'Kết quả OCR vượt giới hạn cho phép'
+                    )
+                );
+
+                return;
+            }
+
+            output += chunk;
+        });
+
+        // Never log raw OCR output.
+        child.stderr.resume();
+
+        child.stdin.on('error', () => {
+            stopWorker(
+                new ApiError(
+                    422,
+                    'OCR_FAILED',
+                    'Không thể truyền dữ liệu ảnh đến OCR'
+                )
+            );
+        });
+
+        child.on('error', () => {
+            finish(
+                failure ?? new ApiError(
+                    503,
+                    'OCR_WORKER_FAILED',
+                    'Không thể khởi động OCR'
+                )
+            );
+        });
+
+        child.on('close', code => {
+
+            if (failure) {
+                finish(failure);
+                return;
+            }
+
+            if (code !== 0) {
+                finish(
+                    new ApiError(
+                        422,
+                        'OCR_FAILED',
+                        'Không thể xử lý ảnh OCR'
+                    )
+                );
+
+                return;
+            }
+
+            finish();
+        });
+
+        child.stdin.end(input);
+    });
 }
+
 const norm=(s:string)=>s.normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ');
 // Only propose exact names from the start of a numbered line or a line with a strength.
 // Unmatched numbered lines are retained for manual review, not asserted to be medicines.
@@ -230,6 +375,44 @@ export function candidateLines(text: string) {
 }
 
 // V542.2 - Extract observed name for manual review.
+
+/**
+ * V552.2 - Build multiline OCR evidence.
+ *
+ * Preserve source text and continuation order.
+ * Do not normalize, infer or confirm field values.
+ */
+export function buildOcrFieldEvidence(
+    line: {
+        raw: string;
+        continuationLines: readonly string[];
+    }
+): string {
+
+    return [
+        line.raw,
+        ...line.continuationLines
+    ].join('\n');
+}
+
+
+/**
+ * V552.2C - Parse associated OCR evidence.
+ *
+ * Keep original evidence and manual review.
+ * Do not confirm extracted values automatically.
+ */
+export function parseCandidateOcrFields(
+    line: {
+        raw: string;
+        continuationLines: readonly string[];
+    }
+) {
+    const evidence = buildOcrFieldEvidence(line);
+
+    return parseOcrFields(evidence);
+}
+
 
 /**
  * V551.1 - Extract observed name from normalized OCR text.
@@ -704,7 +887,11 @@ const searchName =
             }
         }
 
-        const fields=parseOcrFields(line.raw);
+        // V552.2C - Integrate multiline OCR evidence.
+const fields = parseCandidateOcrFields(line);
+
+// Preserve existing matching input during integration.
+const matchingFields = parseOcrFields(line.raw);
 
        // Temporary development diagnostics.
 if (process.env.NODE_ENV === 'development') {
@@ -728,11 +915,11 @@ if (process.env.NODE_ENV === 'development') {
         const originalCandidateCount=
             candidates.length;
 
-        const compatibleCandidates=
+        const compatibleCandidates =
             filterStrengthCandidates(
                 fields.strengthText.value,
                 candidates
-            );
+         );
 
         const adaptiveResult = adaptiveFallback(
             compatibleCandidates
@@ -741,10 +928,10 @@ if (process.env.NODE_ENV === 'development') {
         const topCandidates =
             adaptiveResult.candidates;
 
-        const include=
+        const include =
             line.numbered ||
-            originalCandidateCount>0 ||
-            Boolean(fields.strengthText.value);
+            originalCandidateCount > 0 ||
+            Boolean(matchingFields.strengthText.value);
 
         if(include){
 
@@ -816,10 +1003,7 @@ if (process.env.NODE_ENV === 'development') {
             continuationRequiresReview:
                 line.continuationRequiresReview,
 
-            reviewText: [
-                line.raw,
-                ...line.continuationLines
-            ].join('\n'),
+            reviewText: buildOcrFieldEvidence(line),
 
             matchedPrefix: matched ?? null,
 

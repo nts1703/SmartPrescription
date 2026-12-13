@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+export const MAX_OCR_IMAGE_PIXELS = 25_000_000;
 
 export type QualityReason =
   'INVALID_IMAGE' |
@@ -69,7 +70,8 @@ export function evaluateImageQuality(
     !Number.isInteger(height) ||
     mean < 0 ||
     mean > 255 ||
-    standardDeviation < 0
+    standardDeviation < 0 ||
+    standardDeviation > 255
   ) {
     return {
       accepted:false,
@@ -84,7 +86,7 @@ export function evaluateImageQuality(
     reasons.push('IMAGE_TOO_SMALL');
   }
 
-  if (width*height > 40000000) {
+  if (width * height > MAX_OCR_IMAGE_PIXELS) {
     reasons.push('IMAGE_TOO_LARGE');
   }
 
@@ -115,9 +117,9 @@ export async function inspectImage(
 
   try {
 
-    const image=sharp(input,{
-      limitInputPixels:40000000,
-      failOn:'error'
+    const image = sharp(input, {
+      limitInputPixels: MAX_OCR_IMAGE_PIXELS,
+      failOn: 'error'
     });
 
     const metadata=await image.metadata();
@@ -173,12 +175,19 @@ export async function inspectImage(
       metrics
     };
 
-  }catch{
+  } catch (error: unknown) {
+    const message =
+        error instanceof Error ? error.message : '';
+
+    const reason: QualityReason =
+        /pixel limit/i.test(message)
+            ? 'IMAGE_TOO_LARGE'
+            : 'INVALID_IMAGE';
 
     return {
-      accepted:false,
-      reasons:['INVALID_IMAGE'] as QualityReason[],
-      metrics:null
+        accepted: false,
+        reasons: [reason],
+        metrics: null
     };
-  }
+}
 }

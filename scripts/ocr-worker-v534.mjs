@@ -1,4 +1,5 @@
 import { performance } from 'node:perf_hooks';
+import { normalizeOcrConfidence } from './ocr-confidence.mjs';
 // SMARTPRESCRIPTION_ADAPTIVE_V534
 
 // Isolated Node process avoids Next.js bundling native Sharp/Tesseract worker paths.
@@ -283,9 +284,7 @@ function recognitionQuality(data) {
     ).length;
 
     const confidence =
-        Number.isFinite(data.confidence)
-            ? Math.max(0, Math.min(100, data.confidence))
-            : 0;
+    normalizeOcrConfidence(data.confidence) ?? 0;
 
     if (!useful) return -1000;
 
@@ -339,10 +338,10 @@ async function adaptiveRecognize(input, worker) {
             c => /[\p{L}\p{N}]/u.test(c)
         ).length;
 
-        const confidence = Math.max(
-            0,
-            Math.min(100, Number(data.confidence) || 0)
-        );
+        const observedConfidence =
+    normalizeOcrConfidence(data.confidence);
+
+        const confidence = observedConfidence ?? 0;
 
         const density =
             useful / Math.max(1, text.length);
@@ -362,6 +361,7 @@ async function adaptiveRecognize(input, worker) {
             angle,
             useful,
             confidence,
+            observedConfidence,
             quality: score
         };
 
@@ -607,7 +607,7 @@ async function adaptiveRecognize(input, worker) {
                 candidates: candidates.map(c => ({
                     method: c.name,
                     angle: c.angle,
-                    confidence: c.confidence,
+                   confidence: c.observedConfidence,
                     score: c.quality,
                     textLength: String(
                         c.data.text ?? ""
@@ -639,5 +639,5 @@ try{
   const engineVersion=JSON.parse(await readFile(path.resolve('node_modules/tesseract.js/package.json'),'utf8')).version;
   await worker.terminate();worker=undefined;
   await mkdir(dir,{recursive:true});await writeFile(key,preview,{flag:'wx',mode:0o600});
-  process.stdout.write(JSON.stringify({text,confidence:Number.isFinite(data.confidence)?Math.max(0,Math.min(100,data.confidence)):null,width:info.width,height:info.height,engineVersion,adaptive:adaptive.details}));
+  process.stdout.write(JSON.stringify({text,confidence:normalizeOcrConfidence(data.confidence),width:info.width,height:info.height,engineVersion,adaptive:adaptive.details}));
 }catch{process.stderr.write('OCR worker failed; check language cache, image format and dependencies.\n');process.exitCode=1;}finally{if(worker)await worker.terminate().catch(()=>{});}

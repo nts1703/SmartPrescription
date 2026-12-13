@@ -39,29 +39,36 @@ export function parseOcrFields(raw:string){
   // V5476 - Exclude explicit quantity spans
 // from strength recognition.
 
-const strengthSource = text.replace(
-  /(?:s\u1ed1\s*l\u01b0\u1ee3ng|sl)\s*[:=]\s*[+-]?\d+(?:[.,]\d+)?\s*(vi\u00ean|\u1ed1ng|g\u00f3i|chai|l\u1ecd|ml)(?!\p{L})/giu,
-  match => ' '.repeat(match.length)
-);
+
+const strengthSource = text
+    .split(/(\r\n|[\n\r\u2028\u2029])/u)
+    .map(line => line.replace(
+        /(?:s\u1ed1\s*l\u01b0\u1ee3ng|sl)\s*[:=]\s*[+-]?\d+(?:[.,]\d+)?\s*(vi\u00ean|\u1ed1ng|g\u00f3i|chai|l\u1ecd|ml)(?!\p{L})/giu,
+        match => ' '.repeat(match.length)
+    ))
+    .join('');
+
 
   // Extract a single explicitly labelled value.
   // Multiple occurrences remain ambiguous.
 
-  const find=(pattern:RegExp, source = text)=>{
 
-    const matches=[
-      ...source.matchAll(pattern)
-    ];
+const find = (pattern: RegExp, source = text) => {
+    // V552.2B - Match each physical line independently.
+    const matches = source
+        .split(/\r\n|[\n\r\u2028\u2029]/u)
+        .flatMap(line => [...line.matchAll(pattern)]);
 
-    return matches.length===1
-      ? matches[0]
-      : null;
-  };
+    // Multiple matches remain ambiguous.
+    return matches.length === 1
+        ? matches[0]
+        : null;
+};
+
 
   const strength=find(
   /(?<![\p{L}\d.,])(\d+(?:[.,]\d+)?)\s*(mcg|\u00b5g|\u03bcg|mg|g|ml|iu)(?![\p{L}\d])(?:\s*\/\s*(?:\d+(?:[.,]\d+)?\s*)?(?:ml|l|mg|g))?/giu,
-  strengthSource
-  );
+  strengthSource);
 
   const quantity=find(
     /(?:s\u1ed1\s*l\u01b0\u1ee3ng|sl)\s*[:=]\s*(\d+(?:[.,]\d+)?)\s*(vi\u00ean|\u1ed1ng|g\u00f3i|chai|l\u1ecd|ml)(?!\p{L})/giu
@@ -117,10 +124,14 @@ const strengthSource = text.replace(
       intake?.[0]??null
     ),
 
-    doseUnit:field(
-      intake?.[2].toLowerCase()??null,
-      intake?.[0]??null
-    ),
+
+  doseUnit: field(
+    intake && decimal(intake[1]) !== null
+        ? intake[2].toLowerCase()
+        : null,
+    intake?.[0] ?? null
+),
+
 
     frequencyPerDay:field(
     frequency && !indeterminateSchedule
