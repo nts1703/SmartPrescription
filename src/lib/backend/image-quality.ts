@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+export const MAX_OCR_IMAGE_PIXELS = 25_000_000;
 
 export type QualityReason =
   'INVALID_IMAGE' |
@@ -8,6 +9,37 @@ export type QualityReason =
   'IMAGE_TOO_DARK' |
   'IMAGE_TOO_BRIGHT' |
   'LOW_CONTRAST';
+
+  export const IMAGE_QUALITY_MESSAGES: Record<QualityReason, string> = {
+  INVALID_IMAGE:
+    'Ảnh không hợp lệ hoặc không thể đọc được. Vui lòng chọn ảnh khác.',
+
+  UNSUPPORTED_FORMAT:
+    'Định dạng ảnh không được hỗ trợ. Vui lòng sử dụng JPG, PNG hoặc WEBP.',
+
+  IMAGE_TOO_SMALL:
+    'Ảnh có độ phân giải quá thấp. Vui lòng tải ảnh có cạnh ngắn tối thiểu 300 px và cạnh dài tối thiểu 600 px.',
+
+  IMAGE_TOO_LARGE:
+    'Kích thước ảnh quá lớn. Vui lòng chọn ảnh có độ phân giải phù hợp.',
+
+  IMAGE_TOO_DARK:
+    'Ảnh quá tối. Vui lòng chụp lại ảnh trong điều kiện đủ ánh sáng.',
+
+  IMAGE_TOO_BRIGHT:
+    'Ảnh quá sáng. Vui lòng tránh ánh sáng mạnh hoặc phản chiếu trực tiếp.',
+
+  LOW_CONTRAST:
+    'Ảnh có độ tương phản thấp. Vui lòng tải ảnh có nội dung rõ nét hơn.'
+};
+
+export function formatImageQualityReasons(
+  reasons: readonly QualityReason[]
+): string {
+  return reasons.length > 0
+    ? reasons.map(reason => IMAGE_QUALITY_MESSAGES[reason]).join(' ')
+    : 'Ảnh không đáp ứng yêu cầu chất lượng. Vui lòng chọn ảnh khác.';
+}
 
 export type QualityMetrics = {
   width: number;
@@ -38,7 +70,8 @@ export function evaluateImageQuality(
     !Number.isInteger(height) ||
     mean < 0 ||
     mean > 255 ||
-    standardDeviation < 0
+    standardDeviation < 0 ||
+    standardDeviation > 255
   ) {
     return {
       accepted:false,
@@ -53,7 +86,7 @@ export function evaluateImageQuality(
     reasons.push('IMAGE_TOO_SMALL');
   }
 
-  if (width*height > 40000000) {
+  if (width * height > MAX_OCR_IMAGE_PIXELS) {
     reasons.push('IMAGE_TOO_LARGE');
   }
 
@@ -84,9 +117,9 @@ export async function inspectImage(
 
   try {
 
-    const image=sharp(input,{
-      limitInputPixels:40000000,
-      failOn:'error'
+    const image = sharp(input, {
+      limitInputPixels: MAX_OCR_IMAGE_PIXELS,
+      failOn: 'error'
     });
 
     const metadata=await image.metadata();
@@ -130,11 +163,11 @@ export async function inspectImage(
 
     const channel=stats.channels[0];
 
-    const metrics={
-      width:metadata.width,
-      height:metadata.height,
-      mean:channel.mean,
-      standardDeviation:channel.stdev
+    const metrics: QualityMetrics = {
+      width: metadata.width,
+      height: metadata.height,
+      mean: channel.mean,
+      standardDeviation: channel.stdev
     };
 
     return {
@@ -142,12 +175,19 @@ export async function inspectImage(
       metrics
     };
 
-  }catch{
+  } catch (error: unknown) {
+    const message =
+        error instanceof Error ? error.message : '';
+
+    const reason: QualityReason =
+        /pixel limit/i.test(message)
+            ? 'IMAGE_TOO_LARGE'
+            : 'INVALID_IMAGE';
 
     return {
-      accepted:false,
-      reasons:['INVALID_IMAGE'] as QualityReason[],
-      metrics:null
+        accepted: false,
+        reasons: [reason],
+        metrics: null
     };
-  }
+}
 }
