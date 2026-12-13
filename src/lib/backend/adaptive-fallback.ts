@@ -1,20 +1,26 @@
+
 import { selectTopCandidates } from './matching-policy';
+
+type IndependentEvidence = 'VERIFIED' | 'MISSING';
 
 type AdaptiveCandidate = {
     id: string;
     score: number;
     matchMethod: string;
     strengthComparison: string;
+    independentEvidence?: IndependentEvidence;
 };
 
-export const ADAPTIVE_POLICY_VERSION =
-    'ADAPTIVE_V550_1';
+export const ADAPTIVE_POLICY_VERSION = 'ADAPTIVE_V550_4';
 
-export function adaptiveFallback<
-    T extends AdaptiveCandidate
->(input: readonly T[]) {
+const MIN_SCORE = 0.75;
+const SCORE_GAP = 0.05;
+const EPSILON = 1e-9;
 
-    // 1. Validate candidate data.
+export function adaptiveFallback<T extends AdaptiveCandidate>(
+    input: readonly T[]
+) {
+    // STEP 1: Validate candidate data
     const valid = input.filter(candidate =>
         typeof candidate.id === 'string' &&
         candidate.id.trim().length > 0 &&
@@ -24,61 +30,92 @@ export function adaptiveFallback<
         candidate.strengthComparison !== 'INCOMPATIBLE'
     );
 
-    // 2. Preserve exact prefix candidates.
+    // STEP 2: Preserve exact matching
     const exactPrefix = valid.filter(candidate =>
         candidate.matchMethod === 'EXACT_PREFIX' &&
         candidate.score === 1
     );
 
-    // 3. Preserve normalized exact candidates.
     const normalizedExact = valid.filter(candidate =>
         candidate.matchMethod === 'HYBRID_V541' &&
         candidate.score === 1
     );
 
-    // 4. Calculate adaptive diagnostic threshold.
-    const ranked = selectTopCandidates(valid);
-
-    const bestScore = ranked[0]?.score ?? 0;
-
-    const threshold = Math.max(
-        0.75,
-        bestScore - 0.05
-    );
-
-    const diagnosticCandidates =
-        selectTopCandidates(
-            valid.filter(candidate =>
-                candidate.score + 1e-9 >= threshold
-            )
-        );
-
-    // 5. Restore normalized exact suggestions.
-    // Non-exact fuzzy results remain diagnostic
-    // until the next validation phase.
-    const candidates = selectTopCandidates([
+    const exactCandidates = selectTopCandidates([
         ...exactPrefix,
         ...normalizedExact
     ]);
 
-    // 6. Never automatically confirm identity.
+    // STEP 3: Calculate diagnostic threshold
+    const ranked = selectTopCandidates(valid);
+
+    const bestScore = ranked[0]?.score ?? 0;
+
+    const diagnosticThreshold = Math.max(
+        MIN_SCORE,
+        bestScore - SCORE_GAP
+    );
+
+    const diagnosticCandidates = selectTopCandidates(
+        valid.filter(candidate =>
+            candidate.score + EPSILON >= diagnosticThreshold
+        )
+    );
+
+    // STEP 4: Experimental evidence gate
+    // VERIFIED is currently used only in synthetic tests.
+    // Do not infer VERIFIED from similarity or attributes.
+    const eligibleFuzzy = valid.filter(candidate =>
+        candidate.matchMethod === 'HYBRID_V541' &&
+        candidate.score < 1 &&
+        candidate.strengthComparison === 'COMPATIBLE' &&
+        candidate.independentEvidence === 'VERIFIED'
+    );
+
+    // STEP 5: Independent fuzzy threshold
+    const rankedFuzzy = selectTopCandidates(eligibleFuzzy);
+
+    const bestFuzzyScore = rankedFuzzy[0]?.score ?? 0;
+
+    const fuzzyThreshold = Math.max(
+        MIN_SCORE,
+        bestFuzzyScore - SCORE_GAP
+    );
+
+    const fuzzyCandidates = selectTopCandidates(
+        eligibleFuzzy.filter(candidate =>
+            candidate.score + EPSILON >= fuzzyThreshold
+        )
+    );
+
+    // STEP 6: Exact candidates have priority
+    const candidates = exactCandidates.length > 0
+        ? exactCandidates
+        : fuzzyCandidates;
+
+    // STEP 7: Determine result status
+    const status = candidates.length === 0
+        ? 'UNKNOWN'
+        : candidates.length === 1
+            ? 'SINGLE_CANDIDATE'
+            : 'AMBIGUOUS';
+
     return {
         policyVersion: ADAPTIVE_POLICY_VERSION,
 
         candidates,
-
         diagnosticCandidates,
 
-        threshold,
+        // Preserve backward compatibility
+        threshold: diagnosticThreshold,
 
-        status: candidates.length === 0
-            ? 'UNKNOWN'
-            : candidates.length === 1
-                ? 'SINGLE_CANDIDATE'
-                : 'AMBIGUOUS',
+        diagnosticThreshold,
+        fuzzyThreshold,
 
+        status,
+
+        // Mandatory human review
         requiresReview: true as const,
-
         isConfirmed: false as const
     };
 }
