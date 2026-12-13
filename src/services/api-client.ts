@@ -75,16 +75,6 @@ export function mapHttpStatusToError(status: number, serverMessage?: string): Ap
         code: "UNSUPPORTED_MEDIA_TYPE",
         message: serverMessage || "Định dạng tệp không được hỗ trợ. Chỉ chấp nhận JPG, PNG hoặc WEBP.",
       });
-
-      case 422:
-        return new ApiClientError({
-        status,
-        code: "UNPROCESSABLE_ENTITY",
-        message:
-          serverMessage ||
-          "Ảnh hoặc dữ liệu chưa đáp ứng yêu cầu xử lý. Vui lòng kiểm tra và thử lại.",
-   });
-
     case 429:
       return new ApiClientError({
         status,
