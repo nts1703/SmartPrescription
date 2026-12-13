@@ -17,30 +17,18 @@ import {
   resetTokenState
 } from './password-reset-policy';
 
+import { resetTestGate } from './reset-test-gate';
+
 function requireResetDemo() {
-  if (
-    process.env.NODE_ENV !== 'development' ||
-    process.env.SMARTPRESCRIPTION_RESET_TEST_OUTBOX !== '1'
-  ) {
-    throw new ApiError(
-      503,
-      'RESET_DELIVERY_UNAVAILABLE',
-      'Password reset delivery is unavailable'
-    );
-  }
-
-  const url = new URL(process.env.DATABASE_URL ?? '');
-
-  if (
-    url.hostname !==
-    'ep-calm-fog-biuo53dx.c-5.ap-southeast-1.aws.neon.tech'
-  ) {
-    throw new ApiError(
-      503,
-      'RESET_TEST_DATABASE_REQUIRED',
-      'Reset testing requires the test database'
-    );
-  }
+  const gate = resetTestGate(process.env);
+  if (gate === 'OK') return;
+  throw new ApiError(
+    503,
+    gate,
+    gate === 'RESET_DELIVERY_UNAVAILABLE'
+      ? 'Password reset delivery is unavailable'
+      : 'Reset testing requires the explicitly configured team test database'
+  );
 }
 
 const genericResponse = () => ({

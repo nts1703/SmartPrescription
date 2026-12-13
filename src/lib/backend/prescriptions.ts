@@ -20,12 +20,14 @@ function isCalendarDateYmd(s: string): boolean {
 }
 
 export function todayInVietnamYmd(now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', {
+  const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit'
-  }).format(now);
+  }).formatToParts(now);
+  const get = (type: string) => parts.find(p => p.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
 export function isValidBirthDate(s: string, todayYmd = todayInVietnamYmd()): boolean {
@@ -114,12 +116,14 @@ const RELATION_ALIASES: Record<string, ProfileRelation> = {
 };
 
 export function normalizeProfileRelation(value: string): ProfileRelation | null {
-  const key = value.trim().toLowerCase().replace(/\s+/g, ' ');
-  return RELATION_ALIASES[key] ?? null;
+  const key = value.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+  return Object.prototype.hasOwnProperty.call(RELATION_ALIASES, key)
+    ? RELATION_ALIASES[key]
+    : null;
 }
 
 export function isValidProfileName(value: string): boolean {
-  const trimmed = value.trim();
+  const trimmed = value.normalize('NFC').trim();
   if (trimmed.length < 1 || trimmed.length > 100) return false;
   return /\p{L}/u.test(trimmed) && /^[\p{L}\s'.-]+$/u.test(trimmed);
 }
@@ -127,6 +131,7 @@ export function isValidProfileName(value: string): boolean {
 const profileNameSchema = z
   .string()
   .trim()
+  .normalize('NFC')
   .min(1, 'Tên hồ sơ không được để trống')
   .max(100, 'Tên hồ sơ tối đa 100 ký tự')
   .refine(
