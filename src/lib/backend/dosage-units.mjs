@@ -17,7 +17,7 @@ function positive(value) {
 
   if(
     typeof value==='string' &&
-    !/^\\d+(?:\\.\\d+)?$/.test(value.trim())
+    !/^\d+(?:\.\d+)?$/.test(value.trim())
   ) return null;
 
   const n=Number(value);

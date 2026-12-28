@@ -31,5 +31,8 @@ export function limit(key: string, max: number, windowMs: number) {
     if (!item && attempts.size >= 2000) throw new ApiError(429, 'RATE_LIMIT', 'Thử lại sau');
     item = { count: 0, until: now + windowMs }; attempts.set(key, item);
   }
-  if (++item.count > max) throw new ApiError(429, 'RATE_LIMIT', 'Thử lại sau');
+  if (++item.count > max) {
+    const seconds = Math.max(1, Math.ceil((item.until - now) / 1000));
+    throw new ApiError(429, 'RATE_LIMIT', `Vui lòng thử lại sau khoảng ${seconds} giây.`);
+  }
 }

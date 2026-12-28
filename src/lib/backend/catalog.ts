@@ -81,8 +81,10 @@ export function rankFuzzyCatalogEntries(
   filters: { dosageForm?: string; manufacturer?: string } = {},
   maxResults = 100
 ): Array<{ id: string; score: number }> {
-  const q = fold(query).replace(/\s+/g, ' ');
-  if (q.length < 3 || q.length > 100) return [];
+  // Manual search fallback only; preserve raw input and exact SQL search.
+  // Strip common OCR leading dot/quote artifacts, not digits or internal punctuation.
+  const q = fold(query).replace(/^[.\s“”„‘’"']+/u, '').replace(/\s+/g, ' ').trim();
+  if (q.length < 3 || q.length > 100 || !/\p{L}/u.test(q)) return [];
 
   const qStripped = q
     .replace(/\s+\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu|%)\b.*$/i, '')
