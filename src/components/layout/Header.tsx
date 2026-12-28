@@ -24,7 +24,7 @@ export const Header: React.FC = () => {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user,setUser]=useState<User|null>(null);
-  useEffect(()=>{let active=true; me().then(u=>{if(active)setUser(u);}).catch(()=>{if(active)setUser(null);}); return()=>{active=false;};},[pathname]);
+  useEffect(()=>{let sequence=0;function refresh(){const id=++sequence;me().then(u=>{if(id===sequence)setUser(u);},()=>{if(id===sequence)setUser(null);});}refresh();window.addEventListener('account-changed',refresh);return()=>{sequence++;window.removeEventListener('account-changed',refresh);};},[]);
   const links=PUBLIC_AND_USER_LINKS.filter(x=>x.href!=='/admin'||user?.role==='ADMIN');
 
   return (

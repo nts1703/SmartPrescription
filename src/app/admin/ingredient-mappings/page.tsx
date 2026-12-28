@@ -1,0 +1,1 @@
+import {AdminSectionView} from "@/features/admin/AdminSectionView";export default function Page(){return <AdminSectionView sectionKey="ingredient-mappings" title="Đối sánh giữa các hoạt chất" description=""/>;}

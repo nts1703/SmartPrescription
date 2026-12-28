@@ -1,0 +1,1 @@
+import {AdminSectionView} from "@/features/admin/AdminSectionView";export default function Page(){return <AdminSectionView sectionKey="users" title="Tài khoản người dùng" description=""/>;}

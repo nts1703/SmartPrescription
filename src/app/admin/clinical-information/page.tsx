@@ -1,0 +1,1 @@
+import {AdminSectionView} from "@/features/admin/AdminSectionView";export default function Page(){return <AdminSectionView sectionKey="clinical-information" title="Thông tin lâm sàng" description=""/>;}

@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Alert } from "@/components/ui/Alert";
+import {AdminStatistics} from "@/features/admin/AdminStatistics";
 
 const ADMIN_CARDS = [
   { href: "/admin/drugs", title: "Danh mục thuốc", desc: "Quản lý danh mục thuốc, SĐK, dạng bào chế và trạng thái xác minh." },
@@ -30,10 +30,7 @@ export default function AdminDashboardPage() {
         </p>
       </div>
 
-      <Alert tone="info" title="Lưu ý kiến trúc phân quyền">
-        Giao diện ẩn/hiện chỉ hỗ trợ trải nghiệm người dùng; mọi kiểm tra quyền truy cập và ghi dữ liệu thực tế do Backend xử lý .
-      </Alert>
-
+      <AdminStatistics/>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {ADMIN_CARDS.map((c) => (
           <Card key={c.href} className="p-5 flex flex-col justify-between gap-3">
