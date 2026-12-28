@@ -2,5 +2,5 @@
 import { DrugSearchView } from "@/features/drugs/DrugSearchView";
 
 export default function DrugsPage() {
-return <DrugSearchView />;
+return <React.Suspense fallback={<p>Đang tải tra cứu...</p>}><DrugSearchView /></React.Suspense>;
 }

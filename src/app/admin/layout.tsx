@@ -8,6 +8,10 @@ import { redirect } from "next/navigation";
 
 const ADMIN_MENU: SidebarItem[] = [
   { href: "/admin", label: "Tổng quan quản trị" },
+  { href: "/admin/users", label: "Tài khoản người dùng" },
+  { href: "/admin/ingredient-mappings", label: "Đối sánh giữa các hoạt chất" },
+  { href: "/admin/clinical-information", label: "Thông tin lâm sàng" },
+  { href: "/admin/catalog-governance", label: "Vòng đời danh mục" },
   { href: "/admin/drugs", label: "Danh mục thuốc" },
   { href: "/admin/ingredients", label: "Danh mục hoạt chất" },
   { href: "/admin/aliases", label: "Tên đồng nghĩa" },

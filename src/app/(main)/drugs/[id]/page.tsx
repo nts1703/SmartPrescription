@@ -1,57 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import { useParams } from "next/navigation";
+import {useResource} from "@/services/frontend/use-resource";
 import Link from "next/link";
 
 import {
   drugService,
 } from "@/services/frontend/drug.service";
 
-import type {
-  DrugDetail,
-} from "@/services/frontend/types";
-
 export default function DrugDetailPage() {
 
   const params = useParams<{ id: string }>();
   const id = params.id;
 
-  const [drug, setDrug] =
-    useState<DrugDetail | null>(null);
-
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-
-    setLoading(true);
-    setError("");
-    setDrug(null);
-
-    drugService.getDrugById(id)
-      .then(result => {
-        if (active) setDrug(result.data);
-      })
-      .catch(err => {
-        if (active) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Kh\u00F4ng th\u1EC3 t\u1EA3i d\u1EEF li\u1EC7u"
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [id]);
-
+  const {data:drug,loading,error}=useResource(useCallback(async()=>(await drugService.getDrugById(id)).data,[id]));
   return (
     <main className="mx-auto max-w-6xl px-6 py-8">
 
