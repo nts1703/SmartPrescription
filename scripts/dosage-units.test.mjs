@@ -105,3 +105,18 @@ test('UT-DOSE-030 | Contradictory strength basis',()=>{
 
   assert.equal(result.status,'UNKNOWN');
 });
+
+test('UT-DOSE-031 | Decimal string inputs from Prisma Decimal.toString()',()=>{
+
+  assert.equal(convertUnit('500','mg','g'),0.5);
+  assert.equal(convertUnit('1.5','g','mg'),1500);
+  const result=calculateDailyDose({
+    ...base,
+    strengthValue:'500',
+    dosePerIntake:'1',
+    frequencyPerDay:'3'
+  });
+  assert.equal(result.status,'CALCULATED');
+  assert.equal(result.value,1500);
+  assert.equal(result.unit,'mg');
+});
