@@ -5,7 +5,13 @@ import { readJson } from '@/lib/backend/http';
 import { requireUser } from '@/lib/backend/auth';
 import { endpoint, ok } from '@/lib/backend/http';
 export const runtime = 'nodejs';
-export async function GET() { return endpoint(async () => { const { isActive: _, ...user } = await requireUser(); return ok(user); }); }
+export async function GET() {
+  return endpoint(async () => {
+    const { isActive, ...user } = await requireUser();
+    void isActive;
+    return ok(user);
+  });
+}
 
 
 export async function DELETE(request: Request) {

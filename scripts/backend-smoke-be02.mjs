@@ -6,7 +6,6 @@ import pg from 'pg';
 import sharp from 'sharp';
 const base=process.argv[2]||'http://127.0.0.1:3109';
 assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/);
-const withOcr=process.argv.includes('--ocr');
 const identities=[];
 const reportPath=path.join('data','reports',`backend_v3_smoke_accounts_${randomUUID()}.json`);
 const saveReport=()=>writeFile(reportPath,JSON.stringify({syntheticOnly:true,identities},null,2));
@@ -32,9 +31,6 @@ async function account(){
   assert.ok([200,302,303].includes(res.status),'Credentials callback failed');
   const me=await request('/api/me',200,{cookies});assert.equal(me.data.id,record.id);return {cookies,id:record.id,email,password};
 }
-
-import {readFile} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
 
 assert.equal(
   new URL(process.env.DATABASE_URL).hostname,
@@ -92,64 +88,6 @@ async function acceptGuest(cookies){
     }
   );
 }
-
-async function login(email,password){
-
-  const cookies=jar();
-
-  const csrf=await request(
-    '/api/auth/csrf',
-    200,
-    {cookies}
-  );
-
-  const response=await fetch(
-    base+'/api/auth/callback/credentials',
-    {
-      method:'POST',
-      headers:{
-        'Content-Type':
-          'application/x-www-form-urlencoded',
-
-        Origin:base,
-
-        Cookie:[...cookies]
-          .map(([k,v])=>`${k}=${v}`)
-          .join('; ')
-      },
-
-      body:new URLSearchParams({
-        email,
-        password,
-        csrfToken:csrf.csrfToken,
-        callbackUrl:base+'/'
-      }),
-
-      redirect:'manual',
-
-      signal:AbortSignal.timeout(30000)
-    }
-  );
-
-  for(const cookie of response.headers.getSetCookie()){
-
-    const first=cookie.split(';',1)[0];
-
-    const index=first.indexOf('=');
-
-    if(index>0){
-
-      cookies.set(
-        first.slice(0,index),
-        first.slice(index+1)
-      );
-    }
-  }
-
-  return cookies;
-}
-
-
 
 // ========================================
 // BE-02 OCR Integration Tests

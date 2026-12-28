@@ -365,7 +365,7 @@ export async function drugDetail(id: string) {
       source: { ...item.source, url: publicUrl(item.source.url) }, documents: item.documents.map(d => ({ ...d, url: publicUrl(d.url) })), catalog: catalogMeta(version) };
 }
 
-export async function relatedDrugs(_id:string){
+export async function relatedDrugs(){
 
   throw new ApiError(
 

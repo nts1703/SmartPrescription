@@ -1,5 +1,5 @@
 import { requireUser } from '@/lib/backend/auth';
-import { endpoint, ok } from '@/lib/backend/http';
+import { endpoint } from '@/lib/backend/http';
 export const runtime = 'nodejs';
 import { idSchema } from '@/lib/backend/prescriptions';
 import { getPrescriptionImage } from '@/lib/backend/ocr';

@@ -277,6 +277,10 @@ export async function listActiveMedications(
 
         frequencyPerDay:true,
 
+        durationDays:true,
+
+        usageText:true,
+
         prescription:{
 
           select:{
@@ -284,6 +288,8 @@ export async function listActiveMedications(
             title:true,
 
             prescriptionDate:true,
+
+            confirmedAt:true,
 
             revision:true
           }

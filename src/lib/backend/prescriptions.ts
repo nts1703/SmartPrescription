@@ -204,11 +204,14 @@ export async function getPrescription(userId:PrescriptionOwner,id:string) {
   const p=await db().prescription.findFirst({where:owned(userId,id),select:detailSelect});
   if(!p) throw new ApiError(404,'PRESCRIPTION_NOT_FOUND','Không tìm thấy đơn thuốc');
   const {imageKey,ocrResults,...rest}=p;
-  return {...rest,imageUrl:imageKey
-    ? isGuestOwner(userId)
-      ? `/api/guest/prescriptions/${id}/image`
-      : `/api/prescriptions/${id}/image`
-    : null,ocr:ocrResults[0]??null};
+  return {
+    ...rest,
+    imageUrl:
+      imageKey && !isGuestOwner(userId)
+        ? `/api/prescriptions/${id}/image`
+        : null,
+    ocr: ocrResults[0] ?? null,
+  };
 }
 export async function getOwnedRevision(userId:PrescriptionOwner,id:string) {
   const p=await db().prescription.findFirst({where:owned(userId,id),select:{id:true,revision:true,status:true,imageKey:true,_count:{select:{items:true}}}});
