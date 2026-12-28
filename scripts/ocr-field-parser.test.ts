@@ -141,3 +141,108 @@ cases.forEach(
     );
   }
 );
+// V544 - Evidence and safety regression tests
+
+test('UT-FIELD-21 | Missing frequency evidence', () => {
+  const result = parseOcrFields('Synthetic A');
+
+  assert.equal(result.frequencyPerDay.raw, null);
+  assert.equal(result.frequencyPerDay.value, null);
+});
+
+test('UT-FIELD-22 | Empty OCR input', () => {
+  const result = parseOcrFields('');
+
+  assert.equal(result.rawText, '');
+  assert.equal(result.strengthText.value, null);
+  assert.equal(result.quantity.value, null);
+  assert.equal(result.requiresReview, true);
+});
+
+test('UT-FIELD-23 | Preserve noisy OCR text', () => {
+  const raw = 'Synthetic A Sung, | OCR noise';
+  const result = parseOcrFields(raw);
+
+  assert.equal(result.rawText, raw);
+  assert.equal(result.strengthText.value, null);
+});
+
+test('UT-FIELD-24 | Unknown field confidence', () => {
+  const result = parseOcrFields('Synthetic A');
+
+  assert.equal(result.frequencyPerDay.confidence, null);
+  assert.equal(result.quantity.confidence, null);
+  assert.equal(result.route.confidence, null);
+});
+
+test('UT-FIELD-25 | Require field-level review', () => {
+  const result = parseOcrFields('Synthetic A');
+
+  assert.equal(result.strengthText.requiresReview, true);
+  assert.equal(result.frequencyPerDay.requiresReview, true);
+  assert.equal(result.quantity.requiresReview, true);
+  assert.equal(result.route.requiresReview, true);
+});
+
+test('UT-FIELD-26 | Preserve multiline evidence', () => {
+  const raw = 'Synthetic A\nAdditional OCR text';
+  const result = parseOcrFields(raw);
+
+  assert.equal(result.rawText, raw);
+  assert.equal(result.requiresReview, true);
+});
+
+test('UT-FIELD-27 | Do not infer missing values', () => {
+  const result = parseOcrFields('Synthetic B12');
+
+  assert.equal(result.strengthText.value, null);
+  assert.equal(result.dosePerIntake.value, null);
+  assert.equal(result.frequencyPerDay.value, null);
+  assert.equal(result.durationDays.value, null);
+  assert.equal(result.quantity.value, null);
+});
+
+// V5476 - Structured field regression tests
+
+test('UT-FIELD-28 | Reject unit for zero quantity', () => {
+  const result = parseOcrFields('Synthetic A; SL: 0 chai');
+
+  assert.equal(result.quantity.value, null);
+  assert.equal(result.quantityUnit.value, null);
+  assert.equal(result.requiresReview, true);
+});
+
+test('UT-FIELD-29 | Reject negative quantity', () => {
+  const result = parseOcrFields('Synthetic B; SL: -5 chai');
+
+  assert.equal(result.quantity.value, null);
+  assert.equal(result.quantityUnit.value, null);
+});
+
+test('UT-FIELD-30 | Quantity volume is not strength', () => {
+  const result = parseOcrFields('Synthetic C; SL: 123 ml');
+
+  assert.equal(result.strengthText.value, null);
+  assert.equal(result.quantity.value, 123);
+  assert.equal(result.quantityUnit.value, 'ml');
+});
+
+test('UT-FIELD-31 | Preserve original quantity evidence', () => {
+  const raw = 'Synthetic D; SL: 123 ml';
+  const result = parseOcrFields(raw);
+
+  assert.equal(result.rawText, raw);
+  assert.equal(result.quantity.raw, 'SL: 123 ml');
+  assert.equal(result.quantity.confidence, null);
+  assert.equal(result.quantity.requiresReview, true);
+});
+
+test('UT-FIELD-32 | Conflicting quantity spans', () => {
+  const result = parseOcrFields(
+    'Synthetic E; SL: 100 ml; SL: 200 ml'
+  );
+
+  assert.equal(result.strengthText.value, null);
+  assert.equal(result.quantity.value, null);
+  assert.equal(result.quantityUnit.value, null);
+});

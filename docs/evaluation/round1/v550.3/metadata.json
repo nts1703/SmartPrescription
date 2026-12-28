@@ -1,0 +1,10 @@
+{
+  "policyVersion": "ADAPTIVE_V550_2",
+  "synthetic": true,
+  "independentEvidenceAvailable": false,
+  "actualPolicyModule": true,
+  "actualOcrPipeline": false,
+  "clinicalValidation": false,
+  "totalSamples": 400,
+  "safetyViolations": 0
+}

@@ -10,9 +10,11 @@ import { ApiError } from './http';
 import { catalogVersion } from './catalog';
 import { boundedBody, claimRevision, getOwnedRevision, getPrescription, revisionSchema } from './prescriptions';
 import { limit } from './password';
-import { selectTopCandidates } from './matching-policy';
-import { inspectImage } from './image-quality';
-import { parseOcrFields } from './ocr-field-parser';
+import { adaptiveFallback } from './adaptive-fallback';
+import {
+  inspectImage,
+  formatImageQualityReasons
+} from './image-quality';import { parseOcrFields } from './ocr-field-parser';
 import { filterStrengthCandidates } from './strength-matching';
 import { CONSENT_VERSION } from './identity-policy';
 import {
@@ -32,28 +34,475 @@ const resultSchema=z.object({text:z.string().max(40000),confidence:z.number().mi
   projectionAngle:z.number().min(-15).max(15),
   projectionGain:z.number().nonnegative(),
   targetSize:z.number().int().positive().max(2400),
-  attempts:z.number().int().min(1).max(20)
+  attempts:z.number().int().min(1).max(20),recognitionCalls:z.number().int().nonnegative().optional(),cacheHits:z.number().int().nonnegative().optional()
 })});
-function recognize(input:Buffer,key:string):Promise<z.infer<typeof resultSchema>> {
-  return new Promise((resolve,reject)=>{
-    const env={...process.env};delete env.DATABASE_URL;delete env.AUTH_SECRET;delete env.NEXTAUTH_SECRET;
-    const child=spawn(process.execPath,[path.join(process.cwd(),'scripts','ocr-worker-v2.mjs'),imagePath(key)],{cwd:process.cwd(),env,windowsHide:true,stdio:['pipe','pipe','pipe']});
-    let output='',size=0,failed=false;
-    const timer=setTimeout(()=>{failed=true;child.kill();},180000);
-    child.stdout.setEncoding('utf8'); child.stdout.on('data',(chunk:string)=>{size+=Buffer.byteLength(chunk);if(size>256*1024){failed=true;child.kill();}else output+=chunk;});
-    // Do not store raw OCR output or stack traces in server logs.
-    child.stderr.resume(); child.stdin.on('error',()=>{});
-    child.on('error',()=>{clearTimeout(timer);reject(new ApiError(503,'OCR_WORKER_FAILED','Không thể khởi động OCR'));});
-    child.on('close',code=>{clearTimeout(timer);if(code!==0||failed){reject(new ApiError(422,'OCR_FAILED','Không đọc được ảnh hoặc OCR quá thời gian; kiểm tra ảnh và gói ngôn ngữ'));return;}try{resolve(resultSchema.parse(JSON.parse(output)));}catch{reject(new ApiError(422,'OCR_OUTPUT_INVALID','Kết quả OCR không hợp lệ'));}});
-    child.stdin.end(input);
-  });
+
+function recognize(
+    input: Buffer,
+    key: string
+): Promise<z.infer<typeof resultSchema>> {
+
+    return new Promise((resolve, reject) => {
+
+        const env = { ...process.env };
+
+        delete env.DATABASE_URL;
+        delete env.AUTH_SECRET;
+        delete env.NEXTAUTH_SECRET;
+
+        const child = spawn(
+            process.execPath,
+            [
+                path.join(
+                    process.cwd(),
+                    'scripts',
+                    'ocr-worker-v534.mjs'
+                ),
+                imagePath(key)
+            ],
+            {
+                cwd: process.cwd(),
+                env,
+                windowsHide: true,
+                stdio: ['pipe', 'pipe', 'pipe']
+            }
+        );
+
+        let output = '';
+        let size = 0;
+        let failure: ApiError | null = null;
+        let settled = false;
+
+        function stopWorker(error: ApiError) {
+            if (settled || failure) return;
+
+            failure = error;
+
+            try {
+                child.kill('SIGKILL');
+            } catch {
+                // Preserve the original failure.
+            }
+        }
+
+        function finish(error?: ApiError) {
+            if (settled) return;
+
+            settled = true;
+            clearTimeout(timer);
+
+            if (error) {
+                reject(error);
+                return;
+            }
+
+            try {
+                resolve(
+                    resultSchema.parse(
+                        JSON.parse(output)
+                    )
+                );
+            } catch {
+                reject(
+                    new ApiError(
+                        422,
+                        'OCR_OUTPUT_INVALID',
+                        'Kết quả OCR không hợp lệ'
+                    )
+                );
+            }
+        }
+
+        const timer = setTimeout(() => {
+            stopWorker(
+                new ApiError(
+                    422,
+                    'OCR_FAILED',
+                    'OCR quá thời gian xử lý. Vui lòng thử lại.'
+                )
+            );
+        }, 180000);
+
+        child.stdout.setEncoding('utf8');
+
+        child.stdout.on('data', (chunk: string) => {
+
+            if (settled || failure) return;
+
+            size += Buffer.byteLength(chunk);
+
+            if (size > 256 * 1024) {
+                stopWorker(
+                    new ApiError(
+                        422,
+                        'OCR_OUTPUT_INVALID',
+                        'Kết quả OCR vượt giới hạn cho phép'
+                    )
+                );
+
+                return;
+            }
+
+            output += chunk;
+        });
+
+        // Never log raw OCR output.
+        child.stderr.resume();
+
+        child.stdin.on('error', () => {
+            stopWorker(
+                new ApiError(
+                    422,
+                    'OCR_FAILED',
+                    'Không thể truyền dữ liệu ảnh đến OCR'
+                )
+            );
+        });
+
+        child.on('error', () => {
+            finish(
+                failure ?? new ApiError(
+                    503,
+                    'OCR_WORKER_FAILED',
+                    'Không thể khởi động OCR'
+                )
+            );
+        });
+
+        child.on('close', code => {
+
+            if (failure) {
+                finish(failure);
+                return;
+            }
+
+            if (code !== 0) {
+                finish(
+                    new ApiError(
+                        422,
+                        'OCR_FAILED',
+                        'Không thể xử lý ảnh OCR'
+                    )
+                );
+
+                return;
+            }
+
+            finish();
+        });
+
+        child.stdin.end(input);
+    });
 }
+
 const norm=(s:string)=>s.normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ');
 // Only propose exact names from the start of a numbered line or a line with a strength.
 // Unmatched numbered lines are retained for manual review, not asserted to be medicines.
-export function candidateLines(text:string){
-  return text.split(/\r?\n/).map((raw,i)=>{const line=raw.trim(); const numbered=/^\s*\d{1,3}[.)]\s+/.test(line); const clean=line.replace(/^\s*\d{1,3}[.)]\s+/,'').trim(); return {lineNumber:i+1,raw:line.slice(0,500),clean,numbered};})
-    .filter(x=>x.clean.length>1&&x.clean.length<=500&&(x.numbered||/\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu)\b/i.test(x.clean))&&!/^(?:ngày|tên bệnh|chẩn đoán|địa chỉ|bệnh viện|đơn thuốc|hướng dẫn|liều dùng|số lượng|uống|tiêm|sáng|trưa|chiều|tối)\b/iu.test(x.clean)).slice(0,50);
+
+/**
+ * V551.1 - Normalize OCR line prefixes.
+ *
+ * Preserve original OCR evidence separately.
+ * Remove only recognized numbering and leading noise.
+ * Never infer missing characters or confirmed identities.
+ */
+function normalizeOcrLinePrefix(text: string): {
+    clean: string;
+    numbered: boolean;
+} {
+    let clean = text.normalize('NFC').trim();
+
+    // Remove leading table separator.
+    clean = clean.replace(/^\|\s*/u, '');
+
+    // Remove punctuation only before a letter.
+    const leadingNoise =
+        /^[.\u201E\u201C\u201D\u2018\u2019"'•·…\s]+(?=\p{L})/u;
+
+    clean = clean.replace(leadingNoise, '');
+
+    // Do not interpret decimal numbers as numbering.
+    const numberedPattern =
+        /^\d{1,3}(?:\.(?!\d)\s*|[):|]\s*|\s+\|\s*|\s+(?=\p{L}))/u;
+
+    const numbered = numberedPattern.test(clean);
+
+    if (numbered) {
+        clean = clean.replace(numberedPattern, '');
+    }
+
+    clean = clean
+        .trim()
+        .replace(leadingNoise, '')
+        .trim();
+
+    return {
+        clean,
+        numbered
+    };
+}
+
+// V543.1 - Preserve multiline OCR evidence for review.
+
+/**
+ * V551.1 - OCR candidate line detection.
+ * Preserve raw evidence and reject administrative rows.
+ */
+export function candidateLines(text: string) {
+
+    const continuationPattern =
+        /^\s*\d+(?:[.,]\d+)?\s*(?:phút|giờ|ngày|tuần|tháng)(?!\p{L})/iu;
+
+    const strengthPattern =
+        /\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu)\b/i;
+
+    const excludedPattern =
+        /^(?:ngày|tên bệnh|chẩn đoán|địa chỉ|bệnh viện|đơn thuốc|hướng dẫn|liều dùng|số lượng|uống|tiêm|sáng|trưa|chiều|tối|họ\s+và\s+tên|họ\s+tên|tên\s+bệnh\s+nhân|bệnh\s+nhân|tuổi|giới\s+tính|cân\s+nặng|chiều\s+cao|ngày\s+sinh|mã\s+bệnh\s+nhân|số\s+điện\s+thoại)(?!\p{L})/iu;
+
+    const metadataValuePattern =
+        /^\d+(?:[.,]\d+)?\s*(?:tuổi|kg|cm|mm|tháng|năm|giờ|phút|ngày|tuần)(?!\p{L})/iu;
+
+    const numericOnlyPattern =
+        /^\d+(?:[.,]\d+)?$/u;
+
+    const sectionBoundary =
+        /^(?:ghi\s*chú|ghi\s*chi|lưu\s*ý|bác\s*sĩ|chữ\s*ký|tái\s*khám|stt)(?!\p{L})/iu;
+
+    const continuationHint =
+        /^(?:vào\s+buổi|thông\s+tin\s+bổ\s+sung)(?!\p{L})/iu;
+
+    type CandidateLine = {
+        lineNumber: number;
+        raw: string;
+        clean: string;
+        numbered: boolean;
+        continuationLines: string[];
+        continuationRequiresReview: boolean;
+    };
+
+    const result: CandidateLine[] = [];
+
+    let current: CandidateLine | null = null;
+
+    const sourceLines = text.split(/\r?\n/);
+
+    for (let i = 0; i < sourceLines.length; i++) {
+
+        // Keep original source line.
+        const raw = sourceLines[i];
+
+        if (!raw.trim()) {
+            current = null;
+            continue;
+        }
+
+        const normalized = raw
+            .normalize('NFC')
+            .replace(/^\s*\|\s*/u, '')
+            .trim();
+
+        const {
+            clean,
+            numbered
+        } = normalizeOcrLinePrefix(normalized);
+
+        // Reject section boundaries, including numbered ones.
+        if (
+            sectionBoundary.test(normalized) ||
+            sectionBoundary.test(clean)
+        ) {
+            current = null;
+            continue;
+        }
+
+        // Preserve continuation evidence separately.
+        if (
+            continuationPattern.test(normalized) ||
+            continuationHint.test(normalized)
+        ) {
+            if (current) {
+                current.continuationLines.push(raw);
+
+                current.continuationRequiresReview = true;
+            }
+
+            continue;
+        }
+
+        // Reject standalone administrative values.
+        if (
+            metadataValuePattern.test(normalized) ||
+            numericOnlyPattern.test(normalized)
+        ) {
+            current = null;
+            continue;
+        }
+
+        const validCandidate =
+            clean.length > 1 &&
+            clean.length <= 500 &&
+            /\p{L}/u.test(clean) &&
+            (
+                numbered ||
+                strengthPattern.test(clean)
+            ) &&
+            !excludedPattern.test(clean) &&
+            !metadataValuePattern.test(clean);
+
+        if (!validCandidate) {
+            current = null;
+            continue;
+        }
+
+        // Preserve existing candidate limit.
+        if (result.length >= 50) {
+            break;
+        }
+
+        current = {
+            lineNumber: i + 1,
+            raw,
+            clean,
+            numbered,
+            continuationLines: [],
+            continuationRequiresReview: false
+        };
+
+        result.push(current);
+    }
+
+    return result;
+}
+
+// V542.2 - Extract observed name for manual review.
+
+/**
+ * V552.2 - Build multiline OCR evidence.
+ *
+ * Preserve source text and continuation order.
+ * Do not normalize, infer or confirm field values.
+ */
+export function buildOcrFieldEvidence(
+    line: {
+        raw: string;
+        continuationLines: readonly string[];
+    }
+): string {
+
+    return [
+        line.raw,
+        ...line.continuationLines
+    ].join('\n');
+}
+
+
+/**
+ * V552.2C - Parse associated OCR evidence.
+ *
+ * Keep original evidence and manual review.
+ * Do not confirm extracted values automatically.
+ */
+export function parseCandidateOcrFields(
+    line: {
+        raw: string;
+        continuationLines: readonly string[];
+    }
+) {
+    const evidence = buildOcrFieldEvidence(line);
+
+    return parseOcrFields(evidence);
+}
+
+
+/**
+ * V551.1 - Extract observed name from normalized OCR text.
+ * The result remains unconfirmed.
+ */
+type OcrInputMode = 'RAW' | 'CLEAN';
+
+function prepareOcrNameInput(
+    text: string,
+    mode: OcrInputMode
+): string {
+    if (mode === 'CLEAN') {
+        return text.normalize('NFC').trim();
+    }
+
+    return normalizeOcrLinePrefix(text).clean;
+}
+
+/**
+ * V551.2 - Extract observed name.
+ * CLEAN input must not be stripped twice.
+ */
+export function extractObservedDrugName(
+    text: string,
+    mode: OcrInputMode = 'RAW'
+): string {
+
+    const clean = prepareOcrNameInput(text, mode);
+
+    const boundary = clean.search(
+        /\d+(?:[.,]\d+)?\s*(?:mcg|µg|μg|mg|g|ml|iu)(?![\p{L}\d])|(?:^|\s)(?:uống|tiêm|bôi|nhỏ mắt|nhỏ mũi)(?!\p{L})/iu
+    );
+
+    const name = boundary >= 0
+        ? clean.slice(0, boundary).trim()
+        : clean;
+
+    return name
+        .replace(/[\s,;:]+$/u, '')
+        .trim()
+        .slice(0, 300);
+}
+
+
+// V542.2.2 - Resolve an unconfirmed search name.
+
+/**
+ * V551.1 - Resolve an unconfirmed search name.
+ * Preserve observed capitalization.
+ */
+
+/**
+ * V551.2 - Resolve an unconfirmed search name.
+ * Normalize the input only once.
+ */
+export function resolveObservedSearchName(
+    text: string,
+    matched?: string | null,
+    mode: OcrInputMode = 'RAW'
+): string {
+
+    const normalized =
+        prepareOcrNameInput(text, mode);
+
+    const observedName =
+        extractObservedDrugName(normalized, 'CLEAN');
+
+    if (!matched) {
+        return observedName;
+    }
+
+    const normalizedMatch = norm(matched);
+
+    if (!normalizedMatch) {
+        return observedName;
+    }
+
+    const exactObservedPrefix = normalized
+        .split(/\s+/u)
+        .slice(0, normalizedMatch.split(' ').length)
+        .join(' ');
+
+    if (
+        exactObservedPrefix &&
+        norm(exactObservedPrefix) === normalizedMatch
+    ) {
+        return exactObservedPrefix;
+    }
+
+    return observedName;
 }
 
 const hybridFold = (value:string) =>
@@ -366,9 +815,21 @@ async function extract(text:string,id:string){
 
         const line=lines[i];
 
-        const matched=prefixes[i].find(
-            key=>lookup.has(key)
-        );
+      const observedName =
+    extractObservedDrugName(line.clean, 'CLEAN');
+
+const matched=prefixes[i].find(
+    key=>lookup.has(key)
+);
+
+// V542.2.2 - Prefer an exact observed prefix
+// as a search name, not a confirmed identity.
+const searchName =
+    resolveObservedSearchName(
+        line.clean,
+        matched,
+        'CLEAN'
+    );
 
         let candidates = matched
             ? lookup.get(matched)!.map(product=>({
@@ -381,12 +842,7 @@ async function extract(text:string,id:string){
 
         if(!candidates.length && fuzzyQueries<20){
 
-            const query=line.clean
-                .replace(
-                    /\s+(?:uống|tiêm|ngày|sáng|trưa|chiều|tối)\b.*$/iu,
-                    ''
-                )
-                .trim();
+            const query = observedName;
 
             if(query.length>=3 && query.length<=160){
 
@@ -431,25 +887,51 @@ async function extract(text:string,id:string){
             }
         }
 
-        const fields=parseOcrFields(line.raw);
+        // V552.2C - Integrate multiline OCR evidence.
+const fields = parseCandidateOcrFields(line);
+
+// Preserve existing matching input during integration.
+const matchingFields = parseOcrFields(line.raw);
+
+       // Temporary development diagnostics.
+if (process.env.NODE_ENV === 'development') {
+    console.info(
+        '[OCR-MATCH-DEBUG] ' +
+        JSON.stringify({
+            lineNumber: line.lineNumber,
+            hasExactPrefix: Boolean(matched),
+            observedNameLength: observedName.length,
+            searchNameLength: searchName.length,
+            candidateCount: candidates.length,
+            matchMethods: [
+                ...new Set(
+                    candidates.map(c => c.matchMethod)
+                )
+            ]
+        })
+    );
+}
 
         const originalCandidateCount=
             candidates.length;
 
-        const compatibleCandidates=
+        const compatibleCandidates =
             filterStrengthCandidates(
                 fields.strengthText.value,
                 candidates
-            );
+         );
 
-        const topCandidates=
-            selectTopCandidates(
-                compatibleCandidates
-            );
+        const adaptiveResult = adaptiveFallback(
+            compatibleCandidates
+        );
 
-        const include=
+        const topCandidates =
+            adaptiveResult.candidates;
+
+        const include =
             line.numbered ||
-            originalCandidateCount>0;
+            originalCandidateCount > 0 ||
+            Boolean(matchingFields.strengthText.value);
 
         if(include){
 
@@ -459,7 +941,7 @@ async function extract(text:string,id:string){
 
                 drugNameRaw:line.raw,
 
-                drugName:line.clean.slice(0,300),
+                drugName:searchName || line.clean.slice(0,300),
 
                 strengthText:
                     fields.strengthText.value,
@@ -515,7 +997,21 @@ async function extract(text:string,id:string){
 
             raw:line.raw,
 
-            matchedPrefix:matched??null,
+            // V543.2 - Additional OCR evidence for manual review.
+            continuationLines: line.continuationLines,
+
+            continuationRequiresReview:
+                line.continuationRequiresReview,
+
+            reviewText: buildOcrFieldEvidence(line),
+
+            matchedPrefix: matched ?? null,
+
+            matchingPolicy: adaptiveResult.policyVersion,
+            adaptiveThreshold: adaptiveResult.threshold,
+            adaptiveStatus: adaptiveResult.status,
+            diagnosticCandidateCount:
+                adaptiveResult.diagnosticCandidates.length,
 
             candidateCount:topCandidates.length,
 
@@ -589,12 +1085,12 @@ export async function runPrescriptionOcr(request:Request,userId:PrescriptionOwne
 
     if(!quality.accepted){
 
-      throw new ApiError(
+    throw new ApiError(
         422,
         'IMAGE_QUALITY_REJECTED',
-        quality.reasons.join(', ')
-      );
-    }
+        formatImageQualityReasons(quality.reasons)
+    );
+}
 
     await mkdir(imageDir(),{recursive:true});
     const result=await recognize(input,key);saved=true;
@@ -654,7 +1150,7 @@ export async function runPrescriptionOcr(request:Request,userId:PrescriptionOwne
       await claimRevision(tx,userId,id,revision,{revision:{increment:1},imageKey:retainImage?key:null,confirmedAt:null,confirmedRevision:null},true);
       await tx.prescriptionItem.deleteMany({where:{prescriptionId:id}});
       if(extraction.items.length)await tx.prescriptionItem.createMany({data:extraction.items});
-      await tx.ocrResult.create({data:{prescriptionId:id,engine:'Tesseract.js',engineVersion:result.engineVersion,language:'vie+eng',status:'COMPLETED',rawText:result.text,confidence:result.confidence,processingMs:Date.now()-started,completedAt:new Date(),preprocessing:{algorithm:'ADAPTIVE_V532',orientation:'EXIF',resizeMax:2400,grayscale:true,normalize:'adaptive',deskewAngle:result.adaptive.angle,projectionAngle:result.adaptive.projectionAngle,projectionGain:result.adaptive.projectionGain,selectedMethod:result.adaptive.selected,attempts:result.adaptive.attempts,targetSize:result.adaptive.targetSize},imageQuality:{
+      await tx.ocrResult.create({data:{prescriptionId:id,engine:'Tesseract.js',engineVersion:result.engineVersion,language:'vie+eng',status:'COMPLETED',rawText:result.text,confidence:result.confidence,processingMs:Date.now()-started,completedAt:new Date(),preprocessing:{algorithm:'ADAPTIVE_V534',orientation:'EXIF',resizeMax:2400,grayscale:true,normalize:'adaptive',deskewAngle:result.adaptive.angle,projectionAngle:result.adaptive.projectionAngle,projectionGain:result.adaptive.projectionGain,selectedMethod:result.adaptive.selected,attempts:result.adaptive.attempts,recognitionCalls:result.adaptive.recognitionCalls??null,cacheHits:result.adaptive.cacheHits??null,targetSize:result.adaptive.targetSize},imageQuality:{
         width:result.width,
         height:result.height,
         accepted:quality.accepted,
