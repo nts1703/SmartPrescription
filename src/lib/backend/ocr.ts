@@ -15,7 +15,8 @@ import {
   inspectImage,
   formatImageQualityReasons
 } from './image-quality';import { parseOcrFields } from './ocr-field-parser';
-import { filterStrengthCandidates } from './strength-matching';
+import { ReviewNames } from './ocr-alias';
+import { filterStrengthCandidates, combinationEvidence } from './strength-matching';
 import { CONSENT_VERSION } from './identity-policy';
 import {
   type PrescriptionOwner,
@@ -25,7 +26,9 @@ import {
 import {
   requireOperationConsent
 } from './operation-consent';
-const shared = globalThis as typeof globalThis & { spOcrBusy?: boolean };
+import { OcrQueue } from './ocr-queue';
+const shared = globalThis as typeof globalThis & { spOcrQueue?: OcrQueue };
+const ocrQueue = shared.spOcrQueue ??= new OcrQueue();
 const imageDir=()=>path.join(process.cwd(),'data','private','prescription-images');
 const imagePath=(key:string)=> {if(!/^[a-f0-9-]{36}\.jpg$/.test(key)) throw new ApiError(404,'IMAGE_NOT_FOUND','Không tìm thấy ảnh'); return path.join(imageDir(),key);};
 const resultSchema=z.object({text:z.string().max(40000),confidence:z.number().min(0).max(100).nullable(),width:z.number().int().positive(),height:z.number().int().positive(),engineVersion:z.string().max(40),adaptive:z.object({
@@ -217,7 +220,7 @@ function normalizeOcrLinePrefix(text: string): {
 
     // Remove punctuation only before a letter.
     const leadingNoise =
-        /^[.\u201E\u201C\u201D\u2018\u2019"'•·…\s]+(?=\p{L})/u;
+        /^[.\u201E\u201C\u201D\u2018\u2019"'•·…–—\-\s]+(?=\p{L})/u;
 
     clean = clean.replace(leadingNoise, '');
 
@@ -254,7 +257,7 @@ export function candidateLines(text: string) {
         /^\s*\d+(?:[.,]\d+)?\s*(?:phút|giờ|ngày|tuần|tháng)(?!\p{L})/iu;
 
     const strengthPattern =
-        /\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu)\b/i;
+        /\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ml|iu|ui|%|gói|ống|xịt|giọt)(?![\p{L}\d])/iu;
 
     const excludedPattern =
         /^(?:ngày|tên bệnh|chẩn đoán|địa chỉ|bệnh viện|đơn thuốc|hướng dẫn|liều dùng|số lượng|uống|tiêm|sáng|trưa|chiều|tối|họ\s+và\s+tên|họ\s+tên|tên\s+bệnh\s+nhân|bệnh\s+nhân|tuổi|giới\s+tính|cân\s+nặng|chiều\s+cao|ngày\s+sinh|mã\s+bệnh\s+nhân|số\s+điện\s+thoại)(?!\p{L})/iu;
@@ -318,7 +321,8 @@ export function candidateLines(text: string) {
         // Preserve continuation evidence separately.
         if (
             continuationPattern.test(normalized) ||
-            continuationHint.test(normalized)
+            continuationHint.test(normalized) ||
+            /^(?:sáng|trưa|chiều|tối|ngày(?=\s+\d+\s+lần)|mỗi lần|sl|số lượng)\s*[:=]?\s*\d|^(?:uống\s+(?:sau|trước)\s+ăn|cách dùng\s*:|khi cần|nếu đau|cách ngày)/iu.test(normalized)
         ) {
             if (current) {
                 current.continuationLines.push(raw);
@@ -338,14 +342,17 @@ export function candidateLines(text: string) {
             continue;
         }
 
+        const bullet = /^[•·–—-]\s*\p{L}/u.test(normalized);
+        const separateIndex = i>0 && /^\s*\d{1,3}[.)|]?\s*$/u.test(sourceLines[i-1]);
         const validCandidate =
             clean.length > 1 &&
             clean.length <= 500 &&
             /\p{L}/u.test(clean) &&
             (
-                numbered ||
+                numbered || bullet || separateIndex ||
                 strengthPattern.test(clean)
             ) &&
+            !/^(?:sl|cách dùng|mỗi lần|lời dặn|tên thuốc|đường dùng|khi cần|nếu đau|giọt|ống|gói|xịt)(?!\p{L})/iu.test(clean) &&
             !excludedPattern.test(clean) &&
             !metadataValuePattern.test(clean);
 
@@ -443,7 +450,7 @@ export function extractObservedDrugName(
     const clean = prepareOcrNameInput(text, mode);
 
     const boundary = clean.search(
-        /\d+(?:[.,]\d+)?\s*(?:mcg|µg|μg|mg|g|ml|iu)(?![\p{L}\d])|(?:^|\s)(?:uống|tiêm|bôi|nhỏ mắt|nhỏ mũi)(?!\p{L})/iu
+        /\d+(?:[.,]\d+)?\s*(?:mcg|µg|μg|mg|g|ml|iu|ui|%)(?![\p{L}\d])|(?:^|\s)(?:uống|tiêm|bôi|nhỏ mắt|nhỏ mũi|viên nén|viên nang|hỗn dịch|số lượng|sl|cách dùng|mỗi lần|ngày\s+\d+\s+lần)(?!\p{L})/iu
     );
 
     const name = boundary >= 0
@@ -451,7 +458,7 @@ export function extractObservedDrugName(
         : clean;
 
     return name
-        .replace(/[\s,;:]+$/u, '')
+        .replace(/[\s,;:|]+$/u, '')
         .trim()
         .slice(0, 300);
 }
@@ -530,6 +537,8 @@ type HybridEntry = {
 };
 
 type HybridIndex = {
+    prefixMap:Map<string,HybridProduct[]>;
+    reviewNames:ReviewNames;
     entries:HybridEntry[];
     exact:Map<string,HybridEntry[]>;
     expiresAt:number;
@@ -557,27 +566,54 @@ async function loadHybridIndex(versionId:string) {
 
     const pending = (async()=>{
 
-        const products = await db().drug.findMany({
+        const client=db();
+        const where={dataVersionId:versionId,isActive:true};
+        // One consistent snapshot. No large IN lists from nested includes.
+        const [products,aliases,links,ingredients,verified]=await client.$transaction([
+            client.drug.findMany({
+                where,orderBy:{id:'asc'},
+                select:{id:true,name:true,nameNormalized:true,registrationNumber:true,strengthText:true}
+            }),
+            client.drugAlias.findMany({
+                where:{drug:where},select:{drugId:true,alias:true}
+            }),
+            client.drugIngredient.findMany({
+                where:{drug:where},select:{drugId:true,ingredientId:true,mappingStatus:true}
+            }),
+            client.activeIngredient.findMany({
+                where:{dataVersionId:versionId},select:{id:true,name:true,dataVersionId:true}
+            }),
+            client.activeIngredientAlias.findMany({
+                where:{isVerified:true,active_ingredients:{dataVersionId:versionId}},
+                select:{ingredientId:true,alias:true,isVerified:true}
+            })
+        ],{isolationLevel:'RepeatableRead'});
 
-            where:{
-                dataVersionId:versionId,
-                isActive:true
-            },
+        function collect<T>(map:Map<string,T[]>,key:string,value:T){
+            const group=map.get(key);
+            if(group) group.push(value);
+            else map.set(key,[value]);
+        }
 
-            select:{
-                id:true,
-                name:true,
-                nameNormalized:true,
-                registrationNumber:true,
-                strengthText:true
-            },
+        const prefixMap=new Map<string,HybridProduct[]>();
+        const byAlias=new Map<string,typeof aliases>();
+        const byLink=new Map<string,typeof links>();
+        const byIngredient=new Map<string,(typeof ingredients)[number] & {aliases:typeof verified}>();
+        for(const alias of aliases) collect(byAlias,alias.drugId,alias);
+        for(const link of links) collect(byLink,link.drugId,link);
+        for(const ingredient of ingredients) byIngredient.set(ingredient.id,{...ingredient,aliases:[]});
+        for(const alias of verified) byIngredient.get(alias.ingredientId)?.aliases.push(alias);
 
-            orderBy:{id:'asc'}
-        });
-
-        const groups = new Map<string,HybridEntry>();
-
+        const groups=new Map<string,HybridEntry>();
+        const reviewNames=new ReviewNames();
         for(const product of products){
+            collect(prefixMap,product.nameNormalized,product);
+            const attached=byLink.get(product.id)??[];
+            const ingredient=attached.length===1 ? byIngredient.get(attached[0].ingredientId) : null;
+            reviewNames.add(product,{
+                aliases:byAlias.get(product.id)??[],
+                ingredients:ingredient ? [{mappingStatus:attached[0].mappingStatus,ingredient}] : []
+            },versionId);
 
             const key = norm(product.name);
 
@@ -617,6 +653,8 @@ async function loadHybridIndex(versionId:string) {
             entries,
             exact,
 
+            reviewNames,
+            prefixMap,
             expiresAt:Date.now()+300000
         };
 
@@ -746,7 +784,7 @@ function hybridRank(
     return best;
 }
 
-async function extract(text:string,id:string){
+export async function extract(text:string,id:string){
 
     const lines = candidateLines(text);
 
@@ -766,45 +804,12 @@ async function extract(text:string,id:string){
         ).reverse();
     });
 
-    const keys = [...new Set(prefixes.flat())];
-
-    const rows = keys.length
-        ? await db().drug.findMany({
-
-            where:{
-                dataVersionId:version.id,
-                isActive:true,
-                nameNormalized:{in:keys}
-            },
-
-            select:{
-                id:true,
-                name:true,
-                nameNormalized:true,
-                registrationNumber:true,
-                strengthText:true
-            },
-
-            orderBy:{id:'asc'}
-        })
-        : [];
-
-    const lookup = new Map<string,HybridProduct[]>();
-
-    for(const row of rows){
-
-        const group = lookup.get(
-            row.nameNormalized
-        ) ?? [];
-
-        group.push(row);
-
-        lookup.set(row.nameNormalized,group);
-    }
+    const index=lines.length ? await loadHybridIndex(version.id) : null;
+    const lookup=index?.prefixMap ?? new Map<string,HybridProduct[]>();
 
     const items:Prisma.PrescriptionItemCreateManyInput[]=[];
 
-    let index:HybridIndex|null=null;
+
 
     const suggestions=[];
 
@@ -831,6 +836,7 @@ const searchName =
         'CLEAN'
     );
 
+        let reviewMatches:ReturnType<ReviewNames["lookup"]>=[];
         let candidates = matched
             ? lookup.get(matched)!.map(product=>({
 
@@ -840,7 +846,7 @@ const searchName =
             }))
             : [];
 
-        if(!candidates.length && fuzzyQueries<20){
+        if(index && !candidates.length && fuzzyQueries<20){
 
             const query = observedName;
 
@@ -848,13 +854,21 @@ const searchName =
 
                 fuzzyQueries++;
 
-                index ??= await loadHybridIndex(
-                    version.id
-                );
+                reviewMatches=index.reviewNames.lookup(query);
+                const ranked=hybridRank(query,index);
 
-                const ranked=hybridRank(
-                    query,index
-                );
+                // A suffix removed by name parsing can be part of the product name.
+                // The second search contributes fuzzy matches only.
+                if(line.clean!==query && line.clean.length<=160){
+                    for(const hit of hybridRank(line.clean,index)){
+                        if(hit.score>=1) continue;
+                        const pos=ranked.findIndex(r=>r.entry.key===hit.entry.key);
+                        if(pos<0) ranked.push(hit);
+                        else if(hit.score>ranked[pos].score) ranked[pos]=hit;
+                    }
+                    ranked.sort((a,b)=>b.score-a.score);
+                    ranked.splice(5);
+                }
 
                 // Round-robin products across distinct names,
                 // avoiding one name occupying every slot.
@@ -915,9 +929,10 @@ if (process.env.NODE_ENV === 'development') {
         const originalCandidateCount=
             candidates.length;
 
+        const observedStrength=fields.strengthText.value ?? combinationEvidence(line.raw);
         const compatibleCandidates =
             filterStrengthCandidates(
-                fields.strengthText.value,
+                observedStrength,
                 candidates
          );
 
@@ -1025,6 +1040,9 @@ if (process.env.NODE_ENV === 'development') {
                 compatibleCandidates.length,
 
             parsedFields:fields,
+            // Separate review list, never a confirmed or fuzzy identity.
+            reviewAlternatives:topCandidates.length ? [] :
+                filterStrengthCandidates(observedStrength,reviewMatches).slice(0,3),
 
             candidates:topCandidates
                 .map(product=>({
@@ -1077,9 +1095,11 @@ export async function runPrescriptionOcr(request:Request,userId:PrescriptionOwne
     : `user:${userId}`;
 
   limit(`ocr:${ownerKey}`,6,600000);
-  if(shared.spOcrBusy)throw new ApiError(429,'OCR_BUSY','OCR đang xử lý, thử lại sau');shared.spOcrBusy=true;
   const key=randomUUID()+'.jpg';let saved=false,attemptedCommit=false;const started=Date.now();
+  const release = await ocrQueue.acquire(request.signal);
+  if (!release) throw new ApiError(429,'OCR_BUSY','OCR đang xử lý, thử lại sau');
   try{
+    if (request.signal.aborted) throw new ApiError(400,'OCR_CANCELLED','Đã hủy yêu cầu OCR');
     const input=await boundedBody(request,8*1024*1024); if(!input.length)throw new ApiError(400,'EMPTY_IMAGE','Ảnh trống');
     const quality=await inspectImage(input);
 
@@ -1181,7 +1201,7 @@ export async function runPrescriptionOcr(request:Request,userId:PrescriptionOwne
     if(!attemptedCommit || (e instanceof ApiError&&e.code==='REVISION_CONFLICT')) {try{await unlink(imagePath(key));}catch{}}
     if(saved&&attemptedCommit)console.warn('[ocr] review transaction outcome if request failed');
     throw e;
-  }finally{shared.spOcrBusy=false;}
+  }finally{release();}
 }
 export async function getPrescriptionImage(userId:string,id:string){
 

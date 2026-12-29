@@ -163,3 +163,35 @@ test('UT-MATCH-016 | Keep distinct products',()=>{
     2
   );
 });
+
+import { ReviewNames } from '../src/lib/backend/ocr-alias';
+import { adaptiveFallback } from '../src/lib/backend/adaptive-fallback';
+const sample={id:'test',name:'Sample',registrationNumber:null,strengthText:'100mg'};
+function names(status='VERIFIED',version='v1',count=1){
+  const index=new ReviewNames();
+  const link={mappingStatus:status,ingredient:{name:'Sample Ingredient',dataVersionId:version,
+    aliases:[{alias:'Verified Alias',isVerified:true},{alias:'Unverified Alias',isVerified:false}]}};
+  index.add(sample,{aliases:[{alias:'Tên phụ'},{alias:'Tên phụ'}],
+    ingredients:Array.from({length:count},()=>link)},'v1');
+  return index;
+}
+test('Drug aliases are exact, deduplicated and unconfirmed',()=>{
+  const hits=names().lookup('  TÊN  PHỤ ');
+  assert.equal(hits.length,1);
+  assert.equal(hits[0].isConfirmed,false);
+  assert.equal(hits[0].requiresReview,true);
+  assert.equal(names().lookup('Ten phu').length,0);
+});
+test('Verified single ingredient and alias',()=>{
+  assert.equal(names().lookup('Sample Ingredient')[0].source,'INGREDIENT');
+  assert.equal(names().lookup('Verified Alias')[0].source,'INGREDIENT_ALIAS');
+});
+test('Unverified alias is not suggested',()=>assert.deepEqual(names().lookup('Unverified Alias'),[]));
+test('Unreviewed link is not used',()=>assert.deepEqual(names('NEEDS_REVIEW').lookup('Sample Ingredient'),[]));
+test('No cross-version ingredients',()=>assert.deepEqual(names('VERIFIED','v2').lookup('Verified Alias'),[]));
+test('No single ingredient shortcut for combinations',()=>assert.deepEqual(names('VERIFIED','v1',2).lookup('Verified Alias'),[]));
+test('Compatible strength does not verify fuzzy matches',()=>{
+ const r=adaptiveFallback([{id:'test',matchMethod:'HYBRID_V541',score:0.99,strengthComparison:'COMPATIBLE'}]);
+ assert.equal(r.candidates.length,0);
+ assert.equal(r.isConfirmed,false);
+});
