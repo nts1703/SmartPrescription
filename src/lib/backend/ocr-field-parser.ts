@@ -33,6 +33,26 @@ function decimal(value:string) {
     : null;
 }
 
+// Recover only a provisional count, never turn a stroke into a numeric dose.
+// Require an explicit 1, a single complete row and distinct time labels.
+function strokeFrequency(line:string, prior:string):number|null {
+  if (!/[|\\]/u.test(line) ||
+      /sáng|trưa|chiều|tối|lần|liều|khi\s*cần|nếu|cách\s*ngày|hoặc|tùy|mỗi/iu.test(prior)) return null;
+  const parts=line.replace(/^cách dùng\s*[:=]\s*/iu,'')
+    .split(/(?:\s*[,;]\s*|\s+)(?=(?:sáng|trưa|chiều|tối)(?:\s|[:=]))/iu);
+  if(parts.length<2 || parts.length>4) return null;
+  const labels=new Set<string>();
+  let count=0, explicit=false;
+  for(const part of parts){
+    const m=/^(sáng|trưa|chiều|tối)(?:\s*[:=]\s*|\s+)([01|\\])$/iu.exec(part.trim());
+    if(!m) return null;
+    labels.add(m[1].toLowerCase());
+    if(m[2]==='1') explicit=true;
+    if(m[2]!=='0') count++;
+  }
+  return explicit && labels.size===parts.length ? count : null;
+}
+
 export function parseOcrFields(raw:string){
 
   const source=raw.normalize('NFC');
@@ -134,6 +154,9 @@ const find = (pattern: RegExp, source = text) => {
     || (text.match(/mỗi\s*lần/giu)?.length??0)>1
     || (text.match(/\d+\s*lần(?!\p{L})/giu)?.length??0)>1;
   const schedule=uniform && !indeterminateSchedule ? first : null;
+  const provisional = indeterminateSchedule && !frequency && !intake &&
+    !uncertainLabel && !/\d\s*[-–]\s*\d/u.test(text)
+      ? strokeFrequency(scheduleLine,prior) : null;
   const fallbackUsage=hasSlots || indeterminateSchedule ||
     /(?:^|[\s|])(?:uống\s+(?:sau|trước)\s+ăn|ngày\s+\d+\s*lần)/iu.test(text)
       ? uniform ? scheduleLine : source.trim() : null;
@@ -174,10 +197,10 @@ const find = (pattern: RegExp, source = text) => {
 
 
     frequencyPerDay:field(
-    schedule ? active.length : frequency && !indeterminateSchedule
+    provisional ?? (schedule ? active.length : frequency && !indeterminateSchedule
       ? decimal(frequency[1]??frequency[2])
-      : null,
-    schedule ? scheduleLine : original(frequency)
+      : null),
+    provisional !== null || schedule ? scheduleLine : original(frequency)
   ),
 
     durationDays:field(

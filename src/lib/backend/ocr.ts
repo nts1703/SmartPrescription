@@ -215,6 +215,8 @@ function normalizeOcrLinePrefix(text: string): {
 } {
     let clean = text.normalize('NFC').trim();
 
+    // The label can precede the index. Keep the original row in raw.
+    clean = clean.replace(/^\[KDNT\]\s*/iu, '');
     // Remove leading table separator.
     clean = clean.replace(/^\|\s*/u, '');
 
@@ -226,7 +228,7 @@ function normalizeOcrLinePrefix(text: string): {
 
     // Do not interpret decimal numbers as numbering.
     const numberedPattern =
-        /^\d{1,3}(?:\.(?!\d)\s*|[):|]\s*|\s+\|\s*|\s+(?=\p{L}))/u;
+        /^\d{1,3}(?:\.(?!\d)\s*|[,;]{1,2}(?![\d,;])\s*|[):|]\s*|\s+\|\s*|\s+(?=\p{L}))/u;
 
     const numbered = numberedPattern.test(clean);
 
@@ -322,6 +324,7 @@ export function candidateLines(text: string) {
         if (
             continuationPattern.test(normalized) ||
             continuationHint.test(normalized) ||
+            /^(?:sáng|trưa|chiều|tối)\s*[:=]?\s*[|\\](?=\s|[,;]|$)/iu.test(normalized) ||
             /^(?:sáng|trưa|chiều|tối|ngày(?=\s+\d+\s+lần)|mỗi lần|sl|số lượng)\s*[:=]?\s*\d|^(?:uống\s+(?:sau|trước)\s+ăn|cách dùng\s*:|khi cần|nếu đau|cách ngày)/iu.test(normalized)
         ) {
             if (current) {
@@ -343,7 +346,7 @@ export function candidateLines(text: string) {
         }
 
         const bullet = /^[•·–—-]\s*\p{L}/u.test(normalized);
-        const separateIndex = i>0 && /^\s*\d{1,3}[.)|]?\s*$/u.test(sourceLines[i-1]);
+        const separateIndex = i>0 && /^\s*\d{1,3}(?:[.)|]|[,;]{1,2})?\s*$/u.test(sourceLines[i-1]);
         const validCandidate =
             clean.length > 1 &&
             clean.length <= 500 &&
@@ -370,7 +373,7 @@ export function candidateLines(text: string) {
             lineNumber: i + 1,
             raw,
             clean,
-            numbered,
+            numbered: numbered || (separateIndex && /[,;]/u.test(sourceLines[i-1])),
             continuationLines: [],
             continuationRequiresReview: false
         };
@@ -425,6 +428,14 @@ export function parseCandidateOcrFields(
  * V551.1 - Extract observed name from normalized OCR text.
  * The result remains unconfirmed.
  */
+// Only transform a search copy. Strength and usage parsing still use raw evidence.
+function productText(text: string): string {
+    return text.replace(/\[KDNT\]/giu, ' ')
+        .replace(/(?:\s+[x×]|×)\s*\d+\s*ngày\s*=\s*\d+\s*(?:viên|ống|gói|chai|lọ)(?!\p{L}).*$/iu, '')
+        .replace(/(?<=\S)\s*\((?!\s*(?:XR|ER|SR|MR|CR|DR|XL)\s*\))(?=[^()]*\p{L})[^()]+\)/giu, ' ')
+        .replace(/\s+/gu, ' ').trim();
+}
+
 type OcrInputMode = 'RAW' | 'CLEAN';
 
 function prepareOcrNameInput(
@@ -432,10 +443,10 @@ function prepareOcrNameInput(
     mode: OcrInputMode
 ): string {
     if (mode === 'CLEAN') {
-        return text.normalize('NFC').trim();
+        return productText(text.normalize('NFC'));
     }
 
-    return normalizeOcrLinePrefix(text).clean;
+    return productText(normalizeOcrLinePrefix(text).clean);
 }
 
 /**
@@ -795,7 +806,7 @@ export async function extract(text:string,id:string){
 
     const prefixes = lines.map(line=>{
 
-        const words = norm(line.clean)
+        const words = norm(productText(line.clean))
             .split(' ')
             .slice(0,12);
 
