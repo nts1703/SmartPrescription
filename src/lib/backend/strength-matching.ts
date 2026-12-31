@@ -19,6 +19,10 @@ export function parseSimpleStrength(
 
   if(!match)return null;
 
+  // A thousands separator and a decimal point are indistinguishable here.
+  // Keep the OCR text but do not compare "400.000 UI" as 400 IU.
+  if (/^(iu|ui)$/iu.test(match[2]) && /^[1-9]\d*[.,]\d{3}$/u.test(match[1])) return null;
+
   const value=Number(
     match[1].replace(',','.')
   );

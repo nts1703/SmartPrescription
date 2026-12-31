@@ -276,7 +276,12 @@ export function candidateLines(text: string) {
     const continuationHint =
         /^(?:vào\s+buổi|thông\s+tin\s+bổ\s+sung)(?!\p{L})/iu;
 
+    const tableHeader = /tên\s+thuốc.*(?:đvt|đơn vị tính).*số\s+lượng/iu;
+    const insurance = /^(?:[ (]*bhyt|đối tượng\s*:|số\s*bhyt|bảo hiểm y tế)(?!\p{L})/iu;
+    const footer = /^(?:cộng khoản|tổng số khoản|lời dặn|ngày\s+\d+\s+tháng)(?!\p{L})/iu;
+    let inTable = false;
     type CandidateLine = {
+        tableCount?: string;
         lineNumber: number;
         raw: string;
         clean: string;
@@ -297,6 +302,11 @@ export function candidateLines(text: string) {
         const raw = sourceLines[i];
 
         if (!raw.trim()) {
+            // Only bridge a blank before a short closing parenthesis fragment.
+            if (current?.tableCount && current.continuationLines.length === 1 &&
+                /^\p{L}[\p{L} ]{0,60}\)$/u.test(sourceLines[i+1]?.trim() ?? '') &&
+                /\(/u.test(current.continuationLines[0]) &&
+                !/\)/u.test(current.continuationLines[0])) continue;
             current = null;
             continue;
         }
@@ -311,13 +321,50 @@ export function candidateLines(text: string) {
             numbered
         } = normalizeOcrLinePrefix(normalized);
 
+        if (tableHeader.test(normalized)) {
+            inTable = true;
+            current = null;
+            continue;
+        }
+        if (insurance.test(clean) || footer.test(clean)) {
+            inTable = false;
+            current = null;
+            continue;
+        }
+
         // Reject section boundaries, including numbered ones.
         if (
             sectionBoundary.test(normalized) ||
             sectionBoundary.test(clean)
         ) {
+            inTable = false;
             current = null;
             continue;
+        }
+
+        if (current?.tableCount) {
+            // A duplicated index alone cannot establish that two rows belong together.
+            const repeated = normalized.match(/^(\d{1,3})\s+\d+(?:[.,]\d+)?\s*(?:UI|IU|mg|mcg|g|ml)\s*\(\s*([\p{L}\d-]+)(?=[\s)]|$)/iu);
+            const index = current.raw.trim().match(/^\d{1,3}/u)?.[0];
+            const name = extractObservedDrugName(current.clean,'CLEAN');
+            const sameName = repeated && (norm(name) === norm(repeated[2]) ||
+                (name.startsWith('Ï') && norm(name.slice(1)) === norm(repeated[2])));
+            if (!current.continuationLines.length && repeated && repeated[1] === index && sameName) {
+                if (name.startsWith('Ï') && norm(name.slice(1)) === norm(repeated[2])) {
+                    current.clean = current.clean.slice(1);
+                }
+                current.continuationLines.push(raw);
+                current.continuationRequiresReview = true;
+                continue;
+            }
+            const previous = current.continuationLines.at(-1) ?? current.clean;
+            const closing = previous.lastIndexOf('(') > previous.lastIndexOf(')') &&
+                /^(?:\d+|[\p{L} ]{1,60})\)$/u.test(normalized);
+            if (closing || /^uống\s*[,;:]\s*(?:sáng|trưa|chiều|tối)(?!\p{L})/iu.test(normalized)) {
+                current.continuationLines.push(raw);
+                current.continuationRequiresReview = true;
+                continue;
+            }
         }
 
         // Preserve continuation evidence separately.
@@ -369,10 +416,15 @@ export function candidateLines(text: string) {
             break;
         }
 
+        const tail = inTable && numbered && !/(?:sáng|trưa|chiều|tối|mỗi lần|uống|ngày|liều)(?!\p{L})/iu.test(clean)
+            ? clean.match(/\s+(?:viên|vién)\s+[1-9]\d{0,3}$/iu) : null;
+        const product = tail ? clean.slice(0,tail.index).trim() : clean;
+        if (!product) continue;
         current = {
+            ...(tail ? {tableCount:tail[0].trim()} : {}),
             lineNumber: i + 1,
             raw,
-            clean,
+            clean: product,
             numbered: numbered || (separateIndex && /[,;]/u.test(sourceLines[i-1])),
             continuationLines: [],
             continuationRequiresReview: false
@@ -414,13 +466,33 @@ export function buildOcrFieldEvidence(
  */
 export function parseCandidateOcrFields(
     line: {
+        tableCount?: string;
         raw: string;
         continuationLines: readonly string[];
     }
 ) {
     const evidence = buildOcrFieldEvidence(line);
 
-    return parseOcrFields(evidence);
+    const fields = parseOcrFields(evidence);
+    if (!line.tableCount) return fields;
+    const count = line.tableCount.match(/^(?:viên|vién)\s+([1-9]\d{0,3})$/iu);
+    if (count) {
+        const explicit = /(?:^|\s)(?:sl|số lượng)(?!\p{L})/iu.test(evidence);
+        const n = Number(count[1]);
+        if (!explicit) {
+            fields.quantity = {...fields.quantity, value:n, raw:count[0]};
+            fields.quantityUnit = {...fields.quantityUnit, value:'viên', raw:count[0]};
+        } else if (fields.quantity.value !== n || fields.quantityUnit.value !== 'viên') {
+            fields.quantity = {...fields.quantity, value:null};
+            fields.quantityUnit = {...fields.quantityUnit, value:null};
+        }
+    }
+    const usage = line.continuationLines.filter(x=>/^\s*uống\s*[,;:]/iu.test(x));
+    if (usage.length === 1 && !/(?:đường dùng|tiêm|nhỏ mắt|nhỏ mũi|bôi|không uống)/iu.test(evidence)) {
+        fields.route = {...fields.route, value:'uống', raw:usage[0].trim().slice(0,4)};
+        fields.usageText = {...fields.usageText, value:usage[0].trim(), raw:usage[0]};
+    }
+    return fields;
 }
 
 
