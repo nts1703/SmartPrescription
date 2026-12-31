@@ -6,8 +6,10 @@ import {
   profiles,
   consents,
   guest,
+  isStatus,
   type Profile,
 } from "./live-api";
+import { ApiClientError } from "../api-client";
 export type Usage = "ACTIVE" | "STOPPED" | "COMPLETED" | "UNKNOWN";
 export type Item = {
   id: string;
@@ -36,6 +38,32 @@ export type Candidate = {
   registrationNumber: string | null;
   strengthText: string | null;
   matchScore: number;
+  strengthComparison?: string | null;
+  matchMethod?: string | null;
+};
+export type OcrParsedFields = {
+  rawText?: string;
+  strengthText?: { value: string | null; raw: string | null };
+  quantity?: { value: number | null; raw: string | null };
+  quantityUnit?: { value: string | null; raw: string | null };
+  dosePerIntake?: { value: number | null; raw: string | null };
+  doseUnit?: { value: string | null; raw: string | null };
+  frequencyPerDay?: { value: number | null; raw: string | null };
+  durationDays?: { value: number | null; raw: string | null };
+  route?: { value: string | null; raw: string | null };
+  usageText?: { value: string | null; raw: string | null };
+};
+export type OcrSuggestion = {
+  lineNumber?: number;
+  raw: string;
+  continuationLines?: string[];
+  continuationRequiresReview?: boolean;
+  reviewText?: string;
+  matchedPrefix?: string | null;
+  parsedFields?: OcrParsedFields;
+  candidates: Candidate[];
+  includedAsDraft: boolean;
+  requiresReview?: boolean;
 };
 export type Rx = {
   id: string;
@@ -56,11 +84,7 @@ export type Rx = {
     confidence: number | null;
     extractedFields: null | {
       prescriptionRevision: number;
-      suggestions?: {
-        raw: string;
-        includedAsDraft: boolean;
-        candidates: Candidate[];
-      }[];
+      suggestions?: OcrSuggestion[];
     };
   };
 };
@@ -287,3 +311,246 @@ export const uploadOcr = (
       body: file,
     },
   );
+
+/**
+ * Deduplicate candidate drugs that share the same id, strength, and registration number,
+ * preserving distinct variants and capping at the card limit (default 3).
+ */
+export function dedupeCandidates(
+  candidates: Candidate[],
+  limit = 3,
+): Candidate[] {
+  const seen = new Set<string>();
+  const result: Candidate[] = [];
+  for (const candidate of candidates) {
+    const key = [
+      candidate.id,
+      (candidate.strengthText ?? "").trim().toLowerCase(),
+      (candidate.registrationNumber ?? "").trim().toLowerCase(),
+    ].join("::");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(candidate);
+    if (result.length >= limit) break;
+  }
+  return result;
+}
+
+export function getSuggestionKey(
+  suggestion: OcrSuggestion,
+  index: number,
+): string {
+  return suggestion.lineNumber != null
+    ? `line-${suggestion.lineNumber}::${index}::${suggestion.raw}`
+    : `idx-${index}::${suggestion.raw}`;
+}
+
+/**
+ * Pair OCR suggestions with current prescription items 1-to-1 so duplicate
+ * drug names receive their own candidates and unadded lines remain distinct.
+ */
+export function mapSuggestionsToItems(
+  items: Item[],
+  suggestions: OcrSuggestion[],
+  explicitItemSuggestionMap: Record<string, string> = {},
+): {
+  itemToSuggestion: Record<string, OcrSuggestion>;
+  unaddedSuggestions: { key: string; index: number; suggestion: OcrSuggestion }[];
+} {
+  const entries = suggestions.map((suggestion, index) => ({
+    key: getSuggestionKey(suggestion, index),
+    index,
+    suggestion,
+  }));
+
+  const usedSuggestionKeys = new Set<string>();
+  const itemToSuggestion: Record<string, OcrSuggestion> = {};
+
+  // 1. Honor explicit in-session additions by item.id -> suggestionKey first.
+  for (const item of items) {
+    const explicitKey = explicitItemSuggestionMap[item.id];
+    if (!explicitKey) continue;
+    const matched = entries.find(
+      (entry) => entry.key === explicitKey && !usedSuggestionKeys.has(entry.key),
+    );
+    if (matched) {
+      itemToSuggestion[item.id] = matched.suggestion;
+      usedSuggestionKeys.add(matched.key);
+    }
+  }
+
+  // 2. Pair remaining items against includedAsDraft === true suggestions in order.
+  for (const item of items) {
+    if (itemToSuggestion[item.id] || !item.drugNameRaw) continue;
+    const matched = entries.find(
+      (entry) =>
+        !usedSuggestionKeys.has(entry.key) &&
+        entry.suggestion.includedAsDraft &&
+        entry.suggestion.raw === item.drugNameRaw,
+    );
+    if (matched) {
+      itemToSuggestion[item.id] = matched.suggestion;
+      usedSuggestionKeys.add(matched.key);
+    }
+  }
+
+  // 3. Pair any still-unpaired items (e.g., added from unadded suggestions before F5)
+  //    against remaining suggestions matching raw text.
+  for (const item of items) {
+    if (itemToSuggestion[item.id] || !item.drugNameRaw) continue;
+    const matched = entries.find(
+      (entry) =>
+        !usedSuggestionKeys.has(entry.key) &&
+        entry.suggestion.raw === item.drugNameRaw,
+    );
+    if (matched) {
+      itemToSuggestion[item.id] = matched.suggestion;
+      usedSuggestionKeys.add(matched.key);
+    }
+  }
+
+  const unaddedSuggestions = entries.filter(
+    (entry) =>
+      !entry.suggestion.includedAsDraft && !usedSuggestionKeys.has(entry.key),
+  );
+
+  return { itemToSuggestion, unaddedSuggestions };
+}
+
+function stripLeadingOcrNumbering(raw: string): string {
+  const trimmed = raw.normalize("NFC").trim();
+  const withoutPipe = trimmed.replace(/^\|\s*/u, "");
+  const withoutNumber = withoutPipe.replace(
+    /^\d{1,3}(?:\.(?!\d)\s*|[):|]\s*|\s+\|\s*|\s+(?=\p{L}))/u,
+    "",
+  );
+  return (withoutNumber.trim() || trimmed).slice(0, 300);
+}
+
+/**
+ * Create a draft item from an unadded OCR suggestion without auto-selecting drugId.
+ */
+export function createItemFromSuggestion(suggestion: OcrSuggestion): Item {
+  const parsed = suggestion.parsedFields;
+  const base = emptyItem();
+  const durationVal = parsed?.durationDays?.value;
+  return {
+    ...base,
+    drugId: null,
+    drugName: stripLeadingOcrNumbering(suggestion.raw),
+    drugNameRaw: suggestion.raw,
+    strengthText: parsed?.strengthText?.value ?? null,
+    route: parsed?.route?.value ?? null,
+    dosePerIntake: parsed?.dosePerIntake?.value ?? null,
+    doseUnit: parsed?.doseUnit?.value ?? null,
+    frequencyPerDay: parsed?.frequencyPerDay?.value ?? null,
+    durationDays:
+      typeof durationVal === "number" && Number.isInteger(durationVal)
+        ? durationVal
+        : null,
+    quantity: parsed?.quantity?.value ?? null,
+    quantityUnit: parsed?.quantityUnit?.value ?? null,
+    usageText: parsed?.usageText?.value ?? null,
+    matchStatus: "UNMATCHED",
+    isConfirmed: false,
+    usageStatus: "UNKNOWN",
+  };
+}
+
+export function isRevisionConflictError(error: unknown): boolean {
+  if (isStatus(error, 409)) return true;
+  if (error instanceof ApiClientError && error.code === "REVISION_CONFLICT") {
+    return true;
+  }
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "REVISION_CONFLICT"
+  );
+}
+
+export type SaveAndConfirmOutcome =
+  | {
+      status: "CONFIRMED";
+      rx: Rx;
+      patchedRx: Rx | null;
+    }
+  | {
+      status: "DRAFT_SAVED_CONFIRM_FAILED";
+      patchedRx: Rx;
+      error: unknown;
+    };
+
+/**
+ * Save dirty changes via PATCH to receive the fresh server revision, then POST /confirm
+ * using that exact revision. Never retries on 409 or masks confirm failure after PATCH.
+ */
+export async function saveAndConfirmRx(params: {
+  rx: Rx;
+  items: Item[];
+  isDirty: boolean;
+  isGuest: boolean;
+  metadata?: RxMetadata;
+  reviewed: boolean;
+  onDraftSaved?: (patched: Rx) => void;
+}): Promise<SaveAndConfirmOutcome> {
+  const { rx, items, isDirty, isGuest, metadata, reviewed, onDraftSaved } =
+    params;
+  if (!reviewed) {
+    throw new Error(
+      "Vui lòng xác nhận đã đối chiếu toàn bộ dòng thuốc với đơn gốc.",
+    );
+  }
+  if (items.length === 0) {
+    throw new Error("Cần ít nhất một dòng thuốc để xác nhận đơn.");
+  }
+
+  let targetRx = rx;
+  let patchedRx: Rx | null = null;
+
+  if (isDirty) {
+    patchedRx = await patchRx(rx, items, isGuest, metadata);
+    if (
+      typeof patchedRx?.revision !== "number" ||
+      !Number.isInteger(patchedRx.revision) ||
+      patchedRx.revision < 1 ||
+      patchedRx.status !== "DRAFT"
+    ) {
+      throw new Error(
+        "Phản hồi lưu bản nháp không hợp lệ hoặc thiếu revision mới.",
+      );
+    }
+    onDraftSaved?.(patchedRx);
+    targetRx = patchedRx;
+  } else {
+    if (
+      typeof targetRx.revision !== "number" ||
+      !Number.isInteger(targetRx.revision) ||
+      targetRx.revision < 1 ||
+      targetRx.status !== "DRAFT"
+    ) {
+      throw new Error(
+        "Đơn thuốc không ở trạng thái bản nháp hợp lệ để xác nhận.",
+      );
+    }
+  }
+
+  try {
+    const confirmedRx = await confirmRx(targetRx, isGuest);
+    return {
+      status: "CONFIRMED",
+      rx: confirmedRx,
+      patchedRx,
+    };
+  } catch (error) {
+    if (patchedRx) {
+      return {
+        status: "DRAFT_SAVED_CONFIRM_FAILED",
+        patchedRx,
+        error,
+      };
+    }
+    throw error;
+  }
+}

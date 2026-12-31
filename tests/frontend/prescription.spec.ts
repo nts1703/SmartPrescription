@@ -40,7 +40,7 @@ for (const mode of ["guest", "account"] as const) {
       await page.getByRole("button", { name: "Lưu bản nháp" }).click();
       await page.getByLabel(/Tôi đã đối chiếu/).check();
       await page
-        .getByRole("button", { name: "Xác nhận thông tin đơn" })
+        .getByRole("button", { name: "Lưu & Xác nhận đơn" })
         .click();
       await page.getByLabel(/Tôi hiểu đây/).check();
       await analyze.click();
