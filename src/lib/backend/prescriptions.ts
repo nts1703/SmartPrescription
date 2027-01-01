@@ -160,7 +160,10 @@ const profileRelationSchema = z
   .optional();
 
 const meta = z.object({ title: optionalText(200), hospitalName: optionalText(200), doctorName: optionalText(150), prescriptionDate: optionalDate });
-export const createSchema = meta.extend({ profileId: idSchema }).strict();
+export const createSchema = meta.extend({
+  profileId: idSchema,
+  defaultUsageStatus: z.enum(['ACTIVE','STOPPED','COMPLETED']).default('ACTIVE')
+}).strict();
 export const profileSchema = z.object({
   name: profileNameSchema,
   relation: profileRelationSchema,
@@ -214,7 +217,7 @@ export async function getPrescription(userId:PrescriptionOwner,id:string) {
   };
 }
 export async function getOwnedRevision(userId:PrescriptionOwner,id:string) {
-  const p=await db().prescription.findFirst({where:owned(userId,id),select:{id:true,revision:true,status:true,imageKey:true,_count:{select:{items:true}}}});
+  const p=await db().prescription.findFirst({where:owned(userId,id),select:{id:true,profileId:true,revision:true,status:true,imageKey:true,_count:{select:{items:true}}}});
   if(!p) throw new ApiError(404,'PRESCRIPTION_NOT_FOUND','Không tìm thấy đơn thuốc'); return p;
 }
 export async function createProfile(userId:string,input:z.infer<typeof profileSchema>) {return db().profile.create({data:{userId,name:input.name,relation:input.relation,birthDate:dateValue(input.birthDate)},select:{id:true,name:true,relation:true,birthDate:true}});}
@@ -306,9 +309,35 @@ export async function listPrescriptions(userId:string,params:URLSearchParams){
   });
   return {items,pagination:{page:q.page,limit:q.limit,total,totalPages:Math.ceil(total/q.limit)}};
 }
-export async function createPrescription(userId:string,input:z.infer<typeof createSchema>){
+export async function createPrescription(userId:string,input:z.input<typeof createSchema>){
   const p=await db().profile.findFirst({where:{id:input.profileId,userId},select:{id:true}}); if(!p) throw new ApiError(404,'PROFILE_NOT_FOUND','Không tìm thấy hồ sơ');
-  const created=await db().prescription.create({data:{...input,prescriptionDate:dateValue(input.prescriptionDate)},select:{id:true}}); return getPrescription(userId,created.id);
+  const {defaultUsageStatus: _defaultUsageStatus,...metadata}=input;
+  const created=await db().prescription.create({data:{...metadata,prescriptionDate:dateValue(input.prescriptionDate)},select:{id:true}});
+  return getPrescription(userId,created.id);
+}
+export const addProfileMedicationSchema=z.object({
+  drugId:idSchema,
+  strengthText:optionalText(300),
+  dosePerIntake:dec(14,6),
+  doseUnit:optionalText(80),
+  frequencyPerDay:dec(10,4),
+  usageText:optionalText(1000)
+}).strict();
+export async function addProfileMedication(userId:string,profileId:string,input:z.infer<typeof addProfileMedicationSchema>){
+  const version=await catalogVersion();
+  const [profile,drug]=await Promise.all([
+    db().profile.findFirst({where:{id:profileId,userId},select:{id:true}}),
+    db().drug.findFirst({where:{id:input.drugId,dataVersionId:version.id,isActive:true},select:{id:true,name:true}})
+  ]);
+  if(!profile) throw new ApiError(404,'PROFILE_NOT_FOUND','Không tìm thấy hồ sơ');
+  if(!drug) throw new ApiError(400,'INVALID_DRUG_ID','Thuốc không thuộc danh mục hiện tại');
+  const created=await db().prescription.create({data:{
+    profileId,title:'Thuốc thêm từ tra cứu',status:'CONFIRMED',revision:1,confirmedRevision:1,confirmedAt:new Date(),
+    items:{create:{drugId:drug.id,drugName:drug.name,drugNameRaw:drug.name,strengthText:input.strengthText??null,
+      dosePerIntake:input.dosePerIntake??null,doseUnit:input.doseUnit??null,frequencyPerDay:input.frequencyPerDay??null,
+      usageText:input.usageText??null,isConfirmed:true,usageStatus:'ACTIVE',matchStatus:'MANUAL',sortOrder:0}}
+  },select:{id:true}});
+  return getPrescription(userId,created.id);
 }
 // Optimistic concurrency: update the row before mutating items, in the same transaction.
 export async function claimRevision(tx:Prisma.TransactionClient,userId:PrescriptionOwner,id:string,revision:number,data:Prisma.PrescriptionUpdateManyMutationInput,requireDraft=false){
@@ -333,6 +362,7 @@ export async function confirmPrescription(userId:PrescriptionOwner,id:string,inp
   await db().$transaction(async tx=>{
     await claimRevision(tx,userId,id,input.revision,{status:'CONFIRMED',confirmedAt:new Date(),confirmedRevision:input.revision},true);
     await tx.prescriptionItem.updateMany({where:{prescriptionId:id},data:{isConfirmed:true}});
+    if(!isGuestOwner(userId)&&current.profileId) await tx.prescriptionItem.updateMany({where:{prescriptionId:id,usageStatus:'UNKNOWN'},data:{usageStatus:'ACTIVE'}});
   });
   return getPrescription(userId,id);
 }

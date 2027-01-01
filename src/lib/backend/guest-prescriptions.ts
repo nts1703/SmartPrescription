@@ -15,7 +15,8 @@ import {
 
 export const guestCreateSchema =
   createSchema.omit({
-    profileId: true
+    profileId: true,
+    defaultUsageStatus: true
   }).strict();
 
 export async function createGuestPrescription(

@@ -1,3 +1,4 @@
+import imageCompression from "browser-image-compression";
 import {
   live,
   json,
@@ -405,16 +406,21 @@ export const uploadOcr = (
   file: File,
   isGuest = guestMode(),
   replace = false,
+  defaultUsageStatus: Usage = "ACTIVE",
 ) =>
-  live<Rx>(
+  imageCompression(file, {
+    maxSizeMB: 4,
+    maxWidthOrHeight: 2400,
+    useWebWorker: true,
+  }).then((compressedFile) => live<Rx>(
     rxApi(rx.id, isGuest) +
-      `/ocr?revision=${rx.revision}${replace ? "&replace=1" : ""}`,
+      `/ocr?revision=${rx.revision}${replace ? "&replace=1" : ""}&defaultUsageStatus=${defaultUsageStatus}`,
     {
       method: "POST",
-      headers: { "Content-Type": file.type, "x-demo-data": "1" },
-      body: file,
+      headers: { "Content-Type": compressedFile.type || file.type, "x-demo-data": "1" },
+      body: compressedFile,
     },
-  );
+  ));
 
 /**
  * Deduplicate candidate drugs that share the same id, strength, and registration number,

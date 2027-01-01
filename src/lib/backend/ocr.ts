@@ -1184,6 +1184,8 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 export async function runPrescriptionOcr(request:Request,userId:PrescriptionOwner,id:string){
+  const requestedUsageStatus = new URL(request.url).searchParams.get('defaultUsageStatus');
+  const usageStatus = isGuestOwner(userId) ? 'UNKNOWN' : requestedUsageStatus === 'STOPPED' || requestedUsageStatus === 'COMPLETED' ? requestedUsageStatus : 'ACTIVE';
   const current=await getOwnedRevision(userId,id);
   const consent=await requireOperationConsent(userId);
   const query=new URL(request.url).searchParams;
@@ -1274,7 +1276,7 @@ export async function runPrescriptionOcr(request:Request,userId:PrescriptionOwne
 
       await claimRevision(tx,userId,id,revision,{revision:{increment:1},imageKey:retainImage?key:null,confirmedAt:null,confirmedRevision:null},true);
       await tx.prescriptionItem.deleteMany({where:{prescriptionId:id}});
-      if(extraction.items.length)await tx.prescriptionItem.createMany({data:extraction.items});
+      if(extraction.items.length)await tx.prescriptionItem.createMany({data:extraction.items.map(item=>({...item,usageStatus}))});
       await tx.ocrResult.create({data:{prescriptionId:id,engine:'Tesseract.js',engineVersion:result.engineVersion,language:'vie+eng',status:'COMPLETED',rawText:result.text,confidence:result.confidence,processingMs:Date.now()-started,completedAt:new Date(),preprocessing:{algorithm:'ADAPTIVE_V534',orientation:'EXIF',resizeMax:2400,grayscale:true,normalize:'adaptive',deskewAngle:result.adaptive.angle,projectionAngle:result.adaptive.projectionAngle,projectionGain:result.adaptive.projectionGain,selectedMethod:result.adaptive.selected,attempts:result.adaptive.attempts,recognitionCalls:result.adaptive.recognitionCalls??null,cacheHits:result.adaptive.cacheHits??null,targetSize:result.adaptive.targetSize},imageQuality:{
         width:result.width,
         height:result.height,

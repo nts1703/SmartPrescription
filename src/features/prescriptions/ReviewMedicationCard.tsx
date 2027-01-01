@@ -154,6 +154,23 @@ export function ReviewMedicationCard({
           </div>
         )}
 
+        {!isGuest && (
+          <div className="max-w-sm rounded-lg bg-teal-50/70 px-3 py-2">
+            <Select
+              label="Trạng thái sử dụng"
+              disabled={locked}
+              value={item.usageStatus}
+              onChange={(e) => onEdit(item.id, { usageStatus: e.target.value as Usage })}
+              options={[
+                { value: "UNKNOWN", label: "Chưa rõ" },
+                { value: "ACTIVE", label: "Đang dùng" },
+                { value: "STOPPED", label: "Đã ngừng" },
+                { value: "COMPLETED", label: "Đã hoàn thành" },
+              ]}
+            />
+          </div>
+        )}
+
         {/* Primary clinical fields: Name + Strength */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
           <div className="md:col-span-7 space-y-2 min-w-0">

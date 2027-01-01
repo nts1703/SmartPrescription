@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -53,6 +53,9 @@ export function PrescriptionReviewView({
   prescriptionId: string;
   isGuest: boolean;
 }) {
+  const searchParams = useSearchParams();
+  const requestedUsageStatus = searchParams.get("defaultUsageStatus");
+  const selectedUsageStatus = requestedUsageStatus === "STOPPED" || requestedUsageStatus === "COMPLETED" ? requestedUsageStatus : "ACTIVE";
   const { data, error, loading, reload } = useResource(
     useCallback(
       () => getRx(prescriptionId, isGuest),
@@ -98,17 +101,19 @@ export function PrescriptionReviewView({
     );
   }
 
-  return <ReviewForm initial={data} isGuest={isGuest} load={reload} />;
+  return <ReviewForm initial={data} isGuest={isGuest} load={reload} defaultUsageStatus={selectedUsageStatus} />;
 }
 
 function ReviewForm({
   initial,
   isGuest,
   load,
+  defaultUsageStatus,
 }: {
   initial: Rx;
   isGuest: boolean;
   load: () => void;
+  defaultUsageStatus: "ACTIVE" | "STOPPED" | "COMPLETED";
 }) {
   const router = useRouter();
 
@@ -242,7 +247,7 @@ function ReviewForm({
 
   function addManualItem() {
     if (busy || items.length >= 100) return;
-    setItems((prev) => [...prev, emptyItem()]);
+    setItems((prev) => [...prev, { ...emptyItem(), usageStatus: isGuest ? "UNKNOWN" : defaultUsageStatus }]);
     setDirty(true);
     setReviewed(false);
     setAck(false);
@@ -291,7 +296,7 @@ function ReviewForm({
     setConflictErr("");
     setNotice("");
     try {
-      accept(await uploadOcr(rx, file, isGuest, replace));
+      accept(await uploadOcr(rx, file, isGuest, replace, defaultUsageStatus));
       setShowRerunOcr(false);
       setFile(null);
       setDemo(false);
@@ -561,7 +566,7 @@ function ReviewForm({
               <Input
                 label="Ảnh để chạy lại OCR (JPG, PNG, WEBP; tối đa 8 MB)"
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/*"
                 disabled={locked}
                 onChange={(e) => {
                   const f = e.target.files?.[0];

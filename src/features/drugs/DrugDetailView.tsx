@@ -2,18 +2,66 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { drugService } from "@/services/frontend/drug.service";
 import { DrugDetail } from "@/services/frontend/types";
+import { profiles, live, json, type Profile } from "@/services/frontend/live-api";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { Alert } from "@/components/ui/Alert";
+import { Modal } from "@/components/ui/Modal";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
 export const DrugDetailView: React.FC<{ drugId: string }> = ({ drugId }) => {
+const router = useRouter();
 const [drug, setDrug] = useState<DrugDetail | null>(null);
 const [loading, setLoading] = useState(true);
+const [addOpen, setAddOpen] = useState(false);
+const [profilesList, setProfilesList] = useState<Profile[]>([]);
+const [profileId, setProfileId] = useState("");
+const [dose, setDose] = useState("");
+const [unit, setUnit] = useState("");
+const [frequency, setFrequency] = useState("");
+const [usageText, setUsageText] = useState("");
+const [addError, setAddError] = useState("");
+const [addBusy, setAddBusy] = useState(false);
+const [successHref, setSuccessHref] = useState("");
+
+async function openAddMedication() {
+  setAddError(""); setSuccessHref("");
+  try {
+    const data = await profiles();
+    setProfilesList(data);
+    setProfileId(data[0]?.id ?? "");
+    setAddOpen(true);
+  } catch {
+    router.push(`/login?callbackUrl=${encodeURIComponent(`/drugs/${drugId}`)}`);
+  }
+}
+
+async function submitAddMedication(event: React.FormEvent) {
+  event.preventDefault();
+  if (!profileId || !drug) return;
+  setAddBusy(true); setAddError("");
+  try {
+    await live(`/api/profiles/${encodeURIComponent(profileId)}/medications`, json("POST", {
+      drugId: drug.id,
+      strengthText: drug.strength || null,
+      dosePerIntake: dose || null,
+      doseUnit: unit.trim() || null,
+      frequencyPerDay: frequency || null,
+      usageText: usageText.trim() || null,
+    }));
+    setSuccessHref(`/profiles/${encodeURIComponent(profileId)}?tab=medications`);
+  } catch (error) {
+    setAddError(error instanceof Error ? error.message : "Không thể thêm thuốc.");
+  } finally { setAddBusy(false); }
+}
 
 useEffect(() => {
 let active = true;
@@ -62,6 +110,7 @@ return (
         Trạng thái dữ liệu: {drug.verificationStatus}
       </Badge>
     </div>
+    <Button onClick={openAddMedication}>Thêm vào thuốc đang dùng</Button>
 
     <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm border-t border-slate-100 pt-4">
       <div>
@@ -105,6 +154,19 @@ return (
       </div>
     </div>
   </Card>
+
+  <Modal open={addOpen} title="Thêm vào thuốc đang dùng" onClose={() => setAddOpen(false)}>
+    {successHref ? <div className="space-y-3"><Alert tone="success" title="Đã thêm thuốc vào hồ sơ" /><Link href={successHref} className="font-semibold text-teal-800 underline">Xem thuốc đang dùng trong hồ sơ</Link></div> : (
+      <form className="space-y-3" onSubmit={submitAddMedication}>
+        {addError && <Alert tone="danger" title="Không thể thêm thuốc">{addError}</Alert>}
+        <Select label="Hồ sơ" options={profilesList.map((p) => ({ value: p.id, label: p.name }))} value={profileId} onChange={(e) => setProfileId(e.target.value)} />
+        <div className="grid grid-cols-2 gap-3"><Input label="Liều mỗi lần (tùy chọn)" inputMode="decimal" value={dose} onChange={(e) => setDose(e.target.value)} /><Input label="Đơn vị liều" value={unit} onChange={(e) => setUnit(e.target.value)} /></div>
+        <Input label="Số lần mỗi ngày (tùy chọn)" inputMode="decimal" value={frequency} onChange={(e) => setFrequency(e.target.value)} />
+        <Input label="Ghi chú sử dụng (tùy chọn)" value={usageText} onChange={(e) => setUsageText(e.target.value)} />
+        <div className="flex justify-end"><Button type="submit" isLoading={addBusy} disabled={!profileId}>Xác nhận thêm thuốc</Button></div>
+      </form>
+    )}
+  </Modal>
 
   <Card className="p-6 space-y-3">
     <h2 className="font-bold text-base text-slate-900">Thuốc cùng hoạt chất (Mô phỏng)</h2>

@@ -96,7 +96,7 @@ function createFakeDb(opts: { versionStatus?: 'DRAFT' | 'PUBLISHED'; versionIsCu
   const versionName = 'smartprescription-catalog-20261129-draft-v1';
   const versionStatus = opts.versionStatus ?? 'DRAFT';
   const versionIsCurrent = opts.versionIsCurrent ?? false;
-  const stages = ['dav_ing', 'dd_ing', 'drug', 'link', 'alias', 'interaction', 'document'];
+  const stages = ['dav_ing', 'dd_ing', 'drug', 'link', 'alias', 'interaction', 'document', 'mapping'];
 
   const profiles = new Map<string, { id: string; userId: string }>([
     ['prof_1', { id: 'prof_1', userId: 'user_1' }]
@@ -143,6 +143,9 @@ function createFakeDb(opts: { versionStatus?: 'DRAFT' | 'PUBLISHED'; versionIsCu
     dataImportBatch: {
       findMany: async ({ where }: { where: { dataVersionId: string } }) =>
         where.dataVersionId === versionId ? stages.map(name => ({ name, status: 'COMPLETED' })) : []
+    },
+    ingredientMapping: {
+      count: async () => 1
     },
     drug: {
       findMany: async ({ where }: { where: { id: { in: string[] }; dataVersionId: string; isActive: boolean } }) =>
@@ -196,7 +199,7 @@ function createFakeDb(opts: { versionStatus?: 'DRAFT' | 'PUBLISHED'; versionIsCu
           .filter(it => it.prescriptionId === rx.id)
           .sort((a, b) => a.sortOrder - b.sortOrder);
         if (select && '_count' in select) {
-          return { id: rx.id, revision: rx.revision, status: rx.status, imageKey: rx.imageKey, _count: { items: rxItems.length } };
+          return { id: rx.id, profileId: rx.profileId, revision: rx.revision, status: rx.status, imageKey: rx.imageKey, _count: { items: rxItems.length } };
         }
         return { ...rx, items: rxItems, ocrResults: [] };
       },
@@ -251,11 +254,12 @@ function createFakeDb(opts: { versionStatus?: 'DRAFT' | 'PUBLISHED'; versionIsCu
         }
         return { count: data.length };
       },
-      updateMany: async ({ where, data }: { where: { prescriptionId: string }; data: { isConfirmed?: boolean } }) => {
+      updateMany: async ({ where, data }: { where: { prescriptionId: string; usageStatus?: string }; data: { isConfirmed?: boolean; usageStatus?: string } }) => {
         let count = 0;
         for (const it of items) {
-          if (it.prescriptionId === where.prescriptionId) {
+          if (it.prescriptionId === where.prescriptionId && (!where.usageStatus || it.usageStatus === where.usageStatus)) {
             if (data.isConfirmed !== undefined) it.isConfirmed = data.isConfirmed;
+            if (data.usageStatus !== undefined) it.usageStatus = data.usageStatus;
             count++;
           }
         }
@@ -367,6 +371,7 @@ test('user lifecycle: create -> patch (catalog + custom) -> confirm -> edit rese
     assert.equal(confirmed.confirmedRevision, 2);
     assert.ok(confirmed.confirmedAt instanceof Date);
     assert.ok(confirmed.items.every(i => i.isConfirmed));
+    assert.deepEqual(confirmed.items.map(i => i.usageStatus), ['ACTIVE', 'ACTIVE']);
 
     // Edit after confirm -> increments revision, resets status/confirmedAt/confirmedRevision/isConfirmed
     const reEdited = await patchPrescription('user_1', created.id, patchSchema.parse({

@@ -25,6 +25,7 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
   const [ready, setReady] = useState(false),
     [profiles, setProfiles] = useState<Profile[]>([]),
     [profile, setProfile] = useState(""),
+    [defaultUsageStatus, setDefaultUsageStatus] = useState<"ACTIVE" | "STOPPED" | "COMPLETED">("ACTIVE"),
     [title, setTitle] = useState("Đơn thuốc mới"),
     [date, setDate] = useState(""),
     [hospital, setHospital] = useState(""),
@@ -83,12 +84,13 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
             hospitalName: hospital.trim() || null,
             doctorName: doctor.trim() || null,
             ...(isGuest ? {} : { profileId: profile }),
+            ...(!isGuest ? { defaultUsageStatus } : {}),
           }),
         );
         setCreated(rx);
       }
-      if (mode === "OCR" && file) rx = await uploadOcr(rx, file, isGuest);
-      router.push(rxLink(rx.id, "review", isGuest));
+      if (mode === "OCR" && file) rx = await uploadOcr(rx, file, isGuest, false, defaultUsageStatus);
+      router.push(`${rxLink(rx.id, "review", isGuest)}${isGuest ? "&" : "?"}defaultUsageStatus=${defaultUsageStatus}`);
     } catch (e) {
       setErr(message(e));
     } finally {
@@ -134,6 +136,19 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
                 value={profile}
                 disabled={!!created || busy}
                 onChange={(e) => setProfile(e.target.value)}
+              />
+            )}
+            {!isGuest && (
+              <Select
+                label="Trạng thái sử dụng của đơn thuốc này"
+                value={defaultUsageStatus}
+                disabled={!!created || busy}
+                onChange={(e) => setDefaultUsageStatus(e.target.value as "ACTIVE" | "STOPPED" | "COMPLETED")}
+                options={[
+                  { value: "ACTIVE", label: "Đang dùng" },
+                  { value: "STOPPED", label: "Đã ngừng" },
+                  { value: "COMPLETED", label: "Đã hoàn thành" },
+                ]}
               />
             )}
             <Input
@@ -182,8 +197,7 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
                 <Input
                   label="Ảnh JPG, PNG hoặc WEBP (tối đa 8 MB)"
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  capture="environment"
+                  accept="image/*"
                   disabled={busy}
                   onChange={(e) => {
                     const f = e.target.files?.[0];
