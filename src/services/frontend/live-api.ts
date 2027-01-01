@@ -44,6 +44,9 @@ export type Profile = {
   name: string;
   relation: string | null;
   birthDate: string | null;
+  prescriptionCount?: number;
+  activeMedicationCount?: number;
+  recentRiskLevel?: string | null;
 };
 export type Consent = {
   version: string;

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -20,6 +20,8 @@ import {
 import { checkOwner, uploadOcr, type Rx } from "@/services/frontend/rx-live";
 export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedProfileId = searchParams.get("profileId") ?? "";
   const [ready, setReady] = useState(false),
     [profiles, setProfiles] = useState<Profile[]>([]),
     [profile, setProfile] = useState(""),
@@ -40,7 +42,14 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
       .then((p) => {
         if (active) {
           setProfiles(p);
-          setProfile(p[0]?.id ?? "");
+          const savedDefault = window.localStorage.getItem("smartprescription.default-profile") ?? "";
+          setProfile(
+            p.some((profile) => profile.id === requestedProfileId)
+              ? requestedProfileId
+              : p.some((profile) => profile.id === savedDefault)
+                ? savedDefault
+                : p.find((profile) => profile.relation === "SELF")?.id ?? p[0]?.id ?? "",
+          );
           setReady(true);
         }
       })
@@ -50,7 +59,7 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
     return () => {
       active = false;
     };
-  }, [isGuest]);
+  }, [isGuest, requestedProfileId]);
   useEffect(
     () => () => {
       if (preview) URL.revokeObjectURL(preview);
@@ -88,7 +97,7 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
   }
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold">Tải ảnh hoặc nhập đơn thuốc</h1>
+      <h1 className="text-2xl font-bold sm:text-3xl">Tải ảnh hoặc nhập đơn thuốc</h1>
       <Alert tone="warning" title="Môi trường đồ án">
         Chỉ tải ảnh tổng hợp hoặc đã xóa thông tin định danh; OCR và phân tích
         là tham khảo, chưa xác minh lâm sàng.
@@ -105,8 +114,8 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
           <Link href="/guest">Bắt đầu phiên khách</Link>
         </div>
       ) : (
-        <form onSubmit={submit} className="grid lg:grid-cols-12 gap-5">
-          <Card className="lg:col-span-5 p-5 space-y-3 h-fit">
+        <form onSubmit={submit} className="grid min-w-0 gap-4 sm:gap-5 lg:grid-cols-12">
+          <Card className="h-fit min-w-0 space-y-3 p-4 sm:p-5 lg:col-span-5">
             <h2 className="font-bold">Thông tin chung & hồ sơ</h2>
             <Input
               label="Tên đơn thuốc"
@@ -149,11 +158,12 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
               onChange={(e) => setDoctor(e.target.value)}
             />
           </Card>
-          <Card className="lg:col-span-7 p-5 space-y-4">
-            <div className="flex gap-2">
+          <Card className="min-w-0 space-y-4 p-4 sm:p-5 lg:col-span-7">
+            <div className="grid grid-cols-2 gap-2 sm:flex">
               <Button
                 disabled={busy}
                 variant={mode === "OCR" ? "primary" : "outline"}
+                className="min-h-11"
                 onClick={() => setMode("OCR")}
               >
                 Tải ảnh & OCR
@@ -161,6 +171,7 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
               <Button
                 disabled={busy}
                 variant={mode === "MANUAL" ? "primary" : "outline"}
+                className="min-h-11"
                 onClick={() => setMode("MANUAL")}
               >
                 Nhập thủ công
@@ -172,6 +183,7 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
                   label="Ảnh JPG, PNG hoặc WEBP (tối đa 8 MB)"
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
+                  capture="environment"
                   disabled={busy}
                   onChange={(e) => {
                     const f = e.target.files?.[0];
@@ -215,6 +227,7 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
             />
             <Button
               type="submit"
+              className="min-h-11 w-full sm:w-auto"
               isLoading={busy}
               disabled={
                 !accepted || (!isGuest && !profile) || (mode === "OCR" && !file)

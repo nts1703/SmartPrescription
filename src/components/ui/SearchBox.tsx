@@ -7,6 +7,10 @@ export interface SearchBoxProps {
   onChange: (value: string) => void;
   placeholder?: string;
   onSubmit?: () => void;
+  onCompositionStart?: React.CompositionEventHandler<HTMLInputElement>;
+  onCompositionEnd?: React.CompositionEventHandler<HTMLInputElement>;
+  onFocus?: React.FocusEventHandler<HTMLInputElement>;
+  onBlur?: React.FocusEventHandler<HTMLInputElement>;
 }
 
 export const SearchBox: React.FC<SearchBoxProps> = ({
@@ -15,6 +19,10 @@ export const SearchBox: React.FC<SearchBoxProps> = ({
   onChange,
   placeholder = "Nhập từ khóa tìm kiếm...",
   onSubmit,
+  onCompositionStart,
+  onCompositionEnd,
+  onFocus,
+  onBlur,
 }) => {
   const id = useId();
   return (
@@ -29,6 +37,10 @@ export const SearchBox: React.FC<SearchBoxProps> = ({
           type="search"
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onCompositionStart={onCompositionStart}
+          onCompositionEnd={onCompositionEnd}
+          onFocus={onFocus}
+          onBlur={onBlur}
           onKeyDown={(e) => {
             if (e.key === "Enter" && onSubmit) {
               e.preventDefault();
@@ -36,7 +48,7 @@ export const SearchBox: React.FC<SearchBoxProps> = ({
             }
           }}
           placeholder={placeholder}
-          className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-8 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-teal-700"
+          className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white pl-9 pr-8 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-teal-700 sm:text-sm"
         />
         {value ? (
           <button

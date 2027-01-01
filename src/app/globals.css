@@ -1,13 +1,124 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+}
+
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+input, select, textarea { font-size: 16px; }
+
+@media (max-width: 639px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 160% 0; }
+  to { background-position: -160% 0; }
+}
+
+.animate-fade-up {
+  animation: fade-up 420ms ease-out both;
+}
+
+.card-lift {
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgb(15 23 42 / 8%);
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f8fafc 50%, #e2e8f0 75%);
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes auth-fade-slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes auth-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes auth-scan-beam {
+  0% { transform: translateY(-115%); opacity: 0; }
+  15%, 80% { opacity: .8; }
+  100% { transform: translateY(210%); opacity: 0; }
+}
+
+@keyframes auth-aurora {
+  0%, 100% { transform: translate3d(-2%, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -2%, 0) scale(1.06); }
+}
+
+@keyframes auth-shimmer {
+  from { transform: translateX(-150%) skewX(-18deg); }
+  to { transform: translateX(250%) skewX(-18deg); }
+}
+
+@keyframes auth-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes drug-sheet-rise {
+  from { transform: translateY(24px); opacity: .7; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.auth-enter { animation: auth-fade-slide-up 500ms cubic-bezier(.2,.8,.2,1) both; }
+.auth-float { animation: auth-float 5s ease-in-out infinite; }
+.auth-scan-beam { animation: auth-scan-beam 2.8s ease-in-out infinite; }
+.auth-aurora { animation: auth-aurora 13s ease-in-out infinite; }
+.auth-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -35%;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 35%), transparent);
+  opacity: 0;
+}
+.auth-shimmer:hover::after { opacity: 1; animation: auth-shimmer 900ms ease-out; }
+.auth-shake { animation: auth-shake 220ms ease-in-out; }
+.drug-sheet-enter { animation: drug-sheet-rise 220ms cubic-bezier(.2,.8,.2,1) both; }
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
 }

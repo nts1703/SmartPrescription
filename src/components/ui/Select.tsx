@@ -30,7 +30,7 @@ export const Select: React.FC<SelectProps> = ({
       <select
         id={selectId}
         aria-invalid={Boolean(error) || undefined}
-        className={`w-full rounded-lg border px-3 py-2 text-sm bg-white text-slate-900 focus:outline-2 focus:outline-teal-700 ${
+        className={`w-full min-h-[44px] rounded-lg border px-3 py-2 text-base bg-white text-slate-900 focus:outline-2 focus:outline-teal-700 sm:text-sm ${
           error ? "border-red-600" : "border-slate-300"
         } ${className}`}
         {...rest}
