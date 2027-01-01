@@ -55,22 +55,33 @@ function comparisonLabel(value?: AnalysisComparisonType | null) {
   return value ? comparisonLabels[value] : "Chưa rõ phạm vi";
 }
 
-function alertLabel(alert: AnalysisAlert) {
+function effectiveAlertLevel(alert: AnalysisAlert, candidateMode: boolean) {
+  const level = (alert.level ?? "UNKNOWN").toUpperCase();
+  if (level !== "UNKNOWN") return level;
+  const candidate = alert.evidenceSnapshot?.candidateLevel?.toUpperCase();
+  if (candidateMode && (candidate === "RED" || candidate === "YELLOW" || candidate === "GREEN")) {
+    return candidate;
+  }
+  return level;
+}
+
+function alertLabel(alert: AnalysisAlert, candidateMode = false) {
+  const level = effectiveAlertLevel(alert, candidateMode);
   if (alert.type === "DUPLICATE_INGREDIENT") {
-    return alert.level === "UNKNOWN" ? "NGHI TRÙNG HOẠT CHẤT" : "TRÙNG HOẠT CHẤT";
+    return level === "UNKNOWN" ? "NGHI TRÙNG HOẠT CHẤT" : "TRÙNG HOẠT CHẤT";
   }
   if (alert.type === "DOSAGE") return "CẢNH BÁO LIỀU";
   if (alert.type === "UNKNOWN_DRUG") return "THIẾU THÔNG TIN THUỐC";
-  if (alert.type === "INSUFFICIENT_DATA") return "CHƯA ĐỦ DỮ LIỆU";
-  if (alert.level === "RED") return "NGUY HIỂM";
-  if (alert.level === "YELLOW") return "THẬN TRỌNG";
+  if (level === "RED") return candidateMode && alert.level === "UNKNOWN" ? "NGUY HIỂM (ỨNG VIÊN)" : "NGUY HIỂM";
+  if (level === "YELLOW") return candidateMode && alert.level === "UNKNOWN" ? "THẬN TRỌNG (ỨNG VIÊN)" : "THẬN TRỌNG";
   return "TƯƠNG TÁC";
 }
 
-function alertTone(alert: AnalysisAlert): BadgeTone {
-  if (alert.level === "RED") return "danger";
-  if (alert.level === "YELLOW") return "warning";
-  if (alert.level === "GREEN") return "success";
+function alertTone(alert: AnalysisAlert, candidateMode = false): BadgeTone {
+  const level = effectiveAlertLevel(alert, candidateMode);
+  if (level === "RED") return "danger";
+  if (level === "YELLOW") return "warning";
+  if (level === "GREEN") return "success";
   return "neutral";
 }
 
@@ -216,12 +227,19 @@ export function PrescriptionAnalysisView({
     analysis?.resultSnapshot?.checkedPairs ??
     analysis?.verifiedAssessment?.pairs ??
     [];
-  const riskLevel = (
+  const rawVerifiedLevel = (
     analysis?.highestVerifiedLevel ??
     analysis?.verifiedAssessment?.highestLevel ??
     analysis?.highestLevel ??
     "UNKNOWN"
   ).toUpperCase();
+  const candidateTopLevel = (analysis?.resultSnapshot?.highestCandidateLevel ?? "UNKNOWN").toUpperCase();
+  const riskLevel =
+    rawVerifiedLevel === "UNKNOWN" &&
+    candidateMode &&
+    (candidateTopLevel === "RED" || candidateTopLevel === "YELLOW" || candidateTopLevel === "GREEN")
+      ? candidateTopLevel
+      : rawVerifiedLevel;
   const risk = riskStyles[riskLevel] ?? riskStyles.UNKNOWN;
   const verified =
     analysis?.assessmentSource === "VERIFIED" ||
@@ -229,7 +247,9 @@ export function PrescriptionAnalysisView({
     analysis?.verifiedAssessment?.clinicalVerified === true ||
     analysis?.resultSnapshot?.clinicalVerified === true;
   const candidateMode = !verified;
-  const unknownPairs = analysis?.unknownPairs ?? 0;
+  const unknownPairs = candidateMode
+    ? (analysis?.resultSnapshot?.unresolvedCandidatePairs ?? analysis?.unknownPairs ?? 0)
+    : (analysis?.unknownPairs ?? 0);
   const totalPairs = pairs.length || analysis?.totalPairs || 0;
   const riskAlerts =
     analysis?.alerts.filter(
@@ -237,13 +257,13 @@ export function PrescriptionAnalysisView({
         (alert.type === "INTERACTION" ||
           alert.type === "DUPLICATE_INGREDIENT" ||
           alert.type === "DOSAGE") &&
-        (alert.level === "RED" || alert.level === "YELLOW"),
+        ["RED", "YELLOW"].includes(effectiveAlertLevel(alert, candidateMode)),
     ) ?? [];
   const conclusion =
     riskLevel === "RED"
-      ? `Phát hiện ${Math.max(1, riskAlerts.length)} cảnh báo nguy cơ cao`
+      ? `Phát hiện ${Math.max(1, riskAlerts.length)} cảnh báo nguy cơ cao${candidateMode ? " (sàng lọc ứng viên)" : ""}`
       : riskLevel === "YELLOW"
-        ? `Phát hiện ${Math.max(1, riskAlerts.length)} cảnh báo cần lưu ý`
+        ? `Phát hiện ${Math.max(1, riskAlerts.length)} cảnh báo cần lưu ý${candidateMode ? " (sàng lọc ứng viên)" : ""}`
         : riskLevel === "GREEN"
           ? "Không phát hiện tương tác đã biết"
           : unknownPairs > 0
@@ -375,7 +395,7 @@ export function PrescriptionAnalysisView({
                     alert.description ||
                     (alert.type === "DUPLICATE_INGREDIENT"
                       ? "Hai dòng thuốc có thể chứa cùng hoạt chất. Kiểm tra tổng liều với bác sĩ hoặc dược sĩ."
-                      : alert.level === "UNKNOWN"
+                      : effectiveAlertLevel(alert, candidateMode) === "UNKNOWN"
                         ? "Chưa có đủ dữ liệu xác minh cho nội dung này."
                         : alert.title);
                   const nextStep = alert.recommendation;
@@ -383,7 +403,7 @@ export function PrescriptionAnalysisView({
                     <li key={alert.id}>
                       <Card className="space-y-3 p-4 sm:p-5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <Badge tone={alertTone(alert)}>{alertLabel(alert)}</Badge>
+                          <Badge tone={alertTone(alert, candidateMode)}>{alertLabel(alert, candidateMode)}</Badge>
                           <Badge
                             tone={comparisonType === "NEW_VS_EXISTING" ? "info" : "neutral"}
                           >
