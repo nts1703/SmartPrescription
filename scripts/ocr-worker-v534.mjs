@@ -22,7 +22,7 @@ try{
   worker=await createWorker('vie+eng',OEM.LSTM_ONLY,{...await languageOptions(cachePath),logger:()=>{},errorHandler:()=>{}});
   await worker.setParameters({tessedit_pageseg_mode:PSM.AUTO});
   const adaptive=await adaptiveRecognize(input,worker,normalizeOcrConfidence);const data=adaptive.data;
-  const text=String(data.text??'').trim();if(!text)throw new Error('OCR returned empty text');if(text.length>40000)throw new Error('OCR output exceeds limit');
+  const text=String(data.text??'').trim();if(text.length>40000)throw new Error('OCR output exceeds limit');
   const engineVersion=JSON.parse(await readFile(path.resolve('node_modules/tesseract.js/package.json'),'utf8')).version;
   await worker.terminate();worker=undefined;
   await mkdir(dir,{recursive:true});await writeFile(key,preview,{flag:'wx',mode:0o600});

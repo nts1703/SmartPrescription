@@ -14,7 +14,8 @@ import { adaptiveFallback } from './adaptive-fallback';
 import {
   inspectImage,
   formatImageQualityReasons
-} from './image-quality';import { parseOcrFields } from './ocr-field-parser';
+} from './image-quality';
+import { isStrokeSchedule, parseOcrFields } from './ocr-field-parser';
 import { ReviewNames } from './ocr-alias';
 import { filterStrengthCandidates, combinationEvidence } from './strength-matching';
 import { CONSENT_VERSION } from './identity-policy';
@@ -27,6 +28,7 @@ import {
   requireOperationConsent
 } from './operation-consent';
 import { OcrQueue } from './ocr-queue';
+import { requirePrescriptionDocument, unclearPrescription } from './ocr-document';
 const shared = globalThis as typeof globalThis & { spOcrQueue?: OcrQueue };
 const ocrQueue = shared.spOcrQueue ??= new OcrQueue();
 const imageDir=()=>path.join(process.cwd(),'data','private','prescription-images');
@@ -279,6 +281,7 @@ export function candidateLines(text: string) {
     const tableHeader = /tên\s+thuốc.*(?:đvt|đơn vị tính).*số\s+lượng/iu;
     const insurance = /^(?:[ (]*bhyt|đối tượng\s*:|số\s*bhyt|bảo hiểm y tế)(?!\p{L})/iu;
     const footer = /^(?:cộng khoản|tổng số khoản|lời dặn|ngày\s+\d+\s+tháng)(?!\p{L})/iu;
+    const tableUsage = /^uống\s*[,;:]\s*(?:sáng|trưa|chiều|tối)(?!\p{L})/iu;
     let inTable = false;
     type CandidateLine = {
         tableCount?: string;
@@ -302,9 +305,15 @@ export function candidateLines(text: string) {
         const raw = sourceLines[i];
 
         if (!raw.trim()) {
-            // Only bridge a blank before a short closing parenthesis fragment.
+            // One blank can separate the table row and its explicit usage line.
+            // Do not cross headings, a second blank or a previous schedule.
+            const next = sourceLines[i+1]?.normalize('NFC').trim() ?? '';
+            if (current?.tableCount && tableUsage.test(next) &&
+                !current.continuationLines.some(line =>
+                    /(?:uống|tiêm|bôi|sáng|trưa|chiều|tối|cách dùng|đường dùng)/iu.test(line))) continue;
+            // A short closing parenthesis fragment may also follow a blank.
             if (current?.tableCount && current.continuationLines.length === 1 &&
-                /^\p{L}[\p{L} ]{0,60}\)$/u.test(sourceLines[i+1]?.trim() ?? '') &&
+                /^\p{L}[\p{L} ]{0,60}\)$/u.test(next) &&
                 /\(/u.test(current.continuationLines[0]) &&
                 !/\)/u.test(current.continuationLines[0])) continue;
             current = null;
@@ -347,6 +356,15 @@ export function candidateLines(text: string) {
             const repeated = normalized.match(/^(\d{1,3})\s+\d+(?:[.,]\d+)?\s*(?:UI|IU|mg|mcg|g|ml)\s*\(\s*([\p{L}\d-]+)(?=[\s)]|$)/iu);
             const index = current.raw.trim().match(/^\d{1,3}/u)?.[0];
             const name = extractObservedDrugName(current.clean,'CLEAN');
+            // Some tables put the strength on a separate line without repeating
+            // the row number. Require a complete, matching name and no prior strength.
+            const bare = normalized.match(/^\d+(?:[.,]\d+)?\s*(?:UI|IU|mg|mcg|g|ml)\s*\(\s*(\p{L}[\p{L}\d -]{2,})\)$/iu);
+            if (bare && !current.continuationLines.length && norm(bare[1]) === norm(name) &&
+                !/\d\s*(?:mg|mcg|[µμ]g|g|ml|iu|ui|%)/iu.test(current.clean)) {
+                current.continuationLines.push(raw);
+                current.continuationRequiresReview = true;
+                continue;
+            }
             const sameName = repeated && (norm(name) === norm(repeated[2]) ||
                 (name.startsWith('Ï') && norm(name.slice(1)) === norm(repeated[2])));
             if (!current.continuationLines.length && repeated && repeated[1] === index && sameName) {
@@ -360,7 +378,7 @@ export function candidateLines(text: string) {
             const previous = current.continuationLines.at(-1) ?? current.clean;
             const closing = previous.lastIndexOf('(') > previous.lastIndexOf(')') &&
                 /^(?:\d+|[\p{L} ]{1,60})\)$/u.test(normalized);
-            if (closing || /^uống\s*[,;:]\s*(?:sáng|trưa|chiều|tối)(?!\p{L})/iu.test(normalized)) {
+            if (closing || tableUsage.test(normalized)) {
                 current.continuationLines.push(raw);
                 current.continuationRequiresReview = true;
                 continue;
@@ -371,6 +389,7 @@ export function candidateLines(text: string) {
         if (
             continuationPattern.test(normalized) ||
             continuationHint.test(normalized) ||
+            isStrokeSchedule(normalized) ||
             /^(?:sáng|trưa|chiều|tối)\s*[:=]?\s*[|\\](?=\s|[,;]|$)/iu.test(normalized) ||
             /^(?:sáng|trưa|chiều|tối|ngày(?=\s+\d+\s+lần)|mỗi lần|sl|số lượng)\s*[:=]?\s*\d|^(?:uống\s+(?:sau|trước)\s+ăn|cách dùng\s*:|khi cần|nếu đau|cách ngày)/iu.test(normalized)
         ) {
@@ -503,7 +522,7 @@ export function parseCandidateOcrFields(
 // Only transform a search copy. Strength and usage parsing still use raw evidence.
 function productText(text: string): string {
     return text.replace(/\[KDNT\]/giu, ' ')
-        .replace(/(?:\s+[x×]|×)\s*\d+\s*ngày\s*=\s*\d+\s*(?:viên|ống|gói|chai|lọ)(?!\p{L}).*$/iu, '')
+        .replace(/(?:\s+[x×]|×)\s*\d+\s*ng[àa]y\s*=\s*\d+\s*(?:vi[êée]n|ống|gói|chai|lọ)(?!\p{L}).*$/iu, '')
         .replace(/(?<=\S)\s*\((?!\s*(?:XR|ER|SR|MR|CR|DR|XL)\s*\))(?=[^()]*\p{L})[^()]+\)/giu, ' ')
         .replace(/\s+/gu, ' ').trim();
 }
@@ -1197,7 +1216,10 @@ export async function runPrescriptionOcr(request:Request,userId:PrescriptionOwne
 
     await mkdir(imageDir(),{recursive:true});
     const result=await recognize(input,key);saved=true;
+    requirePrescriptionDocument(result.text);
     const extraction=await extract(result.text,id);
+    // A title alone must never clear an existing draft on a retry.
+    if (!extraction.items.length) throw unclearPrescription();
     const finalConsent=await requireOperationConsent(userId);
 
     let retainImage=

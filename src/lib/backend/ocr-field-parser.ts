@@ -33,11 +33,24 @@ function decimal(value:string) {
     : null;
 }
 
+// OCR may drop accents on time labels. Only consider these variants for
+// ambiguous rows, never as input for automatic numeric dose extraction.
+export function isStrokeSchedule(line: string): boolean {
+  return /[|\\]/u.test(line) &&
+    /^(?:s[áa]ng|tr[ưu]a|chi[ềée]u|t[ốo]i)\s*[:=]\s*[01|\\](?=\s|[,;]|$)/iu.test(line);
+}
+
 // Recover only a provisional count, never turn a stroke into a numeric dose.
 // Require an explicit 1, a single complete row and distinct time labels.
 function strokeFrequency(line:string, prior:string):number|null {
   if (!/[|\\]/u.test(line) ||
       /sáng|trưa|chiều|tối|lần|liều|khi\s*cần|nếu|cách\s*ngày|hoặc|tùy|mỗi/iu.test(prior)) return null;
+  if (isStrokeSchedule(line)) {
+    if (/(?:^|\s)(?:sang|trua|chi[ée]u|toi|lan|lieu|khi can|neu|cach ngay|hoac|tuy|moi)(?=\s|[:=]|$)/iu.test(prior)) return null;
+    line = line.replace(/(?<!\p{L})(sang|trua|chi[ée]u|toi)(?=\s*[:=])/giu, label =>
+      /^s/iu.test(label) ? 'sáng' : /^tr/iu.test(label) ? 'trưa' :
+      /^c/iu.test(label) ? 'chiều' : 'tối');
+  }
   const parts=line.replace(/^cách dùng\s*[:=]\s*/iu,'')
     .split(/(?:\s*[,;]\s*|\s+)(?=(?:sáng|trưa|chiều|tối)(?:\s|[:=]))/iu);
   if(parts.length<2 || parts.length>4) return null;
@@ -148,7 +161,7 @@ const find = (pattern: RegExp, source = text) => {
     active.every(slot=>slot && decimal(slot[2])===decimal(first[2])
       && slot[3]?.toLowerCase()===first[3]?.toLowerCase());
   const hasSlots=/(?:sáng|trưa|chiều|tối)(?!\p{L})/iu.test(text);
-  const indeterminateSchedule=uncertainLabel ||
+  const indeterminateSchedule=uncertainLabel || isStrokeSchedule(scheduleLine) ||
     /khi\s*cần|cách\s*ngày|nếu|tùy\s*triệu\s*chứng|\bhoặc\b|\d\s*[-–]\s*\d/iu.test(text)
     || (hasSlots && !uniform)
     || (text.match(/mỗi\s*lần/giu)?.length??0)>1
