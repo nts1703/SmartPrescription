@@ -136,6 +136,88 @@ export type Med = {
   frequencyPerDay: string | null;
   prescription: { title: string | null; revision: number };
 };
+export type AnalysisComparisonType =
+  | "NEW_VS_EXISTING"
+  | "WITHIN_NEW"
+  | "EXISTING_VS_EXISTING";
+export type AnalysisMedicationSource = {
+  source: "NEW" | "EXISTING";
+  itemId: string;
+  medicationName: string;
+  strengthText?: string | null;
+  prescriptionId?: string | null;
+  prescribedAt?: string | null;
+};
+export type AnalysisScopeMedication = {
+  itemId?: string;
+  name: string;
+  ingredients?: string[];
+  strengthText?: string | null;
+  dosageForm?: string | null;
+  prescriptionId?: string | null;
+  prescribedAt?: string | null;
+};
+export type AnalysisScopeSummary = {
+  newMedicationCount: number;
+  existingMedicationCount: number;
+  newMedications: AnalysisScopeMedication[];
+  existingMedications: AnalysisScopeMedication[];
+};
+export type AnalysisCheckedPair = {
+  ingredientAId?: string | null;
+  ingredientBId?: string | null;
+  ingredientAName: string;
+  ingredientBName: string;
+  itemAId: string;
+  itemBId: string;
+  comparisonType: AnalysisComparisonType;
+  sourceA?: AnalysisMedicationSource;
+  sourceB?: AnalysisMedicationSource;
+  sources?: AnalysisMedicationSource[];
+  affectedItems?: string[];
+  level: string;
+  candidateLevel?: string;
+  interactionId?: string | null;
+};
+export type AnalysisVerifiedAssessment = {
+  highestLevel?: string;
+  totalPairs?: number;
+  verifiedPairs?: number;
+  unknownPairs?: number;
+  pairs?: AnalysisCheckedPair[];
+  duplicates?: Array<{
+    ingredientNameA?: string;
+    ingredientNameB?: string;
+    affectedItems?: string[];
+    comparisonType?: AnalysisComparisonType;
+    sources?: AnalysisMedicationSource[];
+    level?: string;
+  }>;
+  clinicalVerified?: boolean;
+};
+export type AnalysisAlert = {
+  id: string;
+  type: string;
+  level: string;
+  title: string;
+  description: string | null;
+  recommendation: string | null;
+  affectedItems: string[] | null;
+  comparisonType?: AnalysisComparisonType | null;
+  sources?: AnalysisMedicationSource[];
+  evidenceSnapshot: {
+    candidateLevel?: string;
+    sourceSeverity?: string;
+    sourceLocator?: string;
+    source?: { name?: string; citation?: string };
+    clinicalVerified?: boolean;
+    comparisonType?: AnalysisComparisonType | null;
+    sources?: AnalysisMedicationSource[];
+    mechanism?: string | null;
+    clinicalEffect?: string | null;
+    reviewStatus?: string | null;
+  } | null;
+};
 export type Analysis = {
   id: string;
   prescriptionId: string;
@@ -147,29 +229,23 @@ export type Analysis = {
   evaluatedPairs: number;
   unknownPairs: number;
   summary: string | null;
+  assessmentSource?: "VERIFIED" | "CANDIDATE" | "UNKNOWN" | string;
+  highestVerifiedLevel?: string;
+  scopeSummary?: AnalysisScopeSummary | null;
+  checkedPairs?: AnalysisCheckedPair[];
+  verifiedAssessment?: AnalysisVerifiedAssessment | null;
   dataVersion: { version: string; status: string };
-  alerts: {
-    id: string;
-    type: string;
-    level: string;
-    title: string;
-    description: string | null;
-    recommendation: string | null;
-    affectedItems: string[] | null;
-    evidenceSnapshot: {
-      candidateLevel?: string;
-      sourceSeverity?: string;
-      sourceLocator?: string;
-      source?: { name?: string; citation?: string };
-      clinicalVerified?: boolean;
-    } | null;
-  }[];
+  alerts: AnalysisAlert[];
   resultSnapshot: {
     demo: boolean;
     clinicalVerified: boolean;
+    assessmentSource?: string;
     highestCandidateLevel?: string;
     highestVerifiedLevel?: string;
     unmappedItems?: string[];
+    scopeSummary?: AnalysisScopeSummary | null;
+    checkedPairs?: AnalysisCheckedPair[];
+    verifiedAssessment?: AnalysisVerifiedAssessment | null;
     dosageAssessment?: {
       status?: string;
       ruleCount?: number;
