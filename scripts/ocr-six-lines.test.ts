@@ -51,3 +51,32 @@ test('Do not guess from ambiguous, conflicting or incomplete rows', () => {
         assert.equal(parseOcrFields(s).frequencyPerDay.value,null,s);
     }
 });
+
+test('Noisy printed suffix is removed from the search copy only', () => {
+    const noisy = '4,, [KDNT] DexlanzoMR 30 (Dexlansoprazol 30 mg) x 10 ngay = 20 Vién';
+    const [line] = candidateLines(noisy);
+    assert.equal(resolveObservedSearchName(line.clean, null, 'CLEAN'), 'DexlanzoMR 30');
+    assert.equal(line.raw, noisy);
+    assert.equal(parseCandidateOcrFields(line).strengthText.value, '30 mg');
+    assert.equal(extractObservedDrugName('1. Alpha XR 30 x 10'), 'Alpha XR 30 x 10');
+});
+
+test('Noisy time labels keep raw evidence and suggest only a count', () => {
+    for (const schedule of ['Sang: 1 Chiéu: | Tối: \\', 'Sang: 1 Chieu: | Toi: \\']) {
+        const [line] = candidateLines('6, MauZeta 60mg x 10 ngay = 20 Vién\n' + schedule);
+        const fields = parseCandidateOcrFields(line);
+        assert.equal(fields.frequencyPerDay.value, 3);
+        assert.equal(fields.frequencyPerDay.raw, schedule);
+        assert.equal(fields.dosePerIntake.value, null);
+        assert.equal(fields.doseUnit.value, null);
+        assert.equal(fields.indeterminateSchedule, true);
+        assert.equal(fields.requiresReview, true);
+    }
+});
+
+test('Noisy duplicate, conditional and conflicting time labels stay unresolved', () => {
+    for (const sample of ['Sang: 1 Sáng: |', 'Khi can\nSang: 1 Chiéu: |',
+        'Sang: | Toi: |', 'Sang: 1 Chiéu: | Toi:', 'Sang: 1 Toi: | 2']) {
+        assert.equal(parseOcrFields(sample).frequencyPerDay.value, null, sample);
+    }
+});
