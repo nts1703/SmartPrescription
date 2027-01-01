@@ -123,12 +123,17 @@ export function DashboardView() {
       {error && <Alert tone="danger" title="Chưa thể tải dữ liệu">{error} <Link className="underline" href="/login">Đăng nhập lại</Link></Alert>}
 
       <Card className="grid gap-4 p-4 sm:grid-cols-[minmax(220px,1fr)_auto] sm:items-end sm:p-5">
-        <Select
-          label="Hồ sơ đang xem"
-          value={selectedId}
-          onChange={(event) => handleProfileChange(event.target.value)}
-          options={people.length ? people.map((profile) => ({ value: profile.id, label: `${profile.name}${profile.relation === "SELF" ? " · Bản thân" : ""}` })) : [{ value: "", label: "Chưa có hồ sơ" }]}
-        />
+        <div className="min-w-0 space-y-3">
+          <Select
+            label="Hồ sơ đang xem"
+            value={selectedId}
+            onChange={(event) => handleProfileChange(event.target.value)}
+            options={people.length ? people.map((profile) => ({ value: profile.id, label: `${profile.name}${profile.relation === "SELF" ? " · Bản thân" : ""}` })) : [{ value: "", label: "Chưa có hồ sơ" }]}
+          />
+          {people.length > 1 && <div className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 sm:hidden" aria-label="Chọn nhanh hồ sơ">
+            {people.map((person) => <button key={person.id} type="button" aria-pressed={selectedId === person.id} onClick={() => handleProfileChange(person.id)} className={`min-h-10 shrink-0 snap-start rounded-full border px-3 text-xs font-semibold ${selectedId === person.id ? "border-teal-700 bg-teal-50 text-teal-900" : "border-slate-200 bg-white text-slate-600"}`}>{person.name}</button>)}
+          </div>}
+        </div>
         <Link href="/profiles"><Button variant="outline"><UsersRound className="h-4 w-4" aria-hidden="true" />Quản lý hồ sơ</Button></Link>
       </Card>
 

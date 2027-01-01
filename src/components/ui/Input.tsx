@@ -5,6 +5,7 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   hint?: string;
   error?: string;
   neutralEmpty?: boolean;
+  leadingIcon?: React.ReactNode;
 }
 
 export const Input: React.FC<InputProps> = ({
@@ -12,6 +13,7 @@ export const Input: React.FC<InputProps> = ({
   hint,
   error,
   neutralEmpty = false,
+  leadingIcon,
   id,
   className = "",
   ...rest
@@ -31,12 +33,15 @@ export const Input: React.FC<InputProps> = ({
         {label}
         {rest.required ? <span className="text-red-700 ml-0.5">*</span> : null}
       </label>
-      <input
-        id={inputId}
-        aria-invalid={Boolean(error) || undefined}
-        className={`w-full min-h-[42px] rounded-lg border px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-teal-700 disabled:bg-slate-100 disabled:text-slate-500 ${surfaceClass} ${className}`}
-        {...rest}
-      />
+      <div className={`relative ${leadingIcon ? "focus-within:rounded-lg focus-within:ring-4 focus-within:ring-teal-500/15" : ""}`}>
+        {leadingIcon && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400" aria-hidden="true">{leadingIcon}</span>}
+        <input
+          id={inputId}
+          aria-invalid={Boolean(error) || undefined}
+          className={`w-full min-h-[44px] rounded-lg border px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-teal-700 sm:text-sm disabled:bg-slate-100 disabled:text-slate-500 ${leadingIcon ? "pl-10" : ""} ${surfaceClass} ${className}`}
+          {...rest}
+        />
+      </div>
       {error ? (
         <p role="alert" className="text-xs font-medium text-red-700">
           Lỗi: {error}

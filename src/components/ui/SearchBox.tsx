@@ -48,7 +48,7 @@ export const SearchBox: React.FC<SearchBoxProps> = ({
             }
           }}
           placeholder={placeholder}
-          className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-8 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-teal-700"
+          className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white pl-9 pr-8 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-teal-700 sm:text-sm"
         />
         {value ? (
           <button

@@ -29,7 +29,7 @@ export const Header: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
-      <div className="bg-sky-950 text-sky-50 text-xs py-1.5 px-4">
+      <div className="hidden bg-sky-950 px-4 py-1.5 text-xs text-sky-50 sm:block">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Badge tone="warning">DỮ LIỆU THẬT · BẢN THỬ NGHIỆM</Badge>
@@ -41,12 +41,12 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-2.5 font-bold text-lg text-slate-900 shrink-0">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white text-sm font-extrabold">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6 lg:px-8">
+        <Link href="/" className="flex min-w-0 shrink items-center gap-2 font-bold text-sm text-slate-900 sm:gap-2.5 sm:text-lg">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-sm font-extrabold text-white">
             SP
           </span>
-          <span>SmartPrescription</span>
+          <span className="truncate">SmartPrescription</span>
         </Link>
 
         <nav aria-label="Điều hướng chính" className="hidden xl:flex items-center gap-1">
@@ -80,7 +80,7 @@ export const Header: React.FC = () => {
           aria-expanded={mobileOpen}
           aria-label="Mở hoặc đóng menu điều hướng"
           onClick={() => setMobileOpen((v) => !v)}
-          className="xl:hidden px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer"
+          className="xl:hidden min-h-11 shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 cursor-pointer"
         >
           {mobileOpen ? "Đóng menu" : "Menu"}
         </button>
@@ -93,7 +93,7 @@ export const Header: React.FC = () => {
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
+              className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
             >
               {item.label}
             </Link>

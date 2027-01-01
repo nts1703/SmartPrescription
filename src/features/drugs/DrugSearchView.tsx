@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
-import { Modal } from "@/components/ui/Modal";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { Select } from "@/components/ui/Select";
@@ -23,7 +22,7 @@ const pageValue = (value: string | null) => {
   return Number.isSafeInteger(parsed) && parsed > 0 && parsed <= 1000 ? parsed : 1;
 };
 
-function formatManufacturerName(value: string): string {
+export function formatManufacturerName(value: string): string {
   const normalized = value.trim().replace(/\s+/g, " ");
   if (!normalized || normalized !== normalized.toLocaleUpperCase("vi")) return normalized;
 
@@ -160,6 +159,20 @@ export const DrugSearchView: React.FC = () => {
     });
     return () => { current = false; };
   }, [selectedName, variantStrength, variantForm, variantPage]);
+
+  useEffect(() => {
+    if (!selected) return;
+    const previousOverflow = document.body.style.overflow;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpandedGroup(null);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selected]);
 
   const visibleVariants = (variants?.items ?? []).filter((item) => {
     const needle = variantSearch.trim().toLocaleLowerCase("vi");
@@ -389,17 +402,23 @@ export const DrugSearchView: React.FC = () => {
           )}
         </section>
       )}
-      <Modal
-        open={Boolean(selected)}
-        title={selected?.displayName ?? "Chi tiết thuốc"}
-        onClose={() => setExpandedGroup(null)}
-        maxWidthClass="max-w-3xl"
-      >
-        {selected && (
-          <div className="max-h-[76vh] space-y-4 overflow-y-auto pr-1">
+      {selected && (
+        <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setExpandedGroup(null); }} className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-[2px]">
+          <section role="dialog" aria-modal="true" aria-labelledby="drug-group-dialog-title" onMouseDown={(event) => event.stopPropagation()} className="drug-sheet-enter absolute inset-x-0 bottom-0 flex max-h-[86dvh] flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl md:inset-y-0 md:left-auto md:right-0 md:h-full md:max-h-full md:w-full md:max-w-xl md:rounded-none md:border-y-0 md:border-r-0 md:border-l md:shadow-2xl">
+            <div className="shrink-0 border-b border-slate-100 px-4 pb-3 pt-2 sm:px-6 sm:pt-5">
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 md:hidden" />
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 id="drug-group-dialog-title" className="truncate text-lg font-bold text-slate-950">{selected.displayName}</h2>
+                  <p className="mt-0.5 text-xs text-slate-500">{formatCount(selected.variantCount)} số đăng ký trong nhóm</p>
+                </div>
+                <button type="button" aria-label="Đóng danh sách sản phẩm" onClick={() => setExpandedGroup(null)} className="flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-teal-700">Đóng</button>
+              </div>
+            </div>
+            <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 md:pb-6">
             <div className="flex items-center gap-2 text-sm text-slate-500">
               <Building2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
-              <span>{formatCount(selected.variantCount)} số đăng ký trong nhóm</span>
+              <span>{selected.activeIngredients.join(" · ") || "Thông tin hoạt chất chưa có"}</span>
             </div>
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(190px,0.55fr)]">
               <Input
@@ -462,9 +481,10 @@ export const DrugSearchView: React.FC = () => {
                 Không có sản phẩm khớp bộ lọc này.
               </p>
             )}
-          </div>
-        )}
-      </Modal>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 };

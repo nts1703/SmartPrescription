@@ -37,7 +37,7 @@ export const Button: React.FC<ButtonProps> = ({
     type={type}
     disabled={disabled || isLoading}
     aria-busy={isLoading || undefined}
-    className={`inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+    className={`inline-flex min-h-[44px] items-center justify-center font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer sm:min-h-0 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
     {...rest}
   >
     {isLoading ? (

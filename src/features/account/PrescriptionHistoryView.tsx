@@ -43,6 +43,7 @@ export function PrescriptionHistoryView({ initialProfileId = "" }: { initialProf
   const [sort, setSort] = useState<SortFilter>("newest");
   const [localError, setLocalError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const { data: people } = useResource(useCallback(() => profiles(), []));
   const fromDate = dateRange ? dateFromDays(Number(dateRange)) : undefined;
@@ -119,7 +120,11 @@ export function PrescriptionHistoryView({ initialProfileId = "" }: { initialProf
       </header>
 
       <Card className="space-y-4 p-4 sm:p-5">
-        <div className="flex items-center gap-2"><SlidersHorizontal className="h-4 w-4 text-teal-800" aria-hidden="true" /><h2 className="font-semibold text-slate-950">Lọc đơn thuốc</h2></div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="hidden items-center gap-2 md:flex"><SlidersHorizontal className="h-4 w-4 text-teal-800" aria-hidden="true" /><h2 className="font-semibold text-slate-950">Lọc đơn thuốc</h2></div>
+          <button type="button" aria-expanded={filtersOpen} aria-controls="prescription-history-filters" onClick={() => setFiltersOpen((open) => !open)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 md:hidden"><SlidersHorizontal className="h-4 w-4 text-teal-800" aria-hidden="true" />Bộ lọc{activeFilters.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-teal-700 px-1.5 text-xs text-white">{activeFilters.length}</span>}</button>
+        </div>
+        <div id="prescription-history-filters" className={`${filtersOpen ? "block" : "hidden"} space-y-4 md:block`}>
         <form className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" onSubmit={(event) => { event.preventDefault(); setPage(1); setQ(qDraft.trim()); }}>
           <div className="sm:col-span-2 lg:col-span-3"><Input label="Tìm kiếm" placeholder="Tên thuốc, bệnh viện, bác sĩ hoặc tiêu đề đơn" value={qDraft} maxLength={100} onChange={(event) => setQDraft(event.target.value)} /></div>
           <Select label="Hồ sơ sức khỏe" value={profileId} onChange={(event) => { setPage(1); setProfileId(event.target.value); }} options={[{ value: "", label: "Tất cả hồ sơ" }, ...(people ?? []).map((person) => ({ value: person.id, label: person.name }))]} />
@@ -136,6 +141,7 @@ export function PrescriptionHistoryView({ initialProfileId = "" }: { initialProf
           <Button size="sm" variant={dateRange === "30" ? "primary" : "outline"} onClick={() => { setPage(1); setDateRange(dateRange === "30" ? "" : "30"); }}>30 ngày qua</Button>
         </div>
         {activeFilters.length > 0 && <div className="flex flex-wrap gap-2" aria-label="Bộ lọc đang bật">{activeFilters.map((filter) => <button type="button" key={filter.label} onClick={() => { filter.clear(); setPage(1); }} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-3 text-xs font-medium text-teal-900 hover:bg-teal-100">{filter.label}<X className="h-3.5 w-3.5" aria-hidden="true" /></button>)}</div>}
+        </div>
       </Card>
 
       {(localError || error) && <Alert tone="danger" title="Không thể xử lý yêu cầu">{localError || error} <Link className="underline" href="/login">Đăng nhập</Link></Alert>}
@@ -145,12 +151,28 @@ export function PrescriptionHistoryView({ initialProfileId = "" }: { initialProf
         {!loading && visibleRows.length === 0 && <Card className="border-dashed p-8 text-center"><p className="font-semibold text-slate-900">Chưa có đơn phù hợp</p><p className="mt-1 text-sm text-slate-600">Thử xóa bớt bộ lọc hoặc tạo đơn thuốc mới.</p></Card>}
         {visibleRows.map((row) => {
           const names = row.itemNamesPreview ?? [];
-          return <Card key={row.id} className="card-lift p-4 sm:p-5">
+          return <Card key={row.id} className="card-lift p-4 sm:p-5 md:hidden">
             <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h2 className="truncate font-bold text-slate-950">{row.title || row.hospitalName || "Đơn thuốc"}</h2><p className="mt-1 text-sm text-slate-600">{row.hospitalName || "Chưa ghi nhận cơ sở y tế"}{row.doctorName ? ` · ${row.doctorName}` : ""}</p><p className="mt-1 text-xs text-slate-500">{row.prescriptionDate?.slice(0, 10) ?? row.updatedAt.slice(0, 10)} · {row._count.items} dòng thuốc · Phiên bản {row.revision}</p></div><div className="flex flex-wrap gap-2"><Badge tone={row.status === "DRAFT" ? "warning" : "success"}>{row.status === "DRAFT" ? "Nháp / chờ rà soát" : row.status === "ANALYZED" ? "Đã phân tích" : "Đã xác nhận"}</Badge>{riskLabel(row.latestRiskLevel)}</div></div>
             <div className="mt-3 flex flex-wrap gap-1.5">{names.length ? <>{names.slice(0, 3).map((name) => <Badge key={name}>{name}</Badge>)}{row._count.items > names.length && <Badge tone="neutral">+{row._count.items - names.length} thuốc khác</Badge>}</> : <span className="text-xs text-slate-500">Chưa có tên thuốc trong phần tóm tắt · {row._count.items} dòng</span>}</div>
-            <div className="mt-4 flex flex-wrap gap-2"><Link href={rxLink(row.id, "review", false)}><Button size="sm" variant="outline">{row.status === "DRAFT" ? "Tiếp tục rà soát" : "Mở đơn thuốc"}</Button></Link>{row.status === "ANALYZED" && <Link href={rxLink(row.id, "analysis", false)}><Button size="sm">Xem kết quả phân tích</Button></Link>}<Button size="sm" variant="danger" disabled={busy} onClick={() => remove(row)}>Xóa đơn</Button></div>
+            <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap"><Link className="block" href={rxLink(row.id, "review", false)}><Button size="sm" variant="outline" className="w-full sm:w-auto">{row.status === "DRAFT" ? "Tiếp tục rà soát" : "Mở đơn thuốc"}</Button></Link>{row.status === "ANALYZED" && <Link className="block" href={rxLink(row.id, "analysis", false)}><Button size="sm" className="w-full sm:w-auto">Xem kết quả phân tích</Button></Link>}<Button size="sm" variant="danger" className="w-full sm:w-auto" disabled={busy} onClick={() => remove(row)}>Xóa đơn</Button></div>
           </Card>;
         })}
+      </div>
+      <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
+        <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+          <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3 font-semibold">Đơn thuốc</th><th className="px-4 py-3 font-semibold">Ngày</th><th className="px-4 py-3 font-semibold">Trạng thái</th><th className="px-4 py-3 font-semibold">Thuốc</th><th className="px-4 py-3 font-semibold">Thao tác</th></tr></thead>
+          <tbody className="divide-y divide-slate-100">
+            {visibleRows.map((row) => (
+              <tr key={row.id} className="align-top hover:bg-slate-50/70">
+                <td className="max-w-[260px] px-4 py-3"><p className="truncate font-semibold text-slate-900">{row.title || row.hospitalName || "Đơn thuốc"}</p><p className="mt-1 truncate text-xs text-slate-500">{row.hospitalName || "Chưa ghi nhận cơ sở y tế"}{row.doctorName ? ` · ${row.doctorName}` : ""}</p></td>
+                <td className="whitespace-nowrap px-4 py-3 text-slate-600">{row.prescriptionDate?.slice(0, 10) ?? row.updatedAt.slice(0, 10)}</td>
+                <td className="px-4 py-3"><div className="flex flex-col items-start gap-1"><Badge tone={row.status === "DRAFT" ? "warning" : "success"}>{row.status === "DRAFT" ? "Nháp" : row.status === "ANALYZED" ? "Đã phân tích" : "Đã xác nhận"}</Badge>{riskLabel(row.latestRiskLevel)}</div></td>
+                <td className="px-4 py-3 text-slate-600">{row._count.items} dòng{row.itemNamesPreview?.length ? ` · ${row.itemNamesPreview.slice(0, 2).join(", ")}` : ""}</td>
+                <td className="px-4 py-3"><div className="flex flex-wrap gap-1.5"><Link href={rxLink(row.id, "review", false)}><Button size="sm" variant="outline">Mở đơn</Button></Link>{row.status === "ANALYZED" && <Link href={rxLink(row.id, "analysis", false)}><Button size="sm">Phân tích</Button></Link>}</div></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
       {data && <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-slate-600">Trang {page} · {data.pagination.total} đơn</p><Pagination page={page} totalPages={Math.min(1000, data.pagination.totalPages)} onPageChange={setPage} /></div>}
     </div>

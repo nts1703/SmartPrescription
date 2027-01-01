@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { drugService } from "@/services/frontend/drug.service";
 import type { DrugGroupSummary } from "@/services/frontend/drug.service";
-import { DrugSearchView } from "@/features/drugs/DrugSearchView";
+import type { DrugSummary } from "@/services/frontend/types";
+import { DrugSearchView, formatManufacturerName } from "@/features/drugs/DrugSearchView";
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
@@ -39,6 +40,21 @@ function groupCardCount() {
   return screen.getAllByRole("button", { name: /^Mở biến thể / }).length;
 }
 
+const sampleVariant: DrugSummary = {
+  id: "variant-1",
+  name: "Paracetamol DHG 500mg",
+  registrationNumber: "VD-12345-67",
+  strength: "500mg",
+  dosageForm: "Viên nén",
+  manufacturer: "CHI NHÁNH CÔNG TY CỔ PHẦN DƯỢC HẬU GIANG",
+  country: "Việt Nam",
+  packaging: "",
+  activeIngredients: ["Paracetamol"],
+  verificationStatus: "UNKNOWN",
+  dataVersion: "v1",
+  isMock: false,
+};
+
 describe("DrugSearchView grouped result density", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/drugs");
@@ -69,17 +85,29 @@ describe("DrugSearchView grouped result density", () => {
     }));
     vi.mocked(drugService.listGroupVariants).mockResolvedValue({
       sourceMode: "API",
-      data: { items: [], total: 0, page: 1, totalPages: 1 },
+      data: { items: [sampleVariant], total: 1, page: 1, totalPages: 1 },
     });
   });
 
-  it("shows six groups by default and expands to twelve per page", async () => {
+  it("shows six compact groups, keeps filters collapsed, and opens a product sheet", async () => {
     render(<DrugSearchView />);
 
     await screen.findByRole("button", { name: "Mở biến thể Thuốc mẫu 1" });
     await waitFor(() => expect(groupCardCount()).toBe(6));
     expect(screen.getByRole("button", { name: "Xem thêm tất cả 15 loại thuốc" })).toBeTruthy();
     expect(screen.queryByText(/Trang 1 \/ 2/)).toBeNull();
+    expect(screen.queryByLabelText("Dạng bào chế")).toBeNull();
+    expect(screen.queryByText("Nhà sản xuất 1")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /Bộ lọc/ }));
+    expect(screen.getByLabelText("Dạng bào chế")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mở biến thể Thuốc mẫu 1" }));
+    expect(screen.getByRole("dialog", { name: "Thuốc mẫu 1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "500mg" })).toBeTruthy();
+    expect(await screen.findByText("Paracetamol DHG 500mg")).toBeTruthy();
+    expect(formatManufacturerName(sampleVariant.manufacturer)).toBe("Chi Nhánh Công Ty Cổ Phần Dược Hậu Giang");
+    fireEvent.click(screen.getByRole("button", { name: "Đóng danh sách sản phẩm" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Xem thêm tất cả 15 loại thuốc" }));
     await waitFor(() => expect(groupCardCount()).toBe(12));
