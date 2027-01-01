@@ -142,7 +142,7 @@ test('UT-CATALOG-GROUP-004 | Return grouped DB rows and facets without expanding
     assert.ok(calls[0].values.includes('version-a'));
     assert.ok(String(calls[0].sql).includes('all_group_popularity'));
     assert.ok(String(calls[0].sql).includes('ranked_groups'));
-    assert.ok(String(calls[0].sql).includes('g."relevanceRank" ASC,g.popularity DESC,g."groupKey" ASC'));
+    assert.ok(String(calls[0].sql).includes('g."relevanceRank" ASC,g."variantCount" DESC,g."groupKey" ASC'));
   } finally {
     if(previous===undefined) delete holder.smartPrescriptionBackendPrisma;
     else holder.smartPrescriptionBackendPrisma=previous;
@@ -186,8 +186,10 @@ test('UT-CATALOG-GROUP-004A | Share group relevance and popularity ordering with
     assert.ok(groupedSql[0]?.includes('ranked_groups'));
     assert.ok(flatSql[0]?.includes('ranked_groups'));
     assert.ok(groupedSql[0]?.includes('min(m."relevanceRank")::int AS "relevanceRank"'));
+    assert.ok(groupedSql[0]?.includes('g."relevanceRank" ASC,g."variantCount" DESC,g."groupKey" ASC'));
+    assert.ok(groupedSql[0]?.includes('CASE WHEN'));
     assert.ok(flatSql[0]?.includes('ORDER BY r."relevanceRank" ASC,popularity.popularity DESC,m."groupKey" ASC,m.name ASC,m.id ASC'));
-    assert.ok(groupedSql[0]?.includes('ORDER BY g."relevanceRank" ASC,g.popularity DESC,g."groupKey" ASC'));
+    assert.ok(groupedSql[0]?.includes('ORDER BY g."relevanceRank" ASC,g."variantCount" DESC,g."groupKey" ASC'));
     assert.ok(groupedSql[0]?.includes('all_group_popularity'));
     assert.ok(flatSql[0]?.includes('all_group_popularity'));
   } finally {

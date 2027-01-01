@@ -218,9 +218,9 @@ type DrugGroupRow = {
 };
 
 function matchedDrugsCte(where:Prisma.Sql,versionId:string,q:string) {
-  const normalizedName=folded(Prisma.sql`d.name`);
+  const normalizedGroupKey=groupKeySql(Prisma.sql`d.name`);
   const relevanceRank=q
-    ? Prisma.sql`CASE WHEN ${normalizedName}=${q} THEN 0 WHEN strpos(${normalizedName},${q})=1 THEN 1 ELSE 2 END`
+    ? Prisma.sql`CASE WHEN ${normalizedGroupKey}=${q} THEN 0 WHEN strpos(${normalizedGroupKey},${q})=1 THEN 1 ELSE 2 END`
     : Prisma.sql`0`;
   return Prisma.sql`WITH all_group_popularity AS (
     SELECT ${groupKeySql(Prisma.sql`d.name`)} AS "groupKey",count(DISTINCT d.id)::int AS popularity
@@ -299,7 +299,7 @@ async function searchDrugGroups(
           ) mfg
         ) AS "sampleManufacturers"
       FROM grouped g
-      ORDER BY g."relevanceRank" ASC,g.popularity DESC,g."groupKey" ASC
+      ORDER BY g."relevanceRank" ASC,g."variantCount" DESC,g."groupKey" ASC
       LIMIT ${input.limit} OFFSET ${(input.page-1)*input.limit}
     `),
     p.$queryRaw<Array<{count:bigint}>>(Prisma.sql`${cte} SELECT count(DISTINCT m."groupKey") AS count FROM matched m`),
