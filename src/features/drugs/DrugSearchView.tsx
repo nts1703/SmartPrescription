@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpRight, Building2, ChevronDown, ChevronUp, Layers3, Pill } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, Filter, Layers3, Pill } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
+import { Modal } from "@/components/ui/Modal";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { Select } from "@/components/ui/Select";
@@ -22,6 +23,22 @@ const pageValue = (value: string | null) => {
   return Number.isSafeInteger(parsed) && parsed > 0 && parsed <= 1000 ? parsed : 1;
 };
 
+function formatManufacturerName(value: string): string {
+  const normalized = value.trim().replace(/\s+/g, " ");
+  if (!normalized || normalized !== normalized.toLocaleUpperCase("vi")) return normalized;
+
+  return normalized
+    .toLocaleLowerCase("vi")
+    .replace(/(^|[\s/.-])(\p{L})/gu, (_, separator: string, letter: string) =>
+      separator + letter.toLocaleUpperCase("vi"),
+    )
+    .replace(/\b(dhg|opc|tnhh|ctcp|jsc|usa)\b/giu, (acronym) => acronym.toLocaleUpperCase("vi"));
+}
+
+function formatCount(value: number): string {
+  return value.toLocaleString("vi-VN");
+}
+
 export const DrugSearchView: React.FC = () => {
   const params = useSearchParams();
   const query = params.get("q") ?? "";
@@ -32,6 +49,7 @@ export const DrugSearchView: React.FC = () => {
   const page = pageValue(params.get("page"));
   const [queryDraft, setQueryDraft] = useState(query);
   const [composing, setComposing] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [showAllGroups, setShowAllGroups] = useState(false);
   const [totalRegistrations, setTotalRegistrations] = useState<number | null>(null);
   const composingRef = useRef(false);
@@ -146,6 +164,7 @@ export const DrugSearchView: React.FC = () => {
   const visibleVariants = (variants?.items ?? []).filter((item) => {
     const needle = variantSearch.trim().toLocaleLowerCase("vi");
     return !needle ||
+      item.name.toLocaleLowerCase("vi").includes(needle) ||
       item.manufacturer.toLocaleLowerCase("vi").includes(needle) ||
       item.registrationNumber.toLocaleLowerCase("vi").includes(needle);
   });
@@ -153,6 +172,14 @@ export const DrugSearchView: React.FC = () => {
     ...(data?.dosageForms ?? []).map((value) => ({ value, label: value }))];
   const manufacturerOptions = [{ value: "", label: "Tất cả nhà sản xuất" },
     ...(data?.manufacturers ?? []).map((value) => ({ value, label: value }))];
+  const activeFilterCount = [dosageForm, strength, manufacturer].filter(Boolean).length;
+  const totalRegistrationLabel = totalRegistrations === null
+    ? formatCount(data?.groups.reduce((sum, group) => sum + group.variantCount, 0) ?? 0)
+    : formatCount(totalRegistrations);
+  const variantFormOptions = [
+    { value: "", label: "Tất cả dạng bào chế" },
+    ...(selected?.dosageForms ?? []).map((value) => ({ value, label: value })),
+  ];
 
   return (
     <div className="animate-fade-up space-y-6">
@@ -165,51 +192,65 @@ export const DrugSearchView: React.FC = () => {
         </p>
       </header>
 
-      <Card className="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-[minmax(240px,1.6fr)_1fr_1fr_1fr]">
-        <SearchBox
-          label="Từ khóa"
-          value={queryDraft}
-          onChange={(value) => {
-            setShowAllGroups(false);
-            setQueryDraft(value);
-            update({ page: "" });
-          }}
-          onFocus={() => { focusedRef.current = true; }}
-          onBlur={() => { focusedRef.current = false; }}
-          onCompositionStart={() => { composingRef.current = true; setComposing(true); }}
-          onCompositionEnd={(event) => {
-            composingRef.current = false;
-            setComposing(false);
-            setShowAllGroups(false);
-            setQueryDraft(event.currentTarget.value);
-            update({ page: "" });
-          }}
-          placeholder="Tên thuốc, hoạt chất hoặc số đăng ký"
-        />
-        <Select label="Dạng bào chế" options={formOptions} value={dosageForm}
-          onChange={(event) => { setShowAllGroups(false); update({ dosageForm: event.target.value, page: "" }); }} />
-        <Input label="Hàm lượng" placeholder="Ví dụ: 500 mg" value={strength}
-          onChange={(event) => { setShowAllGroups(false); update({ strength: event.target.value, page: "" }); }} />
-        <Select label="Nhà sản xuất" options={manufacturerOptions} value={manufacturer}
-          onChange={(event) => { setShowAllGroups(false); update({ manufacturer: event.target.value, page: "" }); }} />
-        <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-4">
-          <span className="mr-1 text-xs font-semibold text-slate-500">Chế độ xem</span>
-          <Button size="sm" variant={grouped ? "primary" : "outline"} onClick={() => {
-            setShowAllGroups(false); setExpandedGroup(null); update({ grouped: "", page: "" });
-          }}>
-            <Layers3 className="h-4 w-4" aria-hidden="true" /> Gom theo tên thuốc
-          </Button>
-          <Button size="sm" variant={!grouped ? "primary" : "outline"} onClick={() => {
-            setShowAllGroups(false); setExpandedGroup(null); update({ grouped: "0", page: "" });
-          }}>Xem tất cả SĐK</Button>
-          {(query || dosageForm || strength || manufacturer) && (
-            <Button size="sm" variant="ghost" onClick={() => {
-              setShowAllGroups(false);
-              setQueryDraft("");
-              update({ q: "", dosageForm: "", strength: "", manufacturer: "", page: "" });
-            }}>Xóa bộ lọc</Button>
-          )}
+      <Card className="space-y-3 p-3 sm:p-4">
+        <div className="flex items-end gap-2 sm:gap-3">
+          <div className="min-w-0 flex-1">
+            <SearchBox
+              label="Tìm thuốc"
+              value={queryDraft}
+              onChange={(value) => {
+                setShowAllGroups(false);
+                setQueryDraft(value);
+                update({ page: "" });
+              }}
+              onFocus={() => { focusedRef.current = true; }}
+              onBlur={() => { focusedRef.current = false; }}
+              onCompositionStart={() => { composingRef.current = true; setComposing(true); }}
+              onCompositionEnd={(event) => {
+                composingRef.current = false;
+                setComposing(false);
+                setShowAllGroups(false);
+                setQueryDraft(event.currentTarget.value);
+                update({ page: "" });
+              }}
+              placeholder="Tên thuốc, hoạt chất hoặc số đăng ký"
+            />
+          </div>
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="drug-search-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+            className="mb-px inline-flex h-[42px] shrink-0 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+          >
+            <Filter className="h-4 w-4" aria-hidden="true" />
+            Bộ lọc
+            {activeFilterCount > 0 && (
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-teal-700 px-1.5 py-0.5 text-xs font-bold text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
         </div>
+        {filtersOpen && (
+          <div id="drug-search-filters" className="grid gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Select label="Dạng bào chế" options={formOptions} value={dosageForm}
+              onChange={(event) => { setShowAllGroups(false); update({ dosageForm: event.target.value, page: "" }); }} />
+            <Input label="Hàm lượng" placeholder="Ví dụ: 500 mg" value={strength}
+              onChange={(event) => { setShowAllGroups(false); update({ strength: event.target.value, page: "" }); }} />
+            <Select label="Hãng sản xuất" options={manufacturerOptions} value={manufacturer}
+              onChange={(event) => { setShowAllGroups(false); update({ manufacturer: event.target.value, page: "" }); }} />
+            {(query || dosageForm || strength || manufacturer) && (
+              <div className="flex items-end">
+                <Button size="sm" variant="ghost" className="w-full sm:w-auto" onClick={() => {
+                  setShowAllGroups(false);
+                  setQueryDraft("");
+                  update({ q: "", dosageForm: "", strength: "", manufacturer: "", page: "" });
+                }}>Xóa bộ lọc</Button>
+              </div>
+            )}
+          </div>
+        )}
       </Card>
 
       {error ? (
@@ -221,132 +262,106 @@ export const DrugSearchView: React.FC = () => {
           description="Thử từ khóa khác hoặc bỏ bớt điều kiện lọc." />
       ) : (
         <section className="space-y-4" aria-live="polite">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-slate-600">
-            {grouped ? data.total + " nhóm thuốc" : data.total + " số đăng ký"}
-            {queryDraft.trim() ? " phù hợp với “" + queryDraft.trim() + "”" : ""}
-          </p>
-          {grouped && showAllGroups && <Button size="sm" variant="outline" onClick={() => { setShowAllGroups(false); update({ page: "" }); }}>Thu gọn (chỉ xem 6 loại tiêu biểu)</Button>}
+          <div className="flex min-w-0 items-center justify-between gap-2 sm:gap-4">
+            <p className="min-w-0 truncate text-xs text-slate-600 sm:text-sm" title={queryDraft.trim() ? `Kết quả phù hợp với ${queryDraft.trim()}` : undefined}>
+              {grouped
+                ? showAllGroups
+                  ? `${formatCount(data.total)} nhóm · ${totalRegistrationLabel} SĐK`
+                  : `${Math.min(6, data.total)} thuốc nổi bật (${formatCount(data.total)} nhóm · ${totalRegistrationLabel} SĐK)`
+                : `${formatCount(data.total)} SĐK`}
+              {queryDraft.trim() ? ` · “${queryDraft.trim()}”` : ""}
+            </p>
+            <div role="group" aria-label="Chế độ xem" className="flex shrink-0 items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+              <button type="button" aria-pressed={grouped}
+                onClick={() => { setShowAllGroups(false); setExpandedGroup(null); update({ grouped: "", page: "" }); }}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold transition sm:px-3 ${grouped ? "bg-white text-teal-800 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}>
+                <Layers3 className="h-3.5 w-3.5" aria-hidden="true" /> Gom nhóm
+              </button>
+              <button type="button" aria-pressed={!grouped}
+                onClick={() => { setShowAllGroups(false); setExpandedGroup(null); update({ grouped: "0", page: "" }); }}
+                className={`rounded-md px-2 py-1.5 text-xs font-semibold transition sm:px-3 ${!grouped ? "bg-white text-teal-800 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}>
+                Tất cả SĐK
+              </button>
+            </div>
           </div>
+          {grouped && showAllGroups && (
+            <div>
+              <Button size="sm" variant="ghost" onClick={() => { setShowAllGroups(false); update({ page: "" }); }}>
+                Thu gọn (6 thuốc nổi bật)
+              </Button>
+            </div>
+          )}
           {grouped ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {visibleGroups.map((group) => {
-                const isOpen = expandedGroup === group.groupKey;
-                return (
-                  <Card key={group.groupKey} className="card-lift overflow-hidden">
-                    <div className="space-y-4 p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <h2 className="text-lg font-bold text-slate-950">{group.displayName}</h2>
-                          <p className="mt-1 text-sm text-slate-600">
-                            {group.activeIngredients.join(", ") || "Chưa có thông tin hoạt chất"}
-                          </p>
-                        </div>
-                        <Badge tone="info">{group.variantCount} NSX / SĐK</Badge>
-                      </div>
-                      <div>
-                        <p className="mb-2 text-xs font-semibold text-slate-500">Hàm lượng</p>
-                        <div className="flex flex-wrap gap-2">
-                          {group.strengths.map((value) => <Badge key={value}>{value}</Badge>)}
-                          {!group.strengths.length && <span className="text-sm text-slate-500">Chưa ghi nhận</span>}
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                        <p className="text-xs text-slate-500">
-                          {group.dosageForms.join(" · ") || "Chưa rõ dạng bào chế"}
-                          {group.sampleManufacturers.length ? " · " + group.sampleManufacturers.slice(0, 2).join(", ") : ""}
-                        </p>
-                        <Button size="sm" variant={isOpen ? "secondary" : "outline"}
-                          aria-expanded={isOpen} onClick={() => {
-                            setExpandedGroup(isOpen ? null : group.groupKey);
-                            setVariantSearch(""); setVariantStrength(""); setVariantForm(""); setVariantPage(1);
-                          }}>
-                          {isOpen ? "Đóng danh sách" : "Xem " + group.variantCount + " sản phẩm"}
-                          {isOpen ? <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                            : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
-                        </Button>
-                      </div>
-                    </div>
-                    {isOpen && (
-                      <div className="space-y-4 border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5">
-                        <div className="flex items-center gap-2">
-                          <Building2 className="h-4 w-4 text-teal-800" aria-hidden="true" />
-                          <h3 className="font-semibold text-slate-900">Chọn nhà sản xuất hoặc số đăng ký</h3>
-                        </div>
-                        <div className="grid gap-3 sm:grid-cols-3">
-                          <Input label="Tìm nhà sản xuất / SĐK" placeholder="Mekophar, VD-..."
-                            value={variantSearch} onChange={(event) => setVariantSearch(event.target.value)} />
-                          <Input label="Lọc hàm lượng" placeholder="Ví dụ: 500mg" value={variantStrength}
-                            onChange={(event) => { setVariantPage(1); setVariantStrength(event.target.value); }} />
-                          <Input label="Lọc dạng bào chế" placeholder="Ví dụ: viên nén" value={variantForm}
-                            onChange={(event) => { setVariantPage(1); setVariantForm(event.target.value); }} />
-                        </div>
-                        {variantLoading ? <p className="text-sm text-slate-600">Đang tải biến thể…</p> :
-                          visibleVariants.length ? (
-                            <div className="space-y-2">
-                              {visibleVariants.map((variant) => (
-                                <Link key={variant.id} href={"/drugs/" + encodeURIComponent(variant.id)}
-                                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 transition-colors hover:border-teal-300 hover:bg-teal-50/40 focus-visible:outline-2 focus-visible:outline-teal-700">
-                                  <div>
-                                    <p className="font-semibold text-slate-900">{variant.manufacturer || "Chưa rõ nhà sản xuất"}</p>
-                                    <p className="mt-1 text-xs text-slate-600">
-                                      SĐK: {variant.registrationNumber || "Chưa ghi nhận"} · {variant.strength || "Chưa rõ hàm lượng"} · {variant.dosageForm || "Chưa rõ dạng"}
-                                    </p>
-                                  </div>
-                                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800">
-                                    Chi tiết <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                  </span>
-                                </Link>
-                              ))}
-                              {variants && variants.totalPages > 1 && (
-                                <div className="flex items-center justify-between pt-2">
-                                  <span className="text-xs text-slate-500">Trang {variants.page} / {variants.totalPages}</span>
-                                  <div className="flex gap-2">
-                                    <Button size="sm" variant="outline" disabled={variantPage <= 1}
-                                      onClick={() => setVariantPage((value) => value - 1)}>Trước</Button>
-                                    <Button size="sm" variant="outline" disabled={variantPage >= variants.totalPages}
-                                      onClick={() => setVariantPage((value) => value + 1)}>Sau</Button>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          ) : (
-                            <p className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-600">
-                              Không có biến thể khớp bộ lọc trên trang này.
-                            </p>
-                          )}
-                      </div>
-                    )}
-                  </Card>
-                );
-              })}
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+              {visibleGroups.map((group) => (
+                <button
+                  key={group.groupKey}
+                  type="button"
+                  aria-label={`Mở biến thể ${group.displayName}`}
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    setExpandedGroup(group.groupKey);
+                    setVariantSearch("");
+                    setVariantStrength("");
+                    setVariantForm("");
+                    setVariantPage(1);
+                  }}
+                  className="group min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-sm transition duration-150 hover:border-teal-300 hover:bg-teal-50/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:p-4"
+                >
+                  <span className="flex min-w-0 items-center justify-between gap-3">
+                    <span className="min-w-0 truncate text-base font-bold text-slate-950 sm:text-lg">{group.displayName}</span>
+                    <span className="flex shrink-0 items-center gap-2 text-teal-800">
+                      <Badge tone="info" className="px-2">{formatCount(group.variantCount)} SĐK</Badge>
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </span>
+                  </span>
+                  <span className="mt-1 block truncate text-sm text-slate-600">
+                    {group.activeIngredients.join(" · ") || "Chưa có thông tin hoạt chất"}
+                  </span>
+                  <span className="mt-2 flex min-w-0 items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-1 overflow-hidden">
+                      {group.strengths.slice(0, 3).map((value) => (
+                        <span key={value} className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">{value}</span>
+                      ))}
+                      {group.strengths.length > 3 && (
+                        <span className="shrink-0 text-[11px] font-semibold text-slate-500">+{group.strengths.length - 3}</span>
+                      )}
+                      {!group.strengths.length && <span className="text-[11px] text-slate-500">Chưa rõ hàm lượng</span>}
+                    </span>
+                    <span className="min-w-0 max-w-[48%] truncate text-right text-xs text-slate-500" title={group.dosageForms.join(" · ")}>
+                      {group.dosageForms[0] || "Chưa rõ dạng"}
+                      {group.dosageForms.length > 1 ? ` · +${group.dosageForms.length - 1} dạng khác` : ""}
+                    </span>
+                  </span>
+                </button>
+              ))}
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               {data.items.map((drug) => (
-                <Card key={drug.id} className="card-lift flex flex-col justify-between gap-4 p-5">
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="font-bold text-slate-950">{drug.name}</h2>
-                      <Badge tone={drug.verificationStatus === "VERIFIED" ? "success" : "warning"}>{drug.verificationStatus}</Badge>
-                    </div>
-                    <p className="text-xs leading-5 text-slate-600">
-                      SĐK: {drug.registrationNumber || "Chưa ghi nhận"} · Hàm lượng: {drug.strength || "Chưa ghi nhận"}
-                    </p>
-                    <p className="text-sm text-slate-700"><strong>Hoạt chất:</strong> {drug.activeIngredients.join(", ") || "Chưa có thông tin"}</p>
-                    <p className="text-xs text-slate-500">{drug.dosageForm || "Chưa rõ dạng"} · {drug.manufacturer || "Chưa rõ nhà sản xuất"}</p>
-                  </div>
-                  <Link href={"/drugs/" + encodeURIComponent(drug.id)}>
-                    <Button variant="outline" size="sm" className="w-full">Xem chi tiết thuốc</Button>
-                  </Link>
-                </Card>
+                <Link key={drug.id} href={"/drugs/" + encodeURIComponent(drug.id)}
+                  className="group rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-teal-300 hover:bg-teal-50/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:p-4">
+                  <span className="flex min-w-0 items-center justify-between gap-3">
+                    <span className="min-w-0 truncate text-base font-bold text-slate-950">{drug.name}</span>
+                    <Badge tone={drug.verificationStatus === "VERIFIED" ? "success" : "warning"} className="shrink-0 px-2">
+                      {drug.verificationStatus === "VERIFIED" ? "Đã xác minh" : drug.verificationStatus === "CANDIDATE" ? "Cần rà soát" : "Chưa xác minh"}
+                    </Badge>
+                  </span>
+                  <span className="mt-1 block truncate text-sm text-slate-600">
+                    SĐK {drug.registrationNumber || "chưa ghi nhận"} · {drug.strength || "Chưa rõ hàm lượng"} · {drug.dosageForm || "Chưa rõ dạng"}
+                  </span>
+                  <span className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500">
+                    <span className="min-w-0 truncate">{formatManufacturerName(drug.manufacturer) || "Chưa rõ nhà sản xuất"}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-teal-700 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </span>
+                </Link>
               ))}
             </div>
           )}
           {grouped && !showAllGroups && data.total > 6 && (
             <div className="flex justify-center pt-2">
-              <Button size="lg" className="shadow-sm" onClick={() => { setShowAllGroups(true); update({ page: "" }); }}>
-                Xem tất cả ({data.total.toLocaleString("vi-VN")} loại thuốc · {(totalRegistrations ?? data.groups.reduce((sum, group) => sum + group.variantCount, 0)).toLocaleString("vi-VN")} SĐK)
+              <Button size="md" variant="outline" className="border-teal-200 text-teal-800 hover:bg-teal-50" onClick={() => { setShowAllGroups(true); update({ page: "" }); }}>
+                Xem thêm tất cả {formatCount(data.total)} loại thuốc
               </Button>
             </div>
           )}
@@ -374,6 +389,82 @@ export const DrugSearchView: React.FC = () => {
           )}
         </section>
       )}
+      <Modal
+        open={Boolean(selected)}
+        title={selected?.displayName ?? "Chi tiết thuốc"}
+        onClose={() => setExpandedGroup(null)}
+        maxWidthClass="max-w-3xl"
+      >
+        {selected && (
+          <div className="max-h-[76vh] space-y-4 overflow-y-auto pr-1">
+            <div className="flex items-center gap-2 text-sm text-slate-500">
+              <Building2 className="h-4 w-4 text-teal-700" aria-hidden="true" />
+              <span>{formatCount(selected.variantCount)} số đăng ký trong nhóm</span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(190px,0.55fr)]">
+              <Input
+                label="Tìm nhanh hãng hoặc SĐK"
+                placeholder="Tên thuốc, nhà sản xuất, số đăng ký"
+                value={variantSearch}
+                onChange={(event) => setVariantSearch(event.target.value)}
+                autoFocus
+              />
+              <Select label="Dạng bào chế" options={variantFormOptions} value={variantForm}
+                onChange={(event) => { setVariantPage(1); setVariantForm(event.target.value); }} />
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Lọc nhanh hàm lượng">
+              <button type="button" aria-pressed={!variantStrength}
+                onClick={() => { setVariantPage(1); setVariantStrength(""); }}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${!variantStrength ? "border-teal-700 bg-teal-700 text-white" : "border-slate-200 bg-white text-slate-600 hover:border-teal-300"}`}>
+                Tất cả
+              </button>
+              {selected.strengths.map((value) => (
+                <button key={value} type="button" aria-pressed={variantStrength === value}
+                  onClick={() => { setVariantPage(1); setVariantStrength(variantStrength === value ? "" : value); }}
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${variantStrength === value ? "border-teal-700 bg-teal-700 text-white" : "border-slate-200 bg-white text-slate-600 hover:border-teal-300"}`}>
+                  {value}
+                </button>
+              ))}
+            </div>
+            {variantLoading ? (
+              <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Đang tải sản phẩm…</p>
+            ) : visibleVariants.length ? (
+              <div className="space-y-2">
+                {visibleVariants.map((variant) => (
+                  <Link key={variant.id} href={"/drugs/" + encodeURIComponent(variant.id)}
+                    className="group flex min-w-0 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-teal-300 hover:bg-teal-50/40 focus-visible:outline-2 focus-visible:outline-teal-700">
+                    <span className="min-w-0 flex-1">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className="min-w-0 truncate text-sm font-semibold text-slate-900">{variant.name}</span>
+                        {variant.strength && <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-700">{variant.strength}</span>}
+                      </span>
+                      <span className="mt-1 block truncate text-xs text-slate-600">
+                        {variant.dosageForm || "Chưa rõ dạng"} · {formatManufacturerName(variant.manufacturer) || "Chưa rõ nhà sản xuất"} · SĐK {variant.registrationNumber || "chưa ghi nhận"}
+                      </span>
+                    </span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+                  </Link>
+                ))}
+                {variants && variants.totalPages > 1 && (
+                  <div className="flex items-center justify-between pt-2">
+                    <span className="text-xs text-slate-500">Trang {variants.page} / {variants.totalPages}</span>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" disabled={variantPage <= 1}
+                        onClick={() => setVariantPage((value) => value - 1)}>Trước</Button>
+                      <Button size="sm" variant="outline" disabled={variantPage >= variants.totalPages}
+                        onClick={() => setVariantPage((value) => value + 1)}>Sau</Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600">
+                Không có sản phẩm khớp bộ lọc này.
+              </p>
+            )}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };

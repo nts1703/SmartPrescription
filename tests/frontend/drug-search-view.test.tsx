@@ -35,8 +35,8 @@ const searchMock = vi.mocked(drugService.searchDrugs);
 
 afterEach(() => cleanup());
 
-function groupHeadingCount() {
-  return screen.getAllByRole("heading", { level: 2 }).length;
+function groupCardCount() {
+  return screen.getAllByRole("button", { name: /^Mở biến thể / }).length;
 }
 
 describe("DrugSearchView grouped result density", () => {
@@ -76,58 +76,59 @@ describe("DrugSearchView grouped result density", () => {
   it("shows six groups by default and expands to twelve per page", async () => {
     render(<DrugSearchView />);
 
-    await screen.findByRole("heading", { name: "Thuốc mẫu 1" });
-    await waitFor(() => expect(groupHeadingCount()).toBe(6));
-    expect(screen.getByRole("button", { name: "Xem tất cả (15 loại thuốc · 123 SĐK)" })).toBeTruthy();
+    await screen.findByRole("button", { name: "Mở biến thể Thuốc mẫu 1" });
+    await waitFor(() => expect(groupCardCount()).toBe(6));
+    expect(screen.getByRole("button", { name: "Xem thêm tất cả 15 loại thuốc" })).toBeTruthy();
     expect(screen.queryByText(/Trang 1 \/ 2/)).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Xem tất cả (15 loại thuốc · 123 SĐK)" }));
-    await waitFor(() => expect(groupHeadingCount()).toBe(12));
-    expect(screen.getByRole("button", { name: "Thu gọn (chỉ xem 6 loại tiêu biểu)" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Xem thêm tất cả 15 loại thuốc" }));
+    await waitFor(() => expect(groupCardCount()).toBe(12));
+    expect(screen.getByRole("button", { name: "Thu gọn (6 thuốc nổi bật)" })).toBeTruthy();
     expect(screen.getByText("Trang 1 / 2")).toBeTruthy();
     expect(searchMock).toHaveBeenCalledWith(expect.objectContaining({ grouped: true, pageSize: 12 }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Thu gọn (chỉ xem 6 loại tiêu biểu)" }));
-    await waitFor(() => expect(groupHeadingCount()).toBe(6));
+    fireEvent.click(screen.getByRole("button", { name: "Thu gọn (6 thuốc nổi bật)" }));
+    await waitFor(() => expect(groupCardCount()).toBe(6));
     expect(screen.queryByText("Trang 1 / 2")).toBeNull();
   });
 
   it("collapses expanded results when the query or a filter changes", async () => {
     render(<DrugSearchView />);
-    await screen.findByRole("heading", { name: "Thuốc mẫu 1" });
-    fireEvent.click(screen.getByRole("button", { name: "Xem tất cả (15 loại thuốc · 123 SĐK)" }));
-    await waitFor(() => expect(groupHeadingCount()).toBe(12));
+    await screen.findByRole("button", { name: "Mở biến thể Thuốc mẫu 1" });
+    fireEvent.click(screen.getByRole("button", { name: "Xem thêm tất cả 15 loại thuốc" }));
+    await waitFor(() => expect(groupCardCount()).toBe(12));
 
-    fireEvent.change(screen.getByLabelText("Từ khóa"), { target: { value: "para" } });
-    await waitFor(() => expect(groupHeadingCount()).toBe(6));
-    expect(screen.queryByRole("button", { name: "Thu gọn (chỉ xem 6 loại tiêu biểu)" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Tìm thuốc"), { target: { value: "para" } });
+    await waitFor(() => expect(groupCardCount()).toBe(6));
+    expect(screen.queryByRole("button", { name: "Thu gọn (6 thuốc nổi bật)" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Xem tất cả (15 loại thuốc · 123 SĐK)" }));
-    await waitFor(() => expect(groupHeadingCount()).toBe(12));
+    fireEvent.click(screen.getByRole("button", { name: "Xem thêm tất cả 15 loại thuốc" }));
+    await waitFor(() => expect(groupCardCount()).toBe(12));
+    fireEvent.click(screen.getByRole("button", { name: /Bộ lọc/ }));
     fireEvent.change(screen.getByLabelText("Dạng bào chế"), { target: { value: "Viên nén" } });
-    await waitFor(() => expect(groupHeadingCount()).toBe(6));
-    expect(screen.queryByRole("button", { name: "Thu gọn (chỉ xem 6 loại tiêu biểu)" })).toBeNull();
+    await waitFor(() => expect(groupCardCount()).toBe(6));
+    expect(screen.queryByRole("button", { name: "Thu gọn (6 thuốc nổi bật)" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Xem tất cả (15 loại thuốc · 123 SĐK)" }));
-    await waitFor(() => expect(groupHeadingCount()).toBe(12));
-    fireEvent.change(screen.getByLabelText("Nhà sản xuất"), { target: { value: "Nhà sản xuất 1" } });
-    await waitFor(() => expect(groupHeadingCount()).toBe(6));
-    expect(screen.queryByRole("button", { name: "Thu gọn (chỉ xem 6 loại tiêu biểu)" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Xem thêm tất cả 15 loại thuốc" }));
+    await waitFor(() => expect(groupCardCount()).toBe(12));
+    fireEvent.change(screen.getByLabelText("Hãng sản xuất"), { target: { value: "Nhà sản xuất 1" } });
+    await waitFor(() => expect(groupCardCount()).toBe(6));
+    expect(screen.queryByRole("button", { name: "Thu gọn (6 thuốc nổi bật)" })).toBeNull();
   });
 
   it("resets to six groups when returning from the all-registration tab", async () => {
     const view = render(<DrugSearchView />);
-    await screen.findByRole("heading", { name: "Thuốc mẫu 1" });
-    fireEvent.click(screen.getByRole("button", { name: "Xem tất cả (15 loại thuốc · 123 SĐK)" }));
-    await waitFor(() => expect(groupHeadingCount()).toBe(12));
+    await screen.findByRole("button", { name: "Mở biến thể Thuốc mẫu 1" });
+    fireEvent.click(screen.getByRole("button", { name: "Xem thêm tất cả 15 loại thuốc" }));
+    await waitFor(() => expect(groupCardCount()).toBe(12));
 
-    fireEvent.click(screen.getByRole("button", { name: "Xem tất cả SĐK" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tất cả SĐK" }));
     await screen.findByText("Trang 1 / 21");
-    fireEvent.click(screen.getByRole("button", { name: "Gom theo tên thuốc" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gom nhóm" }));
     view.unmount();
     const returnedView = render(<DrugSearchView key={window.location.search} />);
     void returnedView;
-    await waitFor(() => expect(groupHeadingCount()).toBe(6));
+    await waitFor(() => expect(groupCardCount()).toBe(6));
     expect(screen.queryByText(/Trang 1 \/ 2/)).toBeNull();
   });
 });
