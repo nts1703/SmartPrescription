@@ -227,6 +227,12 @@ export function PrescriptionAnalysisView({
     analysis?.resultSnapshot?.checkedPairs ??
     analysis?.verifiedAssessment?.pairs ??
     [];
+  const verified =
+    analysis?.assessmentSource === "VERIFIED" ||
+    analysis?.resultSnapshot?.assessmentSource === "VERIFIED" ||
+    analysis?.verifiedAssessment?.clinicalVerified === true ||
+    analysis?.resultSnapshot?.clinicalVerified === true;
+  const candidateMode = !verified;
   const rawVerifiedLevel = (
     analysis?.highestVerifiedLevel ??
     analysis?.verifiedAssessment?.highestLevel ??
@@ -241,14 +247,9 @@ export function PrescriptionAnalysisView({
       ? candidateTopLevel
       : rawVerifiedLevel;
   const risk = riskStyles[riskLevel] ?? riskStyles.UNKNOWN;
-  const verified =
-    analysis?.assessmentSource === "VERIFIED" ||
-    analysis?.resultSnapshot?.assessmentSource === "VERIFIED" ||
-    analysis?.verifiedAssessment?.clinicalVerified === true ||
-    analysis?.resultSnapshot?.clinicalVerified === true;
-  const candidateMode = !verified;
+  const snapshotObj = analysis?.resultSnapshot as { unresolvedCandidatePairs?: number } | undefined;
   const unknownPairs = candidateMode
-    ? (analysis?.resultSnapshot?.unresolvedCandidatePairs ?? analysis?.unknownPairs ?? 0)
+    ? (snapshotObj?.unresolvedCandidatePairs ?? analysis?.unknownPairs ?? 0)
     : (analysis?.unknownPairs ?? 0);
   const totalPairs = pairs.length || analysis?.totalPairs || 0;
   const riskAlerts =
