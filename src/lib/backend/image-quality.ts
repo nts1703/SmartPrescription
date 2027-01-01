@@ -111,6 +111,29 @@ export function evaluateImageQuality(
   };
 }
 
+// Trial thresholds on the <=1000px thumbnail. Require repeated, narrow
+// dark strokes across multiple rows so isolated dust or a frame won't qualify.
+function hasSparseStrokes(gray:Buffer,width:number):boolean {
+  let qualifyingRows=0;
+  for(let start=0;start<gray.length;start+=width){
+    let strokes=0;
+    let falling=-1;
+    for(let x=1;x<width;x++){
+      const delta=gray[start+x]-gray[start+x-1];
+      if(delta<=-60) falling=x;
+      if(delta>=60 && falling>=0){
+        const span=x-falling;
+        falling=-1;
+        if(span>=2 && span<=16 && ++strokes>=6){
+          if(++qualifyingRows>=6) return true;
+          break;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 export async function inspectImage(
   input:Buffer
 ) {
@@ -146,7 +169,7 @@ export async function inspectImage(
       };
     }
 
-    const stats=await image
+    const {data,info}=await image
       .rotate()
       .flatten({
         background:'#ffffff'
@@ -158,22 +181,33 @@ export async function inspectImage(
         withoutEnlargement:true
       })
       .greyscale()
-      .toBuffer()
-      .then(buffer=>sharp(buffer).stats());
+      .raw()
+      .toBuffer({resolveWithObject:true});
 
-    const channel=stats.channels[0];
+    let sum=0;
+    let squares=0;
+    for(let i=0;i<data.length;i++){
+      const value=data[i];
+      sum+=value;
+      squares+=value*value;
+    }
+    const mean=sum/data.length;
+    const variance=(squares-sum*mean)/Math.max(1,data.length-1);
 
     const metrics: QualityMetrics = {
       width: metadata.width,
       height: metadata.height,
-      mean: channel.mean,
-      standardDeviation: channel.stdev
+      mean,
+      standardDeviation: Math.sqrt(Math.max(0,variance))
     };
 
-    return {
-      ...evaluateImageQuality(metrics),
-      metrics
-    };
+    const decision=evaluateImageQuality(metrics);
+    if(!decision.accepted && mean>250 && info.channels===1 &&
+       decision.reasons.every(r=>r==='IMAGE_TOO_BRIGHT' || r==='LOW_CONTRAST') &&
+       hasSparseStrokes(data,info.width)){
+      return {accepted:true,reasons:[] as QualityReason[],metrics};
+    }
+    return {...decision,metrics};
 
   } catch (error: unknown) {
     const message =

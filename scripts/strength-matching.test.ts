@@ -120,3 +120,20 @@ test('UT-STRENGTH-20 | No invented strength',()=>{
     'UNKNOWN'
   );
 });
+
+import { combinationEvidence } from '../src/lib/backend/strength-matching';
+for(const [a,b,expected] of [
+ ['100 UI','100 IU','COMPATIBLE'],
+ ['0.5 g + 65mg','500mg/65000mcg','COMPATIBLE'],
+ ['500mg/65mg','500mg + 60mg','INCOMPATIBLE'],
+ ['500mg/65mg','65mg + 500mg','UNKNOWN'],
+ ['5mg/5ml','5mg/1ml','UNKNOWN'],
+ ['500mg/65mg','500mg','UNKNOWN'],
+ ['500mg/65mg/2mg','500mg/65mg','UNKNOWN']
+]) test('Pair '+a+' vs '+b,()=>assert.equal(compareStrength(a,b),expected));
+test('Keep explicit pair only',()=>{
+ assert.equal(combinationEvidence('Synthetic 500mg/65mg'),'500mg/65mg');
+ assert.equal(combinationEvidence('Synthetic 500mg/65mg + 2mg'),null);
+ assert.equal(combinationEvidence('Synthetic 125mg/5ml'),null);
+});
+test('Zero component is unknown',()=>assert.equal(compareStrength('0mg+5mg','5mg+5mg'),'UNKNOWN'));

@@ -121,3 +121,42 @@ test('UT-IMG-13 | Accept high contrast image',async()=>{
     true
   );
 });
+
+async function samplePage(background:number, ink:number, blur=0) {
+  const pixels=Buffer.alloc(800*800,background);
+  for(let i=0;i<12;i++){
+    for(let y=100;y<110;y++){
+      const start=y*800+60+i*9;
+      pixels.fill(ink,start,start+4);
+    }
+  }
+  const page=sharp(pixels,{raw:{width:800,height:800,channels:1}});
+  if(blur) page.blur(blur);
+  return inspectImage(await page.png().toBuffer());
+}
+
+test('Sparse dark strokes on white paper',async()=>{
+  assert.equal((await samplePage(255,10)).accepted,true);
+});
+test('Sparse low contrast noise stays rejected',async()=>{
+  assert.equal((await samplePage(255,240)).accepted,false);
+});
+test('Very dark page stays rejected',async()=>{
+  assert.equal((await samplePage(8,255)).accepted,false);
+});
+test('Strong blur on sparse strokes stays rejected',async()=>{
+  assert.equal((await samplePage(255,10,8)).accepted,false);
+});
+test('Single speck cannot override blank page rejection',async()=>{
+  const pixels=Buffer.alloc(800*800,255);
+  pixels[8000]=0;
+  const page=await sharp(pixels,{raw:{width:800,height:800,channels:1}}).png().toBuffer();
+  assert.equal((await inspectImage(page)).accepted,false);
+});
+test('Sparse strokes cannot bypass the minimum dimensions',async()=>{
+  const pixels=Buffer.alloc(250*800,255);
+  for(let y=10;y<20;y++) for(let x=20;x<140;x+=10)
+    pixels.fill(0,y*250+x,y*250+x+4);
+  const page=await sharp(pixels,{raw:{width:250,height:800,channels:1}}).png().toBuffer();
+  assert.ok((await inspectImage(page)).reasons.includes('IMAGE_TOO_SMALL'));
+});
