@@ -282,3 +282,28 @@ cases.forEach(
     );
   }
 );
+
+test('UT-GOV-EXTRA-01 | Interaction review accepts structured sourceSeverity',()=>{
+  const parsed=governanceSchema.safeParse({
+    action:'REVIEW_INTERACTION',
+    id:'interaction-1',
+    reviewStatus:'VERIFIED',
+    expectedUpdatedAt:'2026-01-01T00:00:00.000Z',
+    sourceLocator:'DDInter:source-row-1',
+    sourceSeverity:'Major',
+    note:'Verified against the cited interaction source.'
+  });
+  assert.equal(parsed.success,true);
+});
+
+test('UT-GOV-EXTRA-02 | Drug ingredient identity review accepts a source locator',()=>{
+  const parsed=governanceSchema.safeParse({
+    action:'REVIEW_DRUG_INGREDIENT',
+    id:'drug-ingredient-1',
+    mappingStatus:'VERIFIED',
+    expectedReviewedAt:null,
+    sourceLocator:'DAV:registration-row-1',
+    note:'Verified against the active ingredient label.'
+  });
+  assert.equal(parsed.success,true);
+});

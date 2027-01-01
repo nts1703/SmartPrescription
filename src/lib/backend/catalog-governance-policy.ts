@@ -75,6 +75,30 @@ export const governanceSchema=
 
     z.object({
 
+      action:z.literal('REVIEW_DRUG_INGREDIENT'),
+
+      id,
+
+      mappingStatus:z.enum([
+        'NEEDS_REVIEW',
+        'VERIFIED'
+      ]),
+
+      expectedReviewedAt:z.string()
+        .datetime({offset:true})
+        .nullable(),
+
+      sourceLocator:z.string()
+        .trim()
+        .min(1)
+        .max(500),
+
+      note
+
+    }).strict(),
+
+    z.object({
+
       action:z.literal('REVIEW_INTERACTION'),
 
       id,
@@ -87,6 +111,13 @@ export const governanceSchema=
         .trim()
         .min(1)
         .max(500),
+
+      sourceSeverity:z.enum([
+        'Major',
+        'Moderate',
+        'Minor',
+        'Unknown'
+      ]).nullable().optional(),
 
       mechanism:z.string()
         .trim()

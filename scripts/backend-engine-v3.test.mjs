@@ -285,15 +285,15 @@ test('UT-ENG-008 | Unmapped ingredient pair', () => {
   assert.equal(r.unknownPairs, 1);
 });
 
-test('UT-ENG-009 | No automatic ingredient merging', () => {
+test('UT-ENG-009 | Equivalent mapped ingredients collapse into a duplicate', () => {
   const r = screen([
     entry('1', 'a', 'A'),
     entry('2', 'b', 'A')
   ], new Map());
 
-  assert.equal(r.totalIngredients, 2);
-  assert.equal(r.totalPairs, 1);
-  assert.equal(r.unknownPairs, 1);
+  assert.equal(r.totalIngredients, 1);
+  assert.equal(r.totalPairs, 0);
+  assert.ok(r.alerts.some(a => a.type === 'DUPLICATE_INGREDIENT'));
 });
 
 test('UT-ENG-010 | Ambiguous target remains UNKNOWN', () => {
@@ -303,9 +303,9 @@ test('UT-ENG-010 | Ambiguous target remains UNKNOWN', () => {
     entry('3', 'b', 'B')
   ], map());
 
-  assert.equal(r.totalPairs, 1);
+  assert.equal(r.totalPairs, 2);
   assert.equal(r.candidatePairs, 0);
-  assert.equal(r.unknownPairs, 1);
+  assert.equal(r.unknownPairs, 2);
 
   assert.deepEqual(
     r.unmappedItems.sort(),
@@ -421,4 +421,32 @@ test('UT-ENG-018 | Combination product pair', () => {
 
   assert.equal(r.totalPairs, 1);
   assert.equal(r.candidatePairs, 1);
+});
+
+test('UT-ENG-019 | Complete new and existing comparison plan', () => {
+  const r = screen([
+    { ...entry('new-1', 'a', 'A'), source: 'NEW', medicationName: 'New A' },
+    { ...entry('new-2', 'b', 'B'), source: 'NEW', medicationName: 'New B' },
+    { ...entry('old-1', 'c', 'C'), source: 'EXISTING', medicationName: 'Old C', prescriptionId: 'rx-old' },
+    { ...entry('old-2', 'd', 'D'), source: 'EXISTING', medicationName: 'Old D', prescriptionId: 'rx-old' }
+  ], new Map());
+
+  assert.equal(r.totalPairs, 6);
+  assert.equal(r.checkedPairs.filter(p => p.comparisonType === 'WITHIN_NEW').length, 1);
+  assert.equal(r.checkedPairs.filter(p => p.comparisonType === 'NEW_VS_EXISTING').length, 4);
+  assert.equal(r.checkedPairs.filter(p => p.comparisonType === 'EXISTING_VS_EXISTING').length, 1);
+  assert.equal(r.unknownPairs, 6);
+});
+
+test('UT-ENG-020 | Mapped paracetamol and acetaminophen deduplicate across sources', () => {
+  const r = screen([
+    { ...entry('new-para', 'dav-para', 'DD14'), source: 'NEW', medicationName: 'Paracetamol' },
+    { ...entry('old-aceta', 'dav-aceta', 'DD14'), source: 'EXISTING', medicationName: 'Acetaminophen', prescriptionId: 'rx-old' }
+  ], new Map());
+
+  assert.equal(r.totalIngredients, 1);
+  assert.equal(r.totalPairs, 0);
+  const duplicate = r.alerts.find(a => a.type === 'DUPLICATE_INGREDIENT');
+  assert.equal(duplicate?.comparisonType, 'NEW_VS_EXISTING');
+  assert.deepEqual(duplicate?.affectedItems, ['new-para', 'old-aceta']);
 });

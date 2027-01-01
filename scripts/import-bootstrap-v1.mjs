@@ -17,8 +17,8 @@ if(!process.argv.includes('--apply')) throw Error('Explicit --apply required');
 if(!process.env.DATABASE_URL) throw Error('DATABASE_URL missing');
 const url=bootstrapUrl(); url.searchParams.delete('uselibpqcompat'); url.searchParams.set('sslmode','verify-full');
 const client=new pg.Client({connectionString:url.toString(),connectionTimeoutMillis:30000,application_name:'smartprescription_catalog_import'});
-const allowed={dav_ing:'active_ingredients',dd_ing:'active_ingredients',drug:'drugs',link:'drug_ingredients',alias:'active_ingredient_aliases',interaction:'drug_interactions',document:'drug_documents'};
-const timestamps=new Set(['active_ingredients','drugs','active_ingredient_aliases','drug_interactions','drug_documents']);
+const allowed={dav_ing:'active_ingredients',dd_ing:'active_ingredients',drug:'drugs',link:'drug_ingredients',alias:'active_ingredient_aliases',mapping:'ingredient_mappings',interaction:'drug_interactions',document:'drug_documents'};
+const timestamps=new Set(['active_ingredients','drugs','active_ingredient_aliases','ingredient_mappings','drug_interactions','drug_documents']);
 const expectedOrder=Object.keys(allowed);
 const quote=s=>{if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(s))throw Error('Invalid identifier '+s);return '"'+s+'"';};
 const q=(s,p=[])=>client.query(s,p);
@@ -115,13 +115,14 @@ try{
   const audit=await q(`SELECT
     (SELECT count(*)::int FROM public.drugs WHERE "dataVersionId"=$1) AS drugs,
     (SELECT count(*)::int FROM public.active_ingredients WHERE "dataVersionId"=$1) AS ingredients,
+    (SELECT count(*)::int FROM public.ingredient_mappings WHERE "dataVersionId"=$1) AS mappings,
     (SELECT count(*)::int FROM public.drug_interactions WHERE "dataVersionId"=$1) AS interactions,
     (SELECT count(*)::int FROM public.drug_ingredients l JOIN public.drugs d ON d.id=l."drugId" WHERE d."dataVersionId"=$1) AS links,
     (SELECT count(*)::int FROM public.active_ingredient_aliases a JOIN public.active_ingredients i ON i.id=a."ingredientId" WHERE i."dataVersionId"=$1 AND a."isVerified") AS verified_aliases,
     (SELECT count(*)::int FROM public.drug_ingredients l JOIN public.drugs d ON d.id=l."drugId" WHERE d."dataVersionId"=$1 AND l."mappingStatus"='VERIFIED') AS verified_links,
     (SELECT count(*)::int FROM public.drug_interactions WHERE "dataVersionId"=$1 AND "ingredientAId">="ingredientBId") AS invalid_pairs`,[vid]);
   const counts=audit.rows[0];
-  if(counts.drugs!==stages.find(s=>s.name==='drug').count||counts.ingredients!==stages[0].count+stages[1].count||counts.interactions!==stages.find(s=>s.name==='interaction').count||counts.links!==stages.find(s=>s.name==='link').count||counts.verified_aliases||counts.verified_links||counts.invalid_pairs)throw Error('Final audit mismatch');
+  if(counts.drugs!==stages.find(s=>s.name==='drug').count||counts.ingredients!==stages[0].count+stages[1].count||counts.mappings!==stages.find(s=>s.name==='mapping').count||counts.interactions!==stages.find(s=>s.name==='interaction').count||counts.links!==stages.find(s=>s.name==='link').count||counts.verified_aliases||counts.verified_links||counts.invalid_pairs)throw Error('Final audit mismatch');
   for(const s of stages)if(await stageCount(s)!==s.count)throw Error('Final stage count mismatch: '+s.name);
   const levels=await q('SELECT level,count(*)::int AS count FROM public.drug_interactions WHERE "dataVersionId"=$1 GROUP BY level ORDER BY level',[vid]);
   report.counts=counts;report.interactionLevels=levels.rows;report.databaseBytesAfter=await guard();report.status='COMPLETED';report.completedAt=new Date().toISOString();save();console.log(JSON.stringify(report,null,2));console.log('CATALOG IMPORT SUCCESSFUL (DRAFT ONLY)');

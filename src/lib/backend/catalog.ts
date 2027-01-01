@@ -14,7 +14,11 @@ export async function catalogVersion() {
     const draft = await p.dataVersion.findFirst({ where: { version: draftVersion, status: 'DRAFT' }, select });
     if (draft) {
       const stages = await p.dataImportBatch.findMany({ where: { dataVersionId: draft.id }, select: { status: true, name: true } });
-      if (stages.length === 7 && stages.every(s => s.status === 'COMPLETED') && ['dav_ing','dd_ing','drug','link','alias','interaction','document'].every(name => stages.some(s => s.name === name))) return { ...draft, demo: true };
+      const mappings=await p.ingredientMapping.count({where:{dataVersionId:draft.id}});
+      const required=['dav_ing','dd_ing','drug','link','alias','interaction','document'];
+      const complete=stages.every(s=>s.status==='COMPLETED')&&required.every(name=>stages.some(s=>s.name===name));
+      const mappingStage=stages.find(s=>s.name==='mapping');
+      if (complete && mappings>0 && (!mappingStage || mappingStage.status==='COMPLETED')) return { ...draft, demo: true };
     }
   }
   throw new ApiError(503, 'CATALOG_UNAVAILABLE', 'Chưa có phiên bản danh mục được phép sử dụng');

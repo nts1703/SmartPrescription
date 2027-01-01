@@ -1,273 +1,105 @@
 import {
+  buildComparisonPlan,
+  type Entry,
+  type MedicationSource,
+  type ComparisonType
+} from './analysis-engine-v3.mjs';
+import {
   verifiedInteractionLevel,
   summarizeVerifiedRisk,
-  duplicateIngredientLevel,
   type VerifiedInteraction,
   type RiskLevel
 } from './verified-risk-policy';
 
-export type VerifiedEntry={
-
-  itemId:string;
-
-  ingredientId:string|null;
-
-  targetId:string|null;
-
-  name:string;
-
-  identityVerified:boolean;
-
-  mappingVerified:boolean;
+export type VerifiedEntry = Entry & {
+  identityVerified: boolean;
+  mappingVerified: boolean;
 };
 
+function entryVerified(entry: VerifiedEntry) {
+  return Boolean(
+    entry.ingredientId &&
+    entry.targetId &&
+    entry.identityVerified &&
+    entry.mappingVerified
+  );
+}
+
 export function evaluateVerifiedAnalysis(
+  entries: readonly VerifiedEntry[],
+  interactions: ReadonlyMap<string, VerifiedInteraction>,
+  version: { id: string; status: string }
+) {
+  const plan = buildComparisonPlan([...entries]);
+  const unresolvedItems = new Set<string>();
+  const pairLevels: RiskLevel[] = [];
+  const duplicateLevels: RiskLevel[] = [];
 
-  entries:readonly VerifiedEntry[],
-
-  interactions:ReadonlyMap<
-    string,
-    VerifiedInteraction
-  >,
-
-  version:{
-    id:string;
-    status:string;
+  for (const entry of entries) {
+    if (!entryVerified(entry)) unresolvedItems.add(entry.itemId);
   }
 
-){
-
-  const groups=
-    new Map<string,VerifiedEntry[]>();
-
-  const unresolvedItems=
-    new Set<string>();
-
-  const pairLevels:RiskLevel[]=[];
-
-  const duplicateLevels:RiskLevel[]=[];
-
-  const pairs:Array<{
-
-    ingredientAId:string;
-
-    ingredientBId:string;
-
-    targetAId:string|null;
-
-    targetBId:string|null;
-
-    interactionId:string|null;
-
-    level:RiskLevel;
-
-    affectedItems:string[];
-
-  }>=[];
-
-  const duplicates:Array<{
-
-    ingredientId:string;
-
-    level:RiskLevel;
-
-    affectedItems:string[];
-
-  }>=[];
-
-  for(const entry of entries){
-
-    if(
-      !entry.ingredientId ||
-      !entry.identityVerified ||
-      !entry.targetId ||
-      !entry.mappingVerified
-    ){
-
-      unresolvedItems.add(
-        entry.itemId
-      );
-    }
-
-    if(!entry.ingredientId){
-      continue;
-    }
-
-    const group=
-      groups.get(entry.ingredientId)??[];
-
-    group.push(entry);
-
-    groups.set(
-      entry.ingredientId,
-      group
+  const pairs = plan.pairs.map(pair => {
+    const a = entries.find(entry =>
+      entry.itemId === pair.itemAId &&
+      entry.ingredientId === pair.ingredientAId
     );
-  }
-
-  function target(
-    group:VerifiedEntry[]
-  ){
-
-    const targets=new Set(
-      group.map(e=>e.targetId)
+    const b = entries.find(entry =>
+      entry.itemId === pair.itemBId &&
+      entry.ingredientId === pair.ingredientBId
     );
-
-    return targets.size===1
-      ? [...targets][0]
+    const hit = pair.targetAId && pair.targetBId && pair.targetAId !== pair.targetBId
+      ? interactions.get(JSON.stringify([pair.targetAId, pair.targetBId].sort())) ?? null
       : null;
-  }
+    const level = a && b && pair.targetAId && pair.targetBId && pair.targetAId !== pair.targetBId
+      ? verifiedInteractionLevel(hit, {
+          ingredientAId: pair.targetAId,
+          ingredientBId: pair.targetBId,
+          dataVersionId: version.id,
+          publicationStatus: version.status,
+          mappingVerified: entryVerified(a) && entryVerified(b)
+        })
+      : 'UNKNOWN';
 
-  function verified(
-    group:VerifiedEntry[]
-  ){
+    pairLevels.push(level);
+    return {
+      ...pair,
+      interactionId: hit?.id ?? null,
+      level
+    };
+  });
 
-    return Boolean(target(group)) &&
-      group.every(entry=>
-
-        entry.identityVerified &&
-        entry.mappingVerified
-      );
-  }
-
-  for(const [ingredientId,group]
-      of groups){
-
-    if(!verified(group)){
-
-      for(const entry of group){
-
-        unresolvedItems.add(
-          entry.itemId
-        );
-      }
-    }
-
-    const duplicate=
-      duplicateIngredientLevel(
-        group,
-        version.status
-      );
-
-    if(duplicate!==null){
-
-      duplicateLevels.push(
-        duplicate
-      );
-
-      duplicates.push({
-
-        ingredientId,
-
-        level:duplicate,
-
-        affectedItems:[
-          ...new Set(
-            group.map(
-              entry=>entry.itemId
-            )
-          )
-        ]
-      });
-    }
-  }
-
-  const keys=[
-    ...groups.keys()
-  ].sort();
-
-  for(let i=0;i<keys.length;i++){
-
-    for(let j=i+1;j<keys.length;j++){
-
-      const a=groups.get(keys[i])!;
-
-      const b=groups.get(keys[j])!;
-
-      const x=target(a);
-
-      const y=target(b);
-
-      const hit=x&&y&&x!==y
-
-        ? interactions.get(
-          JSON.stringify(
-            [x,y].sort()
-          )
-        )??null
-
-        : null;
-
-      const level=x&&y&&x!==y
-
-        ? verifiedInteractionLevel(
-          hit,
-          {
-            ingredientAId:x,
-            ingredientBId:y,
-
-            dataVersionId:version.id,
-
-            publicationStatus:
-              version.status,
-
-            mappingVerified:
-              verified(a)&&verified(b)
-          }
-        )
-
+  const duplicates = plan.duplicates.map(duplicate => {
+    const a = entries.find(entry =>
+      entry.itemId === duplicate.sourceA.itemId &&
+      entry.ingredientId === duplicate.ingredientAId
+    );
+    const b = entries.find(entry =>
+      entry.itemId === duplicate.sourceB.itemId &&
+      entry.ingredientId === duplicate.ingredientBId
+    );
+    const level: RiskLevel =
+      version.status === 'PUBLISHED' &&
+      a && b &&
+      entryVerified(a) && entryVerified(b)
+        ? 'YELLOW'
         : 'UNKNOWN';
+    duplicateLevels.push(level);
+    return { ...duplicate, level };
+  });
 
-      pairLevels.push(level);
-
-      pairs.push({
-
-        ingredientAId:keys[i],
-
-        ingredientBId:keys[j],
-
-        targetAId:x,
-
-        targetBId:y,
-
-        interactionId:
-          hit?.id??null,
-
-        level,
-
-        affectedItems:[
-          ...new Set(
-            [...a,...b]
-              .map(entry=>entry.itemId)
-          )
-        ]
-      });
-    }
-  }
-
-  const summary=summarizeVerifiedRisk(
-
+  const summary = summarizeVerifiedRisk(
     pairLevels,
-
     duplicateLevels,
-
     unresolvedItems.size
   );
 
   return {
-
     ...summary,
-
-    totalIngredients:keys.length,
-
-    unresolvedItemIds:[
-      ...unresolvedItems
-    ],
-
+    totalIngredients: plan.groups.length,
+    unresolvedItemIds: [...unresolvedItems],
     pairs,
-
     duplicates,
-
-    clinicalVerified:
-      summary.fullyAssessed
+    clinicalVerified: summary.fullyAssessed
   };
 }

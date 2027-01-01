@@ -729,6 +729,50 @@ export async function mutateCatalog(
           });
       }
 
+      if(input.action==='REVIEW_DRUG_INGREDIENT'){
+
+        const before=await tx.drugIngredient.findUnique({
+          where:{id:input.id},
+          select:{id:true,drugId:true,mappingStatus:true,reviewedAt:true,drug:{select:{dataVersionId:true}}}
+        });
+
+        if(!before){
+          throw new ApiError(404,'DRUG_INGREDIENT_NOT_FOUND','Drug ingredient link not found');
+        }
+
+        await requireReviewVersion(tx,before.drug.dataVersionId);
+
+        const expected=input.expectedReviewedAt===null
+          ? null
+          : new Date(input.expectedReviewedAt).getTime();
+        const stored=before.reviewedAt?.getTime()??null;
+        if(stored!==expected){
+          throw new ApiError(409,'STALE_REVIEW','Drug ingredient link changed');
+        }
+
+        const changed=await tx.drugIngredient.updateMany({
+          where:{id:before.id,reviewedAt:before.reviewedAt},
+          data:{
+            mappingStatus:input.mappingStatus,
+            reviewedById:actor.id,
+            reviewedAt:new Date()
+          }
+        });
+        if(changed.count!==1){
+          throw new ApiError(409,'STALE_REVIEW','Drug ingredient link changed');
+        }
+
+        await audit('REVIEW_DRUG_INGREDIENT','DrugIngredient',before.id,{
+          before:before.mappingStatus,
+          after:input.mappingStatus,
+          dataVersionId:before.drug.dataVersionId,
+          sourceLocator:input.sourceLocator,
+          note:input.note
+        });
+
+        return tx.drugIngredient.findUniqueOrThrow({where:{id:before.id}});
+      }
+
       if(input.action==='REVIEW_INTERACTION'){
 
         const before=
@@ -777,8 +821,9 @@ export async function mutateCatalog(
 
           evidence:before.evidence,
 
-          sourceSeverity:
-            before.sourceSeverity,
+          sourceSeverity:input.sourceSeverity===undefined
+            ? before.sourceSeverity
+            : input.sourceSeverity,
 
           sourceLocator:
             input.sourceLocator,
@@ -859,6 +904,9 @@ export async function mutateCatalog(
 
               recommendation:
                 evidence.recommendation,
+
+              sourceSeverity:
+                evidence.sourceSeverity,
 
               reviewedById:actor.id,
 

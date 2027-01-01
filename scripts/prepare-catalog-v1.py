@@ -241,6 +241,7 @@ def build(processed, output, expected=FILES):
         mapping=unique(load('dav_ddinter_mapping'),'ingredientCode')
         if set(mapping)!=set(dav): raise ValueError('DAV mapping dictionary differs from ingredients')
         curated=unique(load('dav_alias_review'),'ingredientCode')
+        mapping_rows=[]
         for k,r in curated.items():
             if k not in dav or req(r,'ddinterIdCandidate') not in dd or req(r,'davName')!=dav[k]['name'] or flag(req(r,'isVerified')): raise ValueError('Bad curated alias: '+k)
         for k,r in mapping.items():
@@ -255,8 +256,20 @@ def build(processed, output, expected=FILES):
             if method not in ('EXACT_NAME','ALIAS_CANDIDATE','CURATED_ALIAS_CANDIDATE'): raise ValueError('Unexpected candidate method: '+method)
             if req(selected,'ddinterNameCandidate')!=dd[target]['name']: raise ValueError('DDInter target name mismatch: '+k)
             alias('alias',dids[target],dav[k]['name'],norm(dav[k]['name']),'DAV_'+method,'DAV candidate:'+k+'; DDInter:'+target)
+            mapping_rows.append(dict(
+                id=ident('mapping',k,target),
+                sourceIngredientId=aids[k],
+                targetIngredientId=dids[target],
+                dataVersionId=VID,
+                matchMethod=method,
+                matchScore=None,
+                reviewStatus='NEEDS_REVIEW',
+                sourceLocator='DAV candidate:'+k+'; DDInter:'+target,
+                reviewNote='Candidate synonym mapping; requires independent review.'
+            ))
             stats['crossSourceCandidates']+=1
         stage('alias','active_ingredient_aliases',DAV,alias_rows.values())
+        stage('mapping','ingredient_mappings',DAV,mapping_rows)
         def interactions():
             for r in load('ddinter_interactions'):
                 a,b=req(r,'ddinterIdA'),req(r,'ddinterIdB'); x,y=sorted((dids[a],dids[b]))
@@ -266,7 +279,12 @@ def build(processed, output, expected=FILES):
                 if level not in ('RED','YELLOW','GREEN','UNKNOWN') or evidence not in ('INTERACTION_FOUND','NOT_REVIEWED'): raise ValueError('Unexpected interaction level/evidence')
                 if (conflict or level=='UNKNOWN') and evidence!='NOT_REVIEWED': raise ValueError('Unreviewed interaction evidence mismatch')
                 note='DDInter source severity: '+req(r,'originalLevels')+'; highest reported: '+req(r,'highestReportedLevel')+'; source files: '+req(r,'sourceFiles')+'; occurrences: '+req(r,'occurrences')+'; not independently clinically verified. GREEN means minor interaction, not safe.'
-                yield dict(id=ident('interaction',x,y),ingredientAId=x,ingredientBId=y,sourceId=DD,dataVersionId=VID,level=level,evidence=evidence,sourceLocator=req(r,'sourceLocator'),reviewNote=note)
+                raw_severities=[value.strip() for value in req(r,'originalLevels').split('|') if value.strip()]
+                severity_rank={'major':3,'moderate':2,'minor':1,'unknown':0}
+                source_severity=max(raw_severities,key=lambda value:severity_rank.get(value.casefold(),-1)) if raw_severities else 'Unknown'
+                if source_severity.casefold() not in severity_rank: raise ValueError('Unexpected source severity: '+source_severity)
+                source_severity={'major':'Major','moderate':'Moderate','minor':'Minor','unknown':'Unknown'}[source_severity.casefold()]
+                yield dict(id=ident('interaction',x,y),ingredientAId=x,ingredientBId=y,sourceId=DD,dataVersionId=VID,level=level,evidence=evidence,sourceSeverity=source_severity,sourceLocator=req(r,'sourceLocator'),reviewNote=note)
         stage('interaction','drug_interactions',DD,interactions())
         def documents():
             seen={}
