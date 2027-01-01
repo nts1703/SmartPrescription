@@ -24,7 +24,32 @@ const accented = 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹê�
 const plain = 'a'.repeat(17) + 'e'.repeat(11) + 'i'.repeat(5) + 'o'.repeat(17) + 'u'.repeat(11) + 'y'.repeat(5) + 'd';
 export function fold(value: string) { return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/đ/g, 'd').trim(); }
 const folded = (field: Prisma.Sql) => Prisma.sql`translate(lower(coalesce(${field}, '')), ${accented}, ${plain})`;
-const querySchema = z.object({ q: z.string().trim().max(100).default(''), page: z.coerce.number().int().min(1).max(1000).default(1), limit: z.coerce.number().int().min(1).max(50).default(20), dosageForm: z.string().trim().max(100).default(''), manufacturer: z.string().trim().max(150).default('') });
+const querySchema = z.object({
+  q:z.string().trim().max(100).default(''),
+  page:z.coerce.number().int().min(1).max(1000).default(1),
+  limit:z.coerce.number().int().min(1).max(50).default(20),
+  dosageForm:z.string().trim().max(100).default(''),
+  strength:z.string().trim().max(100).default(''),
+  manufacturer:z.string().trim().max(150).default(''),
+  grouped:z.enum(['0','1']).default('0')
+});
+export function parseDrugSearchParams(params:URLSearchParams) {
+  return querySchema.parse(Object.fromEntries(params));
+}
+const variantsQuerySchema=z.object({
+  name:z.string().trim().min(1).max(300),
+  page:z.coerce.number().int().min(1).max(1000).default(1),
+  limit:z.coerce.number().int().min(1).max(50).default(20),
+  dosageForm:z.string().trim().max(100).default(''),
+  strength:z.string().trim().max(100).default(''),
+  manufacturer:z.string().trim().max(150).default('')
+});
+export function parseDrugGroupVariantParams(params:URLSearchParams) {
+  return variantsQuerySchema.parse(Object.fromEntries(params));
+}
+export function normalizeDrugGroupKey(name:string) {
+  return name.trim().toLowerCase().replace(/\s+/g,' ');
+}
 const listFields = { id: true, code: true, name: true, registrationNumber: true, strengthText: true, dosageForm: true, manufacturer: true, country: true, ingredientTextRaw: true, ingredientMappingStatus: true, isExpired: true, isWithdrawn: true } as const;
 type ListRow = Prisma.DrugGetPayload<{ select: typeof listFields }>;
 
@@ -35,21 +60,15 @@ export type FuzzyCatalogEntry = {
   strippedName: string;
   firstToken: string;
   foldedForm: string;
+  foldedStrength: string;
   foldedManufacturer: string;
 };
-
-type FuzzyCatalogCache = {
-  versionId: string;
-  entries: FuzzyCatalogEntry[];
-  expiresAt: number;
-};
-
-let fuzzyCache: FuzzyCatalogCache | null = null;
 
 export function buildFuzzyCatalogEntry(row: {
   id: string;
   name: string;
   dosageForm: string | null;
+  strengthText?: string | null;
   manufacturer: string | null;
 }): FuzzyCatalogEntry {
   const foldedName = fold(row.name).replace(/\s+/g, ' ');
@@ -64,6 +83,7 @@ export function buildFuzzyCatalogEntry(row: {
     strippedName: strippedName || foldedName,
     firstToken,
     foldedForm: fold(row.dosageForm ?? ''),
+    foldedStrength: fold(row.strengthText ?? ''),
     foldedManufacturer: fold(row.manufacturer ?? '')
   };
 }
@@ -78,7 +98,7 @@ function similarity(a: string, b: string): number {
 export function rankFuzzyCatalogEntries(
   query: string,
   entries: readonly FuzzyCatalogEntry[],
-  filters: { dosageForm?: string; manufacturer?: string } = {},
+  filters: { dosageForm?: string; strength?: string; manufacturer?: string } = {},
   maxResults = 100
 ): Array<{ id: string; score: number }> {
   // Manual search fallback only; preserve raw input and exact SQL search.
@@ -91,6 +111,7 @@ export function rankFuzzyCatalogEntries(
     .trim() || q;
   const isSingleToken = !qStripped.includes(' ');
   const formFilter = filters.dosageForm ? fold(filters.dosageForm) : '';
+  const strengthFilter = filters.strength ? fold(filters.strength) : '';
   const mfgFilter = filters.manufacturer ? fold(filters.manufacturer) : '';
   const threshold = qStripped.length <= 5 ? 0.8 : 0.72;
 
@@ -98,6 +119,7 @@ export function rankFuzzyCatalogEntries(
 
   for (const entry of entries) {
     if (formFilter && !entry.foldedForm.includes(formFilter)) continue;
+    if (strengthFilter && !entry.foldedStrength.includes(strengthFilter)) continue;
     if (mfgFilter && !entry.foldedManufacturer.includes(mfgFilter)) continue;
 
     let bestScore = 0;
@@ -128,71 +150,194 @@ export function rankFuzzyCatalogEntries(
   return ranked.slice(0, maxResults).map(({ id, score }) => ({ id, score }));
 }
 
-async function getFuzzyCatalogEntries(versionId: string): Promise<FuzzyCatalogEntry[]> {
-  if (fuzzyCache && fuzzyCache.versionId === versionId && fuzzyCache.expiresAt > Date.now()) {
-    return fuzzyCache.entries;
-  }
-  const rows = await db().drug.findMany({
-    where: { dataVersionId: versionId, isActive: true },
-    select: { id: true, name: true, dosageForm: true, manufacturer: true },
-    orderBy: [{ name: 'asc' }, { id: 'asc' }]
-  });
-  const entries = rows.map(buildFuzzyCatalogEntry);
-  fuzzyCache = {
-    versionId,
-    entries,
-    expiresAt: Date.now() + 300_000
-  };
-  return entries;
-}
-
-export async function searchDrugs(params: URLSearchParams) {
-  const input = querySchema.parse(Object.fromEntries(params));
-  const version = await catalogVersion();
-  const q = fold(input.q);
+function buildDrugSearchWhere(versionId:string,input:ReturnType<typeof querySchema.parse>) {
+  const q=fold(input.q);
   const name = folded(Prisma.sql`d.name`);
   const registration = folded(Prisma.sql`d."registrationNumber"`);
   const oldRegistration = folded(Prisma.sql`d."previousRegistrationNumber"`);
   const ingredient = folded(Prisma.sql`d."ingredientTextRaw"`);
   const form = folded(Prisma.sql`d."dosageForm"`);
+  const strength = folded(Prisma.sql`d."strengthText"`);
   const manufacturer = folded(Prisma.sql`d.manufacturer`);
-  const conditions = [Prisma.sql`d."dataVersionId" = ${version.id} AND d."isActive" = true`];
+  const conditions = [Prisma.sql`d."dataVersionId" = ${versionId} AND d."isActive" = true`];
   if (q) conditions.push(Prisma.sql`(strpos(${name}, ${q}) > 0 OR strpos(${registration}, ${q}) > 0 OR strpos(${oldRegistration}, ${q}) > 0 OR strpos(${ingredient}, ${q}) > 0
-
     OR EXISTS (
-
       SELECT 1
       FROM drug_ingredients di
-
       JOIN active_ingredients ai
         ON ai.id=di."ingredientId"
-
       WHERE di."drugId"=d.id
-
       AND ai."dataVersionId"=d."dataVersionId"
-
-      AND strpos(
-        ${folded(Prisma.sql`ai.name`)},
-        ${q}
-      ) > 0
+      AND strpos(${folded(Prisma.sql`ai.name`)},${q}) > 0
     )
-
     OR EXISTS (
-
       SELECT 1
       FROM drug_aliases da
-
       WHERE da."drugId"=d.id
-
-      AND strpos(
-        ${folded(Prisma.sql`da.alias`)},
-        ${q}
-      ) > 0
+      AND strpos(${folded(Prisma.sql`da.alias`)},${q}) > 0
     )
-    )`);
+  )`);
   if (input.dosageForm) conditions.push(Prisma.sql`strpos(${form}, ${fold(input.dosageForm)}) > 0`);
+  if (input.strength) conditions.push(Prisma.sql`strpos(${strength}, ${fold(input.strength)}) > 0`);
   if (input.manufacturer) conditions.push(Prisma.sql`strpos(${manufacturer}, ${fold(input.manufacturer)}) > 0`);
-  const where = Prisma.join(conditions, ' AND ');
+  return {where:Prisma.join(conditions,' AND '),q,name,registration,oldRegistration};
+}
+
+async function getFuzzyCatalogEntries(versionId:string,query:string):Promise<FuzzyCatalogEntry[]> {
+  const prefix=fold(query).replace(/\s+/g,' ').trim().slice(0,2);
+  if(!prefix) return [];
+  const rows=await db().$queryRaw<Array<{id:string;name:string;dosageForm:string|null;strengthText:string|null;manufacturer:string|null}>>(Prisma.sql`
+    SELECT d.id,d.name,d."dosageForm",d."strengthText",d.manufacturer
+    FROM drugs d
+    WHERE d."dataVersionId"=${versionId} AND d."isActive"=true
+      AND (strpos(${folded(Prisma.sql`d.name`)},${prefix})>0
+        OR strpos(${folded(Prisma.sql`d."ingredientTextRaw"`)},${prefix})>0)
+    ORDER BY d.name,d.id
+    LIMIT 5000
+  `);
+  return rows.map(buildFuzzyCatalogEntry);
+}
+
+type DrugGroupRow = {
+  groupKey:string;
+  displayName:string;
+  activeIngredients:string[];
+  strengths:string[];
+  dosageForms:string[];
+  variantCount:number;
+  sampleManufacturers:string[];
+  representativeDrugId:string;
+};
+
+function matchedDrugsCte(where:Prisma.Sql) {
+  return Prisma.sql`WITH matched AS (
+    SELECT d.id,d.name,d."strengthText",d."dosageForm",d.manufacturer,d."ingredientTextRaw",d."dataVersionId",
+      lower(btrim(d.name)) AS "groupKey"
+    FROM drugs d
+    WHERE ${where}
+  )`;
+}
+
+async function searchDrugGroups(
+  version:Awaited<ReturnType<typeof catalogVersion>>,
+  input:ReturnType<typeof querySchema.parse>
+) {
+  const p=db();
+  const {where}=buildDrugSearchWhere(version.id,input);
+  const cte=matchedDrugsCte(where);
+  const [items,countRows,dosageRows,manufacturerRows]=await Promise.all([
+    p.$queryRaw<DrugGroupRow[]>(Prisma.sql`
+      ${cte},
+      grouped AS (
+        SELECT
+          m."groupKey",
+          min(m.name) AS "displayName",
+          COALESCE(
+            array_agg(DISTINCT COALESCE(NULLIF(btrim(di."ingredientNameRaw"),''),ai.name,NULLIF(btrim(m."ingredientTextRaw"),'')))
+              FILTER (WHERE COALESCE(NULLIF(btrim(di."ingredientNameRaw"),''),ai.name,NULLIF(btrim(m."ingredientTextRaw"),'')) IS NOT NULL),
+            ARRAY[]::text[]
+          ) AS "activeIngredients",
+          count(DISTINCT m.id)::int AS "variantCount",
+          min(m.id) AS "representativeDrugId"
+        FROM matched m
+        LEFT JOIN drug_ingredients di ON di."drugId"=m.id
+        LEFT JOIN active_ingredients ai ON ai.id=di."ingredientId" AND ai."dataVersionId"=m."dataVersionId"
+        GROUP BY m."groupKey"
+      )
+      SELECT
+        g."groupKey",g."displayName",g."activeIngredients",g."variantCount",g."representativeDrugId",
+        ARRAY(
+          SELECT s.value FROM (
+            SELECT DISTINCT NULLIF(btrim(v."strengthText"),'') AS value
+            FROM matched v
+            WHERE v."groupKey"=g."groupKey" AND NULLIF(btrim(v."strengthText"),'') IS NOT NULL
+            ORDER BY value LIMIT 8
+          ) s
+        ) AS strengths,
+        ARRAY(
+          SELECT f.value FROM (
+            SELECT DISTINCT NULLIF(btrim(v."dosageForm"),'') AS value
+            FROM matched v
+            WHERE v."groupKey"=g."groupKey" AND NULLIF(btrim(v."dosageForm"),'') IS NOT NULL
+            ORDER BY value
+          ) f
+        ) AS "dosageForms",
+        ARRAY(
+          SELECT mfg.value FROM (
+            SELECT DISTINCT NULLIF(btrim(v.manufacturer),'') AS value
+            FROM matched v
+            WHERE v."groupKey"=g."groupKey" AND NULLIF(btrim(v.manufacturer),'') IS NOT NULL
+            ORDER BY value LIMIT 3
+          ) mfg
+        ) AS "sampleManufacturers"
+      FROM grouped g
+      ORDER BY g."displayName",g."groupKey"
+      LIMIT ${input.limit} OFFSET ${(input.page-1)*input.limit}
+    `),
+    p.$queryRaw<Array<{count:bigint}>>(Prisma.sql`${cte} SELECT count(DISTINCT m."groupKey") AS count FROM matched m`),
+    p.$queryRaw<Array<{value:string;count:number}>>(Prisma.sql`
+      ${cte}
+      SELECT value,count(*)::int AS count
+      FROM (SELECT NULLIF(btrim(m."dosageForm"),'') AS value FROM matched m) facet
+      WHERE value IS NOT NULL
+      GROUP BY value
+      ORDER BY count(*) DESC,value ASC
+      LIMIT 12
+    `),
+    p.$queryRaw<Array<{value:string;count:number}>>(Prisma.sql`
+      ${cte}
+      SELECT value,count(*)::int AS count
+      FROM (SELECT NULLIF(btrim(m.manufacturer),'') AS value FROM matched m) facet
+      WHERE value IS NOT NULL
+      GROUP BY value
+      ORDER BY count(*) DESC,value ASC
+      LIMIT 12
+    `)
+  ]);
+  const totalGroups=Number(countRows[0]?.count??0);
+  return {
+    items,
+    totalGroups,
+    pagination:{page:input.page,limit:input.limit,total:totalGroups,totalPages:Math.ceil(totalGroups/input.limit)},
+    facets:{dosageForms:dosageRows,manufacturers:manufacturerRows},
+    catalog:catalogMeta(version)
+  };
+}
+
+export async function listDrugGroupVariants(params:URLSearchParams) {
+  const input=parseDrugGroupVariantParams(params);
+  const version=await catalogVersion();
+  const conditions=[Prisma.sql`d."dataVersionId"=${version.id} AND d."isActive"=true AND lower(btrim(d.name))=lower(btrim(${input.name}))`];
+  if(input.dosageForm) conditions.push(Prisma.sql`strpos(${folded(Prisma.sql`d."dosageForm"`)},${fold(input.dosageForm)})>0`);
+  if(input.strength) conditions.push(Prisma.sql`strpos(${folded(Prisma.sql`d."strengthText"`)},${fold(input.strength)})>0`);
+  if(input.manufacturer) conditions.push(Prisma.sql`strpos(${folded(Prisma.sql`d.manufacturer`)},${fold(input.manufacturer)})>0`);
+  const where=Prisma.join(conditions,' AND ');
+  const p=db();
+  const [items,countRows]=await Promise.all([
+    p.$queryRaw<ListRow[]>(Prisma.sql`
+      SELECT d.id,d.code,d.name,d."registrationNumber",d."strengthText",d."dosageForm",d.manufacturer,d.country,
+        d."ingredientTextRaw",d."ingredientMappingStatus"::text AS "ingredientMappingStatus",d."isExpired",d."isWithdrawn"
+      FROM drugs d WHERE ${where}
+      ORDER BY d.manufacturer NULLS LAST,d."strengthText" NULLS LAST,d."dosageForm" NULLS LAST,d."registrationNumber" NULLS LAST,d.id
+      LIMIT ${input.limit} OFFSET ${(input.page-1)*input.limit}
+    `),
+    p.$queryRaw<Array<{count:bigint}>>(Prisma.sql`SELECT count(*) AS count FROM drugs d WHERE ${where}`)
+  ]);
+  const total=Number(countRows[0]?.count??0);
+  return {
+    groupKey:normalizeDrugGroupKey(input.name),
+    displayName:input.name,
+    items,
+    pagination:{page:input.page,limit:input.limit,total,totalPages:Math.ceil(total/input.limit)},
+    catalog:catalogMeta(version)
+  };
+}
+
+export async function searchDrugs(params: URLSearchParams) {
+  const input = parseDrugSearchParams(params);
+  const version = await catalogVersion();
+  if(input.grouped==='1') return searchDrugGroups(version,input);
+  const {where,q,name,registration,oldRegistration}=buildDrugSearchWhere(version.id,input);
   const order = q ? Prisma.sql`CASE WHEN ${registration} = ${q} OR ${oldRegistration} = ${q} THEN 0 WHEN ${name} = ${q} THEN 1 WHEN strpos(${name}, ${q}) = 1 THEN 2 WHEN strpos(${name}, ${q}) > 0 THEN 3 ELSE 4 END, d.name, d.id` : Prisma.sql`d.name, d.id`;
   const p = db();
   const [items, counts] = await Promise.all([
@@ -202,9 +347,10 @@ export async function searchDrugs(params: URLSearchParams) {
   const total = Number(counts[0]?.count ?? 0);
 
   if (total === 0 && q.length >= 3) {
-    const entries = await getFuzzyCatalogEntries(version.id);
+    const entries = await getFuzzyCatalogEntries(version.id,input.q);
     const fuzzyMatches = rankFuzzyCatalogEntries(input.q, entries, {
       dosageForm: input.dosageForm,
+      strength:input.strength,
       manufacturer: input.manufacturer
     });
     const fuzzyTotal = fuzzyMatches.length;

@@ -8,7 +8,13 @@ import {
   normalizeProfileRelation,
   todayInVietnamYmd
 } from '../src/lib/backend/prescriptions';
-import { updateProfileSchema } from '../src/lib/backend/profile-management';
+import {
+  updateProfileSchema,
+  summarizeRiskLevels,
+  assertProfileCanBeDeleted,
+  getProfile,
+  listProfiles
+} from '../src/lib/backend/profile-management';
 
 test('UT-PROFILE-001 | Accept valid Vietnamese profile with canonical relation and past birthDate', () => {
   const parsed = profileSchema.parse({
@@ -104,4 +110,70 @@ test('UT-PROFILE-006 | Accept omitted or null optional relation and birthDate', 
   });
   assert.equal(parsed.relation, null);
   assert.equal(parsed.birthDate, null);
+});
+
+test('UT-PROFILE-SUMMARY-001 | Use highest recent risk and return null without analysis', () => {
+  assert.equal(summarizeRiskLevels(['GREEN','YELLOW','RED','UNKNOWN']),'RED');
+  assert.equal(summarizeRiskLevels(['UNKNOWN','GREEN']),'GREEN');
+  assert.equal(summarizeRiskLevels([]),null);
+});
+
+test('UT-PROFILE-DELETE-001 | Refuse deletion of the only profile or a profile with prescriptions', () => {
+  assert.throws(()=>assertProfileCanBeDeleted(1,0),/duy nhất/);
+  assert.throws(()=>assertProfileCanBeDeleted(2,1),/đang có đơn thuốc/);
+  assert.doesNotThrow(()=>assertProfileCanBeDeleted(2,0));
+});
+
+test('UT-PROFILE-SUMMARY-002 | Return owned profile detail counts and latest-analysis alerts', async () => {
+  const holder=globalThis as typeof globalThis & {smartPrescriptionBackendPrisma?:unknown};
+  const previous=holder.smartPrescriptionBackendPrisma;
+  holder.smartPrescriptionBackendPrisma={
+    profile:{findFirst:async()=>({
+      id:'profile-a',name:'Patient A',relation:'SELF',birthDate:null,
+      prescriptions:[
+        {id:'rx-a',analysisResults:[{id:'analysis-a',highestLevel:'YELLOW',createdAt:new Date('2026-01-02T00:00:00Z')}]},
+        {id:'rx-b',analysisResults:[{id:'analysis-b',highestLevel:'RED',createdAt:new Date('2026-01-01T00:00:00Z')}]}
+      ]
+    })},
+    prescriptionItem:{count:async()=>3},
+    analysisAlert:{findMany:async()=>[{
+      id:'alert-a',analysisResultId:'analysis-b',type:'INTERACTION',level:'RED',
+      title:'Review needed',description:null,recommendation:null,createdAt:new Date('2026-01-01T00:01:00Z')
+    }]}
+  };
+  try {
+    const result=await getProfile('user-a','profile-a');
+    assert.equal(result.prescriptionCount,2);
+    assert.equal(result.activeMedicationCount,3);
+    assert.equal(result.recentRiskLevel,'RED');
+    assert.equal(result.recentAlerts[0]?.prescriptionId,'rx-b');
+  } finally {
+    if(previous===undefined) delete holder.smartPrescriptionBackendPrisma;
+    else holder.smartPrescriptionBackendPrisma=previous;
+  }
+});
+
+test('UT-PROFILE-SUMMARY-003 | Return list summaries with active-medication counts', async () => {
+  const holder=globalThis as typeof globalThis & {smartPrescriptionBackendPrisma?:unknown};
+  const previous=holder.smartPrescriptionBackendPrisma;
+  holder.smartPrescriptionBackendPrisma={
+    profile:{findMany:async()=>[{
+      id:'profile-a',name:'Patient A',relation:'SELF',birthDate:null,
+      _count:{prescriptions:2},
+      prescriptions:[
+        {analysisResults:[{id:'analysis-a',highestLevel:'GREEN',createdAt:new Date('2026-01-02T00:00:00Z')}]},
+        {analysisResults:[]}
+      ]
+    }]},
+    $queryRaw:async()=>[{profileId:'profile-a',count:BigInt(3)}]
+  };
+  try {
+    const result=await listProfiles('user-a');
+    assert.equal(result[0]?.prescriptionCount,2);
+    assert.equal(result[0]?.activeMedicationCount,3);
+    assert.equal(result[0]?.recentRiskLevel,'GREEN');
+  } finally {
+    if(previous===undefined) delete holder.smartPrescriptionBackendPrisma;
+    else holder.smartPrescriptionBackendPrisma=previous;
+  }
 });

@@ -217,13 +217,93 @@ export async function getOwnedRevision(userId:PrescriptionOwner,id:string) {
   const p=await db().prescription.findFirst({where:owned(userId,id),select:{id:true,revision:true,status:true,imageKey:true,_count:{select:{items:true}}}});
   if(!p) throw new ApiError(404,'PRESCRIPTION_NOT_FOUND','Không tìm thấy đơn thuốc'); return p;
 }
-export async function listProfiles(userId:string) {return db().profile.findMany({where:{userId},select:{id:true,name:true,relation:true,birthDate:true},orderBy:{createdAt:'asc'}});}
 export async function createProfile(userId:string,input:z.infer<typeof profileSchema>) {return db().profile.create({data:{userId,name:input.name,relation:input.relation,birthDate:dateValue(input.birthDate)},select:{id:true,name:true,relation:true,birthDate:true}});}
-const listSchema=z.object({page:z.coerce.number().int().min(1).max(1000).default(1),limit:z.coerce.number().int().min(1).max(50).default(20),profileId:idSchema.optional(),status:z.enum(['DRAFT','CONFIRMED','ANALYZED']).optional()});
+export const PRESCRIPTION_STATUSES = ['DRAFT','CONFIRMED','ANALYZED'] as const;
+export const ALERT_LEVELS = ['RED','YELLOW','GREEN','UNKNOWN'] as const;
+const listSchema=z.object({
+  page:z.coerce.number().int().min(1).max(1000).default(1),
+  limit:z.coerce.number().int().min(1).max(50).default(20),
+  q:z.string().trim().max(200).default(''),
+  profileId:idSchema.optional(),
+  status:z.enum(PRESCRIPTION_STATUSES).optional(),
+  riskLevel:z.enum(ALERT_LEVELS).optional(),
+  fromDate:dateOnly.optional(),
+  toDate:dateOnly.optional(),
+  sort:z.enum(['newest','oldest','most_items']).default('newest')
+}).superRefine((value,ctx)=>{
+  if(value.fromDate&&value.toDate&&value.fromDate>value.toDate) ctx.addIssue({code:z.ZodIssueCode.custom,path:['toDate'],message:'toDate must be on or after fromDate'});
+});
+export function parsePrescriptionListQuery(params:URLSearchParams) { return listSchema.parse(Object.fromEntries(params)); }
+function nextUtcDate(date:string) {
+  const value=new Date(date+'T00:00:00.000Z');
+  value.setUTCDate(value.getUTCDate()+1);
+  return value;
+}
 export async function listPrescriptions(userId:string,params:URLSearchParams){
-  const q=listSchema.parse(Object.fromEntries(params));
-  const where={profile:{userId},profileId:q.profileId,status:q.status};
-  const [items,total]=await Promise.all([db().prescription.findMany({where,select:{id:true,profileId:true,title:true,prescriptionDate:true,hospitalName:true,status:true,revision:true,createdAt:true,updatedAt:true,_count:{select:{items:true}}},orderBy:[{createdAt:'desc'},{id:'desc'}],skip:(q.page-1)*q.limit,take:q.limit}),db().prescription.count({where})]);
+  const q=parsePrescriptionListQuery(params);
+  const predicates:Prisma.PrescriptionWhereInput[]=[];
+  if(q.q) predicates.push({OR:[
+    {hospitalName:{contains:q.q,mode:'insensitive'}},
+    {doctorName:{contains:q.q,mode:'insensitive'}},
+    {title:{contains:q.q,mode:'insensitive'}},
+    {ocrResults:{some:{rawText:{contains:q.q,mode:'insensitive'}}}},
+    {profile:{is:{name:{contains:q.q,mode:'insensitive'}}}},
+    {items:{some:{OR:[
+      {drugName:{contains:q.q,mode:'insensitive'}},
+      {drugNameRaw:{contains:q.q,mode:'insensitive'}},
+      {drug:{is:{name:{contains:q.q,mode:'insensitive'}}}}
+    ]}}}
+  ]});
+  if(q.fromDate||q.toDate) {
+    const dateRange={
+      ...(q.fromDate?{gte:new Date(q.fromDate+'T00:00:00.000Z')}:{}),
+      ...(q.toDate?{lt:nextUtcDate(q.toDate)}:{})
+    };
+    predicates.push({OR:[{prescriptionDate:dateRange},{createdAt:dateRange}]});
+  }
+  let where:Prisma.PrescriptionWhereInput={
+    profile:{userId},
+    ...(q.profileId?{profileId:q.profileId}:{}),
+    ...(q.status?{status:q.status}:{}),
+    ...(predicates.length?{AND:predicates}:{})
+  };
+  const p=db();
+  if(q.riskLevel) {
+    const matching=await p.$queryRaw<Array<{id:string}>>(Prisma.sql`
+      SELECT p.id
+      FROM prescriptions p
+      JOIN profiles pr ON pr.id=p."profileId"
+      JOIN LATERAL (
+        SELECT ar."highestLevel"::text AS level
+        FROM analysis_results ar
+        WHERE ar."prescriptionId"=p.id
+        ORDER BY ar."createdAt" DESC,ar.id DESC LIMIT 1
+      ) latest ON TRUE
+      WHERE pr."userId"=${userId} AND latest.level=${q.riskLevel}
+    `);
+    where={AND:[where,{id:{in:matching.map(row=>row.id)}}]};
+  }
+  const orderBy:Prisma.PrescriptionOrderByWithRelationInput[]=q.sort==='most_items'
+    ? [{items:{_count:'desc'}},{createdAt:'desc'},{id:'desc'}]
+    : q.sort==='oldest'?[{createdAt:'asc'},{id:'asc'}]:[{createdAt:'desc'},{id:'desc'}];
+  const [rows,total]=await Promise.all([
+    p.prescription.findMany({
+      where,
+      select:{
+        id:true,profileId:true,title:true,prescriptionDate:true,hospitalName:true,status:true,revision:true,createdAt:true,updatedAt:true,
+        _count:{select:{items:true}},
+        items:{orderBy:[{sortOrder:'asc'},{id:'asc'}],take:4,select:{drugName:true,drugNameRaw:true,drug:{select:{name:true}}}},
+        analysisResults:{orderBy:[{createdAt:'desc'},{id:'desc'}],take:1,select:{highestLevel:true,alerts:{where:{level:{in:['RED','YELLOW']}},select:{id:true}}}}
+      },
+      orderBy,skip:(q.page-1)*q.limit,take:q.limit
+    }),
+    p.prescription.count({where})
+  ]);
+  const items=rows.map(({items:prescriptionItems,analysisResults,...prescription})=>{
+    const latest=analysisResults[0];
+    const itemNamesPreview=prescriptionItems.map(item=>item.drug?.name?.trim()||item.drugName.trim()||item.drugNameRaw?.trim()||'').filter(Boolean).slice(0,4);
+    return {...prescription,itemNamesPreview,latestRiskLevel:latest?.highestLevel??null,latestAlertCount:latest?.alerts.length??0};
+  });
   return {items,pagination:{page:q.page,limit:q.limit,total,totalPages:Math.ceil(total/q.limit)}};
 }
 export async function createPrescription(userId:string,input:z.infer<typeof createSchema>){

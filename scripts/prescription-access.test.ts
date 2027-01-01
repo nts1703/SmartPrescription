@@ -11,6 +11,7 @@ import {
 import {
   CONSENT_VERSION
 } from '../src/lib/backend/identity-policy';
+import { parsePrescriptionListQuery } from '../src/lib/backend/prescriptions';
 
 const now = new Date(
   '2026-01-01T01:00:00.000Z'
@@ -198,4 +199,20 @@ test('UT-ACCESS-020 | Reject empty prescription ID', () => {
       ''
     )
   );
+});
+
+test('UT-PRESCRIPTION-LIST-001 | Parse optional search filters and sorting', () => {
+  assert.deepEqual(parsePrescriptionListQuery(new URLSearchParams(
+    'q=para&profileId=profile-a&status=ANALYZED&riskLevel=RED&fromDate=2026-01-01&toDate=2026-02-01&sort=most_items&page=2&limit=8'
+  )), {
+    q:'para',profileId:'profile-a',status:'ANALYZED',riskLevel:'RED',
+    fromDate:'2026-01-01',toDate:'2026-02-01',sort:'most_items',page:2,limit:8
+  });
+});
+
+test('UT-PRESCRIPTION-LIST-002 | Keep default order and reject reversed date range or unknown enums', () => {
+  assert.deepEqual(parsePrescriptionListQuery(new URLSearchParams()), {page:1,limit:20,q:'',sort:'newest'});
+  assert.throws(()=>parsePrescriptionListQuery(new URLSearchParams('fromDate=2026-02-01&toDate=2026-01-01')));
+  assert.throws(()=>parsePrescriptionListQuery(new URLSearchParams('status=REVIEWING')));
+  assert.throws(()=>parsePrescriptionListQuery(new URLSearchParams('riskLevel=SAFE')));
 });
