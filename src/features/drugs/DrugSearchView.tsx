@@ -32,6 +32,8 @@ export const DrugSearchView: React.FC = () => {
   const page = pageValue(params.get("page"));
   const [queryDraft, setQueryDraft] = useState(query);
   const [composing, setComposing] = useState(false);
+  const [showAllGroups, setShowAllGroups] = useState(false);
+  const [totalRegistrations, setTotalRegistrations] = useState<number | null>(null);
   const composingRef = useRef(false);
   const focusedRef = useRef(false);
   const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
@@ -61,14 +63,61 @@ export const DrugSearchView: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [queryDraft, query, composing]);
 
+  useEffect(() => {
+    setShowAllGroups(false);
+  }, [query, dosageForm, strength, manufacturer, grouped]);
+
+  useEffect(() => {
+    if (!grouped) {
+      setTotalRegistrations(null);
+      return;
+    }
+    let current = true;
+    setTotalRegistrations(null);
+    drugService.searchDrugs({
+      query,
+      dosageForm,
+      strength,
+      manufacturer,
+      page: 1,
+      pageSize: 1,
+      grouped: false,
+    }).then((result) => {
+      if (current) setTotalRegistrations(result.data.total);
+    }).catch(() => {
+      if (current) setTotalRegistrations(null);
+    });
+    return () => { current = false; };
+  }, [query, dosageForm, strength, manufacturer, grouped]);
+
   const { data, error, loading } = useResource(
     useCallback(
       () => drugService.searchDrugs({
-        query, dosageForm, strength, manufacturer, page, pageSize: 20, grouped,
+        query,
+        dosageForm,
+        strength,
+        manufacturer,
+        page: grouped && !showAllGroups ? 1 : page,
+        pageSize: grouped ? (showAllGroups ? 12 : 50) : 6,
+        grouped,
       }).then((result) => result.data),
-      [query, dosageForm, strength, manufacturer, page, grouped],
+      [query, dosageForm, strength, manufacturer, page, grouped, showAllGroups],
     ),
   );
+
+  const expandedFallbackPagination = Boolean(
+    grouped && showAllGroups && data && data.totalPages <= 1 && data.groups.length > 12,
+  );
+  const expandedTotalPages = expandedFallbackPagination && data
+    ? Math.ceil(data.groups.length / 12)
+    : data?.totalPages ?? 1;
+  const visibleGroups = data && grouped
+    ? showAllGroups
+      ? expandedFallbackPagination
+        ? data.groups.slice((page - 1) * 12, page * 12)
+        : data.groups
+      : data.groups.slice(0, 6)
+    : [];
 
   const selected = data?.groups.find((group) => group.groupKey === expandedGroup);
   const selectedName = selected?.displayName ?? "";
@@ -120,35 +169,42 @@ export const DrugSearchView: React.FC = () => {
         <SearchBox
           label="Từ khóa"
           value={queryDraft}
-          onChange={setQueryDraft}
+          onChange={(value) => {
+            setShowAllGroups(false);
+            setQueryDraft(value);
+            update({ page: "" });
+          }}
           onFocus={() => { focusedRef.current = true; }}
           onBlur={() => { focusedRef.current = false; }}
           onCompositionStart={() => { composingRef.current = true; setComposing(true); }}
           onCompositionEnd={(event) => {
             composingRef.current = false;
             setComposing(false);
+            setShowAllGroups(false);
             setQueryDraft(event.currentTarget.value);
+            update({ page: "" });
           }}
           placeholder="Tên thuốc, hoạt chất hoặc số đăng ký"
         />
         <Select label="Dạng bào chế" options={formOptions} value={dosageForm}
-          onChange={(event) => update({ dosageForm: event.target.value, page: "" })} />
+          onChange={(event) => { setShowAllGroups(false); update({ dosageForm: event.target.value, page: "" }); }} />
         <Input label="Hàm lượng" placeholder="Ví dụ: 500 mg" value={strength}
-          onChange={(event) => update({ strength: event.target.value, page: "" })} />
+          onChange={(event) => { setShowAllGroups(false); update({ strength: event.target.value, page: "" }); }} />
         <Select label="Nhà sản xuất" options={manufacturerOptions} value={manufacturer}
-          onChange={(event) => update({ manufacturer: event.target.value, page: "" })} />
+          onChange={(event) => { setShowAllGroups(false); update({ manufacturer: event.target.value, page: "" }); }} />
         <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-4">
           <span className="mr-1 text-xs font-semibold text-slate-500">Chế độ xem</span>
           <Button size="sm" variant={grouped ? "primary" : "outline"} onClick={() => {
-            setExpandedGroup(null); update({ grouped: "", page: "" });
+            setShowAllGroups(false); setExpandedGroup(null); update({ grouped: "", page: "" });
           }}>
             <Layers3 className="h-4 w-4" aria-hidden="true" /> Gom theo tên thuốc
           </Button>
           <Button size="sm" variant={!grouped ? "primary" : "outline"} onClick={() => {
-            setExpandedGroup(null); update({ grouped: "0", page: "" });
+            setShowAllGroups(false); setExpandedGroup(null); update({ grouped: "0", page: "" });
           }}>Xem tất cả SĐK</Button>
           {(query || dosageForm || strength || manufacturer) && (
             <Button size="sm" variant="ghost" onClick={() => {
+              setShowAllGroups(false);
               setQueryDraft("");
               update({ q: "", dosageForm: "", strength: "", manufacturer: "", page: "" });
             }}>Xóa bộ lọc</Button>
@@ -165,13 +221,16 @@ export const DrugSearchView: React.FC = () => {
           description="Thử từ khóa khác hoặc bỏ bớt điều kiện lọc." />
       ) : (
         <section className="space-y-4" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-slate-600">
             {grouped ? data.total + " nhóm thuốc" : data.total + " số đăng ký"}
             {queryDraft.trim() ? " phù hợp với “" + queryDraft.trim() + "”" : ""}
           </p>
+          {grouped && showAllGroups && <Button size="sm" variant="outline" onClick={() => { setShowAllGroups(false); update({ page: "" }); }}>Thu gọn (chỉ xem 6 loại tiêu biểu)</Button>}
+          </div>
           {grouped ? (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {data.groups.map((group) => {
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {visibleGroups.map((group) => {
                 const isOpen = expandedGroup === group.groupKey;
                 return (
                   <Card key={group.groupKey} className="card-lift overflow-hidden">
@@ -282,6 +341,24 @@ export const DrugSearchView: React.FC = () => {
                   </Link>
                 </Card>
               ))}
+            </div>
+          )}
+          {grouped && !showAllGroups && data.total > 6 && (
+            <div className="flex justify-center pt-2">
+              <Button size="lg" className="shadow-sm" onClick={() => { setShowAllGroups(true); update({ page: "" }); }}>
+                Xem tất cả ({data.total.toLocaleString("vi-VN")} loại thuốc · {(totalRegistrations ?? data.groups.reduce((sum, group) => sum + group.variantCount, 0)).toLocaleString("vi-VN")} SĐK)
+              </Button>
+            </div>
+          )}
+          {grouped && showAllGroups && expandedTotalPages > 1 && (
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-slate-600">Trang {page} / {expandedTotalPages}</span>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" disabled={page <= 1}
+                  onClick={() => update({ page: String(page - 1) }, true)}>Trước</Button>
+                <Button variant="outline" size="sm" disabled={page >= expandedTotalPages}
+                  onClick={() => update({ page: String(page + 1) }, true)}>Sau</Button>
+              </div>
             </div>
           )}
           {!grouped && data.totalPages > 1 && (
