@@ -37,19 +37,27 @@ export function parseDrugSearchParams(params:URLSearchParams) {
   return querySchema.parse(Object.fromEntries(params));
 }
 const variantsQuerySchema=z.object({
-  name:z.string().trim().min(1).max(300),
+  name:z.string().trim().max(300).optional(),
+  groupKey:z.string().trim().max(300).optional(),
   page:z.coerce.number().int().min(1).max(1000).default(1),
   limit:z.coerce.number().int().min(1).max(50).default(20),
   dosageForm:z.string().trim().max(100).default(''),
   strength:z.string().trim().max(100).default(''),
   manufacturer:z.string().trim().max(150).default('')
-});
+}).refine(input=>Boolean(input.name?.trim()||input.groupKey?.trim()),'name or groupKey is required');
 export function parseDrugGroupVariantParams(params:URLSearchParams) {
-  return variantsQuerySchema.parse(Object.fromEntries(params));
+  const parsed=variantsQuerySchema.parse(Object.fromEntries(params));
+  return {...parsed,name:(parsed.groupKey??parsed.name??'').trim()};
+}
+const groupStrengthSuffix=/\s+\d+(?:[.,]\d+)?\s*(?:[a-zµμ]+(?:\s*\/\s*\d+(?:[.,]\d+)?\s*[a-zµμ]+)?|%)?$/iu;
+function normalizeDrugGroupName(name:string) {
+  return name.normalize('NFC').trim().replace(/\s+/g,' ').replace(groupStrengthSuffix,'').trim().replace(/\s+/g,' ');
 }
 export function normalizeDrugGroupKey(name:string) {
-  return name.trim().toLowerCase().replace(/\s+/g,' ');
+  return normalizeDrugGroupName(name).toLowerCase();
 }
+const groupNameSql=(field:Prisma.Sql)=>Prisma.sql`btrim(regexp_replace(btrim(coalesce(${field},'')),'[[:space:]]+[0-9]+([.,][0-9]+)?[[:space:]]*([[:alpha:]µμ]+([[:space:]]*/[[:space:]]*[0-9]+([.,][0-9]+)?[[:space:]]*[[:alpha:]µμ]+)?|%)?$','','i'))`;
+const groupKeySql=(field:Prisma.Sql)=>Prisma.sql`lower(${groupNameSql(field)})`;
 const listFields = { id: true, code: true, name: true, registrationNumber: true, strengthText: true, dosageForm: true, manufacturer: true, country: true, ingredientTextRaw: true, ingredientMappingStatus: true, isExpired: true, isWithdrawn: true } as const;
 type ListRow = Prisma.DrugGetPayload<{ select: typeof listFields }>;
 
@@ -209,12 +217,28 @@ type DrugGroupRow = {
   representativeDrugId:string;
 };
 
-function matchedDrugsCte(where:Prisma.Sql) {
-  return Prisma.sql`WITH matched AS (
-    SELECT d.id,d.name,d."strengthText",d."dosageForm",d.manufacturer,d."ingredientTextRaw",d."dataVersionId",
-      lower(btrim(d.name)) AS "groupKey"
+function matchedDrugsCte(where:Prisma.Sql,versionId:string,q:string) {
+  const normalizedName=folded(Prisma.sql`d.name`);
+  const relevanceRank=q
+    ? Prisma.sql`CASE WHEN ${normalizedName}=${q} THEN 0 WHEN strpos(${normalizedName},${q})=1 THEN 1 ELSE 2 END`
+    : Prisma.sql`0`;
+  return Prisma.sql`WITH all_group_popularity AS (
+    SELECT ${groupKeySql(Prisma.sql`d.name`)} AS "groupKey",count(DISTINCT d.id)::int AS popularity
+    FROM drugs d
+    WHERE d."dataVersionId"=${versionId} AND d."isActive"=true
+    GROUP BY ${groupKeySql(Prisma.sql`d.name`)}
+  ), matched AS (
+    SELECT d.id,d.code,d.name,d."registrationNumber",d."strengthText",d."dosageForm",d.manufacturer,d.country,
+      d."ingredientTextRaw",d."ingredientMappingStatus"::text AS "ingredientMappingStatus",d."isExpired",d."isWithdrawn",d."dataVersionId",
+      ${groupKeySql(Prisma.sql`d.name`)} AS "groupKey",
+      ${groupNameSql(Prisma.sql`d.name`)} AS "groupName",
+      ${relevanceRank}::int AS "relevanceRank"
     FROM drugs d
     WHERE ${where}
+  ), ranked_groups AS (
+    SELECT m."groupKey",min(m."relevanceRank")::int AS "relevanceRank"
+    FROM matched m
+    GROUP BY m."groupKey"
   )`;
 }
 
@@ -223,26 +247,30 @@ async function searchDrugGroups(
   input:ReturnType<typeof querySchema.parse>
 ) {
   const p=db();
-  const {where}=buildDrugSearchWhere(version.id,input);
-  const cte=matchedDrugsCte(where);
+  const {where,q}=buildDrugSearchWhere(version.id,input);
+  const cte=matchedDrugsCte(where,version.id,q);
   const [items,countRows,dosageRows,manufacturerRows]=await Promise.all([
     p.$queryRaw<DrugGroupRow[]>(Prisma.sql`
       ${cte},
       grouped AS (
         SELECT
           m."groupKey",
-          min(m.name) AS "displayName",
+          min(m."groupName") AS "displayName",
           COALESCE(
             array_agg(DISTINCT COALESCE(NULLIF(btrim(di."ingredientNameRaw"),''),ai.name,NULLIF(btrim(m."ingredientTextRaw"),'')))
               FILTER (WHERE COALESCE(NULLIF(btrim(di."ingredientNameRaw"),''),ai.name,NULLIF(btrim(m."ingredientTextRaw"),'')) IS NOT NULL),
             ARRAY[]::text[]
           ) AS "activeIngredients",
           count(DISTINCT m.id)::int AS "variantCount",
+          r."relevanceRank",
+          max(popularity.popularity)::int AS popularity,
           min(m.id) AS "representativeDrugId"
         FROM matched m
+        JOIN ranked_groups r ON r."groupKey"=m."groupKey"
+        LEFT JOIN all_group_popularity popularity ON popularity."groupKey"=m."groupKey"
         LEFT JOIN drug_ingredients di ON di."drugId"=m.id
         LEFT JOIN active_ingredients ai ON ai.id=di."ingredientId" AND ai."dataVersionId"=m."dataVersionId"
-        GROUP BY m."groupKey"
+        GROUP BY m."groupKey",r."relevanceRank"
       )
       SELECT
         g."groupKey",g."displayName",g."activeIngredients",g."variantCount",g."representativeDrugId",
@@ -271,7 +299,7 @@ async function searchDrugGroups(
           ) mfg
         ) AS "sampleManufacturers"
       FROM grouped g
-      ORDER BY g."displayName",g."groupKey"
+      ORDER BY g."relevanceRank" ASC,g.popularity DESC,g."groupKey" ASC
       LIMIT ${input.limit} OFFSET ${(input.page-1)*input.limit}
     `),
     p.$queryRaw<Array<{count:bigint}>>(Prisma.sql`${cte} SELECT count(DISTINCT m."groupKey") AS count FROM matched m`),
@@ -307,7 +335,8 @@ async function searchDrugGroups(
 export async function listDrugGroupVariants(params:URLSearchParams) {
   const input=parseDrugGroupVariantParams(params);
   const version=await catalogVersion();
-  const conditions=[Prisma.sql`d."dataVersionId"=${version.id} AND d."isActive"=true AND lower(btrim(d.name))=lower(btrim(${input.name}))`];
+  const normalizedGroupKey=normalizeDrugGroupKey(input.name);
+  const conditions=[Prisma.sql`d."dataVersionId"=${version.id} AND d."isActive"=true AND ${groupKeySql(Prisma.sql`d.name`)}=${normalizedGroupKey}`];
   if(input.dosageForm) conditions.push(Prisma.sql`strpos(${folded(Prisma.sql`d."dosageForm"`)},${fold(input.dosageForm)})>0`);
   if(input.strength) conditions.push(Prisma.sql`strpos(${folded(Prisma.sql`d."strengthText"`)},${fold(input.strength)})>0`);
   if(input.manufacturer) conditions.push(Prisma.sql`strpos(${folded(Prisma.sql`d.manufacturer`)},${fold(input.manufacturer)})>0`);
@@ -325,8 +354,8 @@ export async function listDrugGroupVariants(params:URLSearchParams) {
   ]);
   const total=Number(countRows[0]?.count??0);
   return {
-    groupKey:normalizeDrugGroupKey(input.name),
-    displayName:input.name,
+    groupKey:normalizedGroupKey,
+    displayName:items[0]?.name?normalizeDrugGroupName(items[0].name):normalizeDrugGroupName(input.name),
     items,
     pagination:{page:input.page,limit:input.limit,total,totalPages:Math.ceil(total/input.limit)},
     catalog:catalogMeta(version)
@@ -337,11 +366,18 @@ export async function searchDrugs(params: URLSearchParams) {
   const input = parseDrugSearchParams(params);
   const version = await catalogVersion();
   if(input.grouped==='1') return searchDrugGroups(version,input);
-  const {where,q,name,registration,oldRegistration}=buildDrugSearchWhere(version.id,input);
-  const order = q ? Prisma.sql`CASE WHEN ${registration} = ${q} OR ${oldRegistration} = ${q} THEN 0 WHEN ${name} = ${q} THEN 1 WHEN strpos(${name}, ${q}) = 1 THEN 2 WHEN strpos(${name}, ${q}) > 0 THEN 3 ELSE 4 END, d.name, d.id` : Prisma.sql`d.name, d.id`;
+  const {where,q}=buildDrugSearchWhere(version.id,input);
+  const cte=matchedDrugsCte(where,version.id,q);
   const p = db();
   const [items, counts] = await Promise.all([
-    p.$queryRaw<ListRow[]>(Prisma.sql`SELECT d.id, d.code, d.name, d."registrationNumber", d."strengthText", d."dosageForm", d.manufacturer, d.country, d."ingredientTextRaw", d."ingredientMappingStatus"::text AS "ingredientMappingStatus", d."isExpired", d."isWithdrawn" FROM drugs d WHERE ${where} ORDER BY ${order} LIMIT ${input.limit} OFFSET ${(input.page - 1) * input.limit}`),
+    p.$queryRaw<ListRow[]>(Prisma.sql`${cte}
+      SELECT m.id,m.code,m.name,m."registrationNumber",m."strengthText",m."dosageForm",m.manufacturer,m.country,
+        m."ingredientTextRaw",m."ingredientMappingStatus",m."isExpired",m."isWithdrawn"
+      FROM matched m
+      JOIN ranked_groups r ON r."groupKey"=m."groupKey"
+      LEFT JOIN all_group_popularity popularity ON popularity."groupKey"=m."groupKey"
+      ORDER BY r."relevanceRank" ASC,popularity.popularity DESC,m."groupKey" ASC,m.name ASC,m.id ASC
+      LIMIT ${input.limit} OFFSET ${(input.page - 1) * input.limit}`),
     p.$queryRaw<{ count: bigint }[]>(Prisma.sql`SELECT count(*) AS count FROM drugs d WHERE ${where}`)
   ]);
   const total = Number(counts[0]?.count ?? 0);
