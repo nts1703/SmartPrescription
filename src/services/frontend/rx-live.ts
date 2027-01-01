@@ -95,7 +95,27 @@ export type RxMetadata = Pick<
 export type RxListRow = Pick<
   Rx,
   "id" | "profileId" | "title" | "status" | "revision" | "updatedAt"
-> & { confirmedRevision?: number | null; _count: { items: number } };
+> & {
+  confirmedRevision?: number | null;
+  prescriptionDate?: string | null;
+  hospitalName?: string | null;
+  doctorName?: string | null;
+  createdAt?: string;
+  itemNamesPreview?: string[];
+  latestRiskLevel?: string | null;
+  latestAlertCount?: number;
+  _count: { items: number };
+};
+export type RxListFilters = {
+  limit?: number;
+  q?: string;
+  profileId?: string;
+  status?: Rx["status"];
+  riskLevel?: string;
+  fromDate?: string;
+  toDate?: string;
+  sort?: "newest" | "oldest" | "most_items";
+};
 export type Page<T> = {
   items: T[];
   pagination: {
@@ -173,8 +193,16 @@ export type Analysis = {
 };
 export const getRx = (id: string, isGuest = guestMode()) =>
   live<Rx>(rxApi(id, isGuest));
-export const listRx = (page = 1) =>
-  live<Page<RxListRow>>(`/api/prescriptions?page=${page}&limit=20`);
+export const listRx = (page = 1, filters: RxListFilters = {}) => {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(filters.limit ?? 20),
+  });
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== "") params.set(key, String(value));
+  }
+  return live<Page<RxListRow>>("/api/prescriptions?" + params.toString());
+};
 export const history = (page = 1, q = "") =>
   live<Page<RxListRow>>(
     `/api/prescriptions/history?${new URLSearchParams({ page: String(page), limit: "20", q })}`,

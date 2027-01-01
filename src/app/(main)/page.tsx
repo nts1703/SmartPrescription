@@ -1,71 +1,195 @@
-import React from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import {
+  ArrowRight,
+  BadgeCheck,
+  ClipboardCheck,
+  FileImage,
+  Pill,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  UsersRound,
+} from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+
+const steps = [
+  {
+    icon: FileImage,
+    number: "01",
+    title: "Tải ảnh hoặc nhập đơn",
+    text: "Bắt đầu từ ảnh đơn thuốc hoặc thêm từng thuốc bằng tay.",
+  },
+  {
+    icon: ClipboardCheck,
+    number: "02",
+    title: "Rà soát từng dòng",
+    text: "Đối chiếu tên thuốc, hàm lượng và cách dùng trước khi tiếp tục.",
+  },
+  {
+    icon: ShieldCheck,
+    number: "03",
+    title: "Xem thông tin an toàn",
+    text: "Đọc cảnh báo cùng dữ liệu nguồn và giới hạn của kết quả.",
+  },
+];
 
 export default function HomePage() {
   return (
-    <div className="space-y-8">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
-        <div className="max-w-3xl space-y-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
-            SmartPrescription · Hỗ trợ đọc hiểu đơn thuốc &amp; rà soát dược chất
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-            Rà soát thông tin đơn thuốc và cảnh báo dược chất rõ ràng, minh bạch nguồn dữ liệu
-          </h1>
-          <p className="text-base text-slate-600 leading-relaxed">
-            Tải ảnh hoặc nhập thủ công đơn thuốc, kiểm tra và xác nhận từng dòng thuốc trước khi phân tích tương tác, trùng hoạt chất và liều dùng.
-          </p>
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link href="/prescriptions/new">
-              <Button variant="primary" size="lg">
-                Tải ảnh / Tạo đơn thuốc
+    <div className="space-y-10 pb-8">
+      <section className="relative isolate overflow-hidden rounded-[2rem] border border-teal-100 bg-gradient-to-br from-white via-white to-teal-50 p-6 shadow-sm sm:p-10 lg:p-12">
+        <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-teal-100/70 blur-3xl" />
+        <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_.9fr]">
+          <div className="animate-fade-up space-y-6">
+            <Badge tone="info">
+              <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+              Hỗ trợ rà soát đơn thuốc
+            </Badge>
+            <div className="max-w-2xl space-y-4">
+              <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.15]">
+                Hiểu rõ đơn thuốc.{" "}
+                <span className="text-teal-800">Rà soát an toàn hơn.</span>
+              </h1>
+              <p className="max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+                Tra cứu thuốc, kiểm tra lại thông tin trên đơn và xem các cảnh
+                báo cần lưu ý trong một quy trình rõ ràng.
+              </p>
+            </div>
+
+            <form
+              action="/drugs"
+              method="get"
+              className="flex max-w-2xl flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm sm:flex-row"
+            >
+              <label htmlFor="home-drug-search" className="sr-only">
+                Tìm tên thuốc hoặc hoạt chất
+              </label>
+              <div className="flex min-h-12 flex-1 items-center gap-3 px-3">
+                <Search className="h-5 w-5 shrink-0 text-teal-700" aria-hidden="true" />
+                <input
+                  id="home-drug-search"
+                  name="q"
+                  type="search"
+                  placeholder="Nhập tên thuốc, hoạt chất hoặc số đăng ký"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+                />
+              </div>
+              <Button type="submit" size="lg" className="sm:min-w-32">
+                Tra cứu
               </Button>
-            </Link>
-            <Link href="/drugs">
-              <Button variant="outline" size="lg">
-                Tra cứu thuốc
-              </Button>
-            </Link>
-            <Link href="/guest">
-              <Button variant="secondary" size="lg">
-                Dùng thử chế độ khách
-              </Button>
-            </Link>
+            </form>
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/prescriptions/new">
+                <Button size="lg" className="w-full sm:w-auto">
+                  <FileImage className="h-4 w-4" aria-hidden="true" />
+                  Quét và kiểm tra đơn thuốc
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </Link>
+              <Link href="/guest">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto">
+                  Dùng thử không cần đăng nhập
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          <div className="animate-fade-up [animation-delay:100ms]">
+            <Card className="card-lift overflow-hidden border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5 sm:p-6">
+              <div className="mb-5 flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[.16em] text-teal-700">
+                    Minh họa kết quả
+                  </p>
+                  <h2 className="mt-1 text-lg font-bold text-slate-950">
+                    Cảnh báo cần lưu ý
+                  </h2>
+                </div>
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-800">
+                  <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+                </span>
+              </div>
+              <div className="space-y-3">
+                <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
+                  <div className="flex items-center gap-2">
+                    <Badge tone="danger">Đỏ</Badge>
+                    <span className="text-sm font-bold text-red-950">
+                      Cần trao đổi với chuyên gia y tế
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm leading-6 text-red-900/80">
+                    Có thông tin cần được xem xét trước khi sử dụng thuốc.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                  <div className="flex items-center gap-2">
+                    <Badge tone="warning">Vàng</Badge>
+                    <span className="text-sm font-bold text-amber-950">
+                      Kiểm tra thêm thông tin
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm leading-6 text-amber-900/80">
+                    Đọc kỹ ghi chú và đối chiếu với đơn gốc.
+                  </p>
+                </div>
+              </div>
+              <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">
+                Kết quả chỉ mang tính tham khảo và không thay thế tư vấn của
+                bác sĩ hoặc dược sĩ.
+              </p>
+            </Card>
           </div>
         </div>
       </section>
 
-      <Alert tone="warning" title="Thông báo phạm vi hỗ trợ y khoa">
-        Hệ thống chỉ cung cấp thông tin tham khảo hỗ trợ tra cứu và rà soát đơn thuốc,{" "}
-        <strong>không thay thế chẩn đoán, kê đơn hoặc tư vấn của bác sĩ và dược sĩ</strong>. Không tự ý thay đổi phác đồ điều trị.
+      <section aria-label="Thông tin nền tảng" className="grid gap-3 sm:grid-cols-3">
+        {[
+          { icon: Pill, value: "55.000+", label: "thuốc trong danh mục tra cứu" },
+          { icon: ShieldCheck, value: "160.000+", label: "cặp tương tác được rà soát" },
+          { icon: UsersRound, value: "3 bước", label: "từ nhập đơn đến xem kết quả" },
+        ].map(({ icon: Icon, value, label }) => (
+          <div key={label} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
+              <Icon className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-xl font-extrabold text-slate-950">{value}</p>
+              <p className="text-sm text-slate-600">{label}</p>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <Alert tone="warning" title="Thông tin tham khảo về thuốc">
+        SmartPrescription hỗ trợ tra cứu và rà soát dữ liệu. Hệ thống không
+        chẩn đoán, kê đơn hoặc thay thế lời khuyên của bác sĩ và dược sĩ. Không
+        tự ý thay đổi phác đồ điều trị.
       </Alert>
 
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="p-5 space-y-2">
-          <Badge tone="info">Bước 1 · Nhập &amp; OCR</Badge>
-          <h2 className="text-base font-bold text-slate-900">Tải ảnh đơn hoặc nhập thủ công</h2>
-          <p className="text-sm text-slate-600">
-            Hỗ trợ OCR hoặc thêm từng dòng thuốc, liều dùng và tần suất rõ ràng.
-          </p>
-        </Card>
-        <Card className="p-5 space-y-2">
-          <Badge tone="warning">Bước 2 · Xác nhận bắt buộc</Badge>
-          <h2 className="text-base font-bold text-slate-900">Kiểm tra &amp; xác nhận trước phân tích</h2>
-          <p className="text-sm text-slate-600">
-            Người dùng rà soát tên thuốc, đối sánh và xác nhận bản nháp; chỉnh sửa sau xác nhận sẽ tăng phiên bản và yêu cầu xác nhận lại.
-          </p>
-        </Card>
-        <Card className="p-5 space-y-2">
-          <Badge tone="success">Bước 3 · Phân tích tham khảo</Badge>
-          <h2 className="text-base font-bold text-slate-900">Cảnh báo &amp; minh bạch dữ liệu</h2>
-          <p className="text-sm text-slate-600">
-            Hiển thị cảnh báo tương tác, trùng hoạt chất, đối chiếu liều và tách bạch mức xác minh / dữ liệu chưa đủ (UNKNOWN).
-          </p>
-        </Card>
+      <section className="space-y-5">
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold text-teal-800">Bắt đầu đơn giản</p>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+            Quy trình 3 bước, thông tin minh bạch
+          </h2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {steps.map(({ icon: Icon, number, title, text }) => (
+            <Card key={number} className="card-lift animate-fade-up p-5">
+              <div className="flex items-center justify-between">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="text-sm font-bold tracking-widest text-slate-300">{number}</span>
+              </div>
+              <h3 className="mt-5 font-bold text-slate-950">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+            </Card>
+          ))}
+        </div>
       </section>
     </div>
   );

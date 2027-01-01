@@ -10,7 +10,6 @@ import {
   PenLine,
   Search,
   Trash2,
-  X,
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -65,6 +64,7 @@ export function ReviewMedicationCard({
   onChooseCandidate,
 }: ReviewMedicationCardProps) {
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [changeOcrOpen, setChangeOcrOpen] = useState(false);
   const detailsId = useId();
 
   const candidates = suggestion
@@ -146,9 +146,9 @@ export function ReviewMedicationCard({
 
         {/* Always-visible raw OCR evidence */}
         {item.drugNameRaw && (
-          <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2 text-xs text-slate-700">
-            <span className="font-semibold text-slate-800">OCR gốc: </span>
-            <span className="break-words whitespace-pre-wrap">
+          <div className="flex min-w-0 items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-1.5 text-xs text-slate-600">
+            <span className="shrink-0 font-semibold text-slate-700">OCR gốc:</span>
+            <span className="min-w-0 truncate" title={item.drugNameRaw}>
               {item.drugNameRaw}
             </span>
           </div>
@@ -177,27 +177,30 @@ export function ReviewMedicationCard({
                 variant="outline"
                 disabled={locked || !item.drugName.trim() || searching}
                 isLoading={searching}
-                className="min-h-[44px]"
+                className="min-h-9 px-3"
                 onClick={() => onSearchCatalog(item)}
               >
                 <Search className="h-3.5 w-3.5" aria-hidden="true" />
-                Tìm trong danh mục thật
+                Tìm trong danh mục
               </Button>
-              {item.drugId && (
+            </div>
+            {item.drugId && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-900">
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  Đã chọn thuốc trong danh mục
+                </span>
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant="ghost"
                   disabled={locked}
-                  className="min-h-[44px]"
-                  onClick={() =>
-                    onEdit(item.id, { drugId: null, matchStatus: "UNMATCHED" })
-                  }
+                  className="min-h-8 px-2 text-xs text-teal-900"
+                  onClick={() => setChangeOcrOpen((open) => !open)}
                 >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  Bỏ đối sánh
+                  {changeOcrOpen ? "Đóng lựa chọn" : "Đổi thuốc khác"}
                 </Button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           <div className="md:col-span-5 space-y-1.5 min-w-0">
@@ -221,9 +224,9 @@ export function ReviewMedicationCard({
         </div>
 
         {/* OCR Candidates (max 3, deduped) & Catalog Search Results */}
-        {(candidates.length > 0 || searchResults !== undefined) && (
+        {((candidates.length > 0 && (!item.drugId || changeOcrOpen)) || searchResults !== undefined) && (
           <div className="space-y-2 rounded-xl bg-slate-50/80 border border-slate-200/80 p-3">
-            {candidates.length > 0 && (
+            {candidates.length > 0 && (!item.drugId || changeOcrOpen) && (
               <div className="space-y-1.5">
                 <p className="text-xs font-semibold text-slate-700">
                   Ứng viên gợi ý từ OCR (tối đa 3 — bấm để đối sánh):
@@ -236,7 +239,7 @@ export function ReviewMedicationCard({
                         type="button"
                         key={`${c.id}-${c.registrationNumber ?? "none"}-${j}`}
                         disabled={locked}
-                        onClick={() => onChooseCandidate(item, c)}
+                        onClick={() => { onChooseCandidate(item, c); setChangeOcrOpen(false); }}
                         className={`w-full min-h-[44px] text-left rounded-lg border px-3 py-2 text-xs sm:text-sm transition-colors cursor-pointer disabled:opacity-50 ${
                           selected
                             ? "bg-teal-50 border-teal-600 text-teal-950 ring-1 ring-teal-600"
@@ -290,7 +293,7 @@ export function ReviewMedicationCard({
                           type="button"
                           key={c.id}
                           disabled={locked}
-                          onClick={() => onChooseCandidate(item, c)}
+                          onClick={() => { onChooseCandidate(item, c); setChangeOcrOpen(false); }}
                           className={`w-full min-h-[44px] text-left rounded-lg border px-3 py-2 text-xs sm:text-sm transition-colors cursor-pointer disabled:opacity-50 ${
                             selected
                               ? "bg-teal-50 border-teal-600 text-teal-950 ring-1 ring-teal-600"

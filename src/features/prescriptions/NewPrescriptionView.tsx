@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -20,6 +20,8 @@ import {
 import { checkOwner, uploadOcr, type Rx } from "@/services/frontend/rx-live";
 export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedProfileId = searchParams.get("profileId") ?? "";
   const [ready, setReady] = useState(false),
     [profiles, setProfiles] = useState<Profile[]>([]),
     [profile, setProfile] = useState(""),
@@ -40,7 +42,14 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
       .then((p) => {
         if (active) {
           setProfiles(p);
-          setProfile(p[0]?.id ?? "");
+          const savedDefault = window.localStorage.getItem("smartprescription.default-profile") ?? "";
+          setProfile(
+            p.some((profile) => profile.id === requestedProfileId)
+              ? requestedProfileId
+              : p.some((profile) => profile.id === savedDefault)
+                ? savedDefault
+                : p.find((profile) => profile.relation === "SELF")?.id ?? p[0]?.id ?? "",
+          );
           setReady(true);
         }
       })
@@ -50,7 +59,7 @@ export function NewPrescriptionView({ isGuest }: { isGuest: boolean }) {
     return () => {
       active = false;
     };
-  }, [isGuest]);
+  }, [isGuest, requestedProfileId]);
   useEffect(
     () => () => {
       if (preview) URL.revokeObjectURL(preview);

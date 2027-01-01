@@ -7,6 +7,10 @@ export interface SearchBoxProps {
   onChange: (value: string) => void;
   placeholder?: string;
   onSubmit?: () => void;
+  onCompositionStart?: React.CompositionEventHandler<HTMLInputElement>;
+  onCompositionEnd?: React.CompositionEventHandler<HTMLInputElement>;
+  onFocus?: React.FocusEventHandler<HTMLInputElement>;
+  onBlur?: React.FocusEventHandler<HTMLInputElement>;
 }
 
 export const SearchBox: React.FC<SearchBoxProps> = ({
@@ -15,6 +19,10 @@ export const SearchBox: React.FC<SearchBoxProps> = ({
   onChange,
   placeholder = "Nhập từ khóa tìm kiếm...",
   onSubmit,
+  onCompositionStart,
+  onCompositionEnd,
+  onFocus,
+  onBlur,
 }) => {
   const id = useId();
   return (
@@ -29,6 +37,10 @@ export const SearchBox: React.FC<SearchBoxProps> = ({
           type="search"
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onCompositionStart={onCompositionStart}
+          onCompositionEnd={onCompositionEnd}
+          onFocus={onFocus}
+          onBlur={onBlur}
           onKeyDown={(e) => {
             if (e.key === "Enter" && onSubmit) {
               e.preventDefault();

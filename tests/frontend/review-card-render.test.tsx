@@ -103,4 +103,54 @@ describe("ReviewMedicationCard SSR rendering (C1 & C2)", () => {
     // Secondary fields collapsed by default
     expect(html).not.toContain("Dạng bào chế");
   });
+
+  it("collapses OCR candidates after a catalog match and offers a compact change action", () => {
+    const item: Item = {
+      id: "item-matched",
+      drugId: "catalog-1",
+      drugName: "Paracetamol",
+      drugNameRaw: "Paracetamol 500mg",
+      strengthText: "500mg",
+      dosageForm: "Viên nén",
+      route: null,
+      dosePerIntake: null,
+      doseUnit: null,
+      frequencyPerDay: null,
+      durationDays: null,
+      quantity: null,
+      quantityUnit: null,
+      usageText: null,
+      matchStatus: "MATCHED",
+      matchScore: 0.98,
+      isConfirmed: false,
+      usageStatus: "UNKNOWN",
+      sortOrder: 0,
+    };
+    const suggestion: OcrSuggestion = {
+      lineNumber: 1,
+      raw: "Paracetamol 500mg",
+      includedAsDraft: true,
+      candidates: [{ id: "catalog-1", name: "Paracetamol 500 mg", strengthText: "500mg", registrationNumber: "VD-1", matchScore: 0.98 }],
+    };
+    const html = renderToStaticMarkup(
+      React.createElement(ReviewMedicationCard, {
+        item,
+        index: 0,
+        isGuest: false,
+        locked: false,
+        isManualOrigin: false,
+        suggestion,
+        onEdit: noop,
+        onRemove: noop,
+        onSearchCatalog: noop,
+        onClearSearch: noop,
+        onChooseCandidate: vi.fn(),
+      }),
+    );
+
+    expect(html).toContain("Đã chọn thuốc trong danh mục");
+    expect(html).toContain("Đổi thuốc khác");
+    expect(html).not.toContain("Ứng viên gợi ý từ OCR");
+    expect(html).toContain("Tìm trong danh mục");
+  });
 });

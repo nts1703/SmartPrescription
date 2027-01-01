@@ -1,31 +1,47 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { drugService } from "@/services/frontend/drug.service";
-import { useResource } from "@/services/frontend/use-resource";
 import { useSearchParams } from "next/navigation";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { SearchBox } from "@/components/ui/SearchBox";
-import { Input } from "@/components/ui/Input";
+import { ArrowUpRight, Building2, ChevronDown, ChevronUp, Layers3, Pill } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
-import { Pagination } from "@/components/ui/Pagination";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { PageSkeleton } from "@/components/ui/Skeleton";
+import { Badge } from "@/components/ui/Badge";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Input } from "@/components/ui/Input";
+import { PageSkeleton } from "@/components/ui/Skeleton";
+import { SearchBox } from "@/components/ui/SearchBox";
+import { Select } from "@/components/ui/Select";
+import { useResource } from "@/services/frontend/use-resource";
+import { drugService, type DrugVariantPage } from "@/services/frontend/drug.service";
+
+const pageValue = (value: string | null) => {
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed > 0 && parsed <= 1000 ? parsed : 1;
+};
 
 export const DrugSearchView: React.FC = () => {
   const params = useSearchParams();
-  const query = params.get("q") ?? "",
-    dosageForm = params.get("dosageForm") ?? "",
-    manufacturer = params.get("manufacturer") ?? "";
-  const rawPage = Number(params.get("page"));
-  const page =
-    Number.isSafeInteger(rawPage) && rawPage > 0 && rawPage <= 1000
-      ? rawPage
-      : 1;
+  const query = params.get("q") ?? "";
+  const dosageForm = params.get("dosageForm") ?? "";
+  const strength = params.get("strength") ?? "";
+  const manufacturer = params.get("manufacturer") ?? "";
+  const grouped = params.get("grouped") !== "0";
+  const page = pageValue(params.get("page"));
+  const [queryDraft, setQueryDraft] = useState(query);
+  const [composing, setComposing] = useState(false);
+  const composingRef = useRef(false);
+  const focusedRef = useRef(false);
+  const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
+  const [variantSearch, setVariantSearch] = useState("");
+  const [variantStrength, setVariantStrength] = useState("");
+  const [variantForm, setVariantForm] = useState("");
+  const [variantPage, setVariantPage] = useState(1);
+  const [variants, setVariants] = useState<DrugVariantPage | null>(null);
+  const [variantLoading, setVariantLoading] = useState(false);
+
   function update(values: Record<string, string>, push = false) {
     const url = new URL(window.location.href);
     for (const [key, value] of Object.entries(values)) {
@@ -35,141 +51,251 @@ export const DrugSearchView: React.FC = () => {
     if (push) window.history.pushState(null, "", url);
     else window.history.replaceState(null, "", url);
   }
+
+  useEffect(() => {
+    if (!focusedRef.current && !composing) setQueryDraft(query);
+  }, [query, composing]);
+  useEffect(() => {
+    if (composing || queryDraft === query) return;
+    const timer = window.setTimeout(() => update({ q: queryDraft, page: "" }), 350);
+    return () => window.clearTimeout(timer);
+  }, [queryDraft, query, composing]);
+
   const { data, error, loading } = useResource(
     useCallback(
-      async () =>
-        (
-          await drugService.searchDrugs({
-            query,
-            dosageForm,
-            manufacturer,
-            page,
-            pageSize: 6,
-          })
-        ).data,
-      [query, dosageForm, manufacturer, page],
+      () => drugService.searchDrugs({
+        query, dosageForm, strength, manufacturer, page, pageSize: 20, grouped,
+      }).then((result) => result.data),
+      [query, dosageForm, strength, manufacturer, page, grouped],
     ),
   );
-  const { items = [], total = 0, totalPages = 1 } = data ?? {};
+
+  const selected = data?.groups.find((group) => group.groupKey === expandedGroup);
+  const selectedName = selected?.displayName ?? "";
+  useEffect(() => {
+    if (!selectedName) {
+      setVariants(null);
+      return;
+    }
+    let current = true;
+    setVariantLoading(true);
+    drugService.listGroupVariants(
+      selectedName,
+      { strength: variantStrength, dosageForm: variantForm },
+      variantPage,
+      50,
+    ).then((result) => {
+      if (current) setVariants(result.data);
+    }).catch(() => {
+      if (current) setVariants({ items: [], total: 0, page: 1, totalPages: 1 });
+    }).finally(() => {
+      if (current) setVariantLoading(false);
+    });
+    return () => { current = false; };
+  }, [selectedName, variantStrength, variantForm, variantPage]);
+
+  const visibleVariants = (variants?.items ?? []).filter((item) => {
+    const needle = variantSearch.trim().toLocaleLowerCase("vi");
+    return !needle ||
+      item.manufacturer.toLocaleLowerCase("vi").includes(needle) ||
+      item.registrationNumber.toLocaleLowerCase("vi").includes(needle);
+  });
+  const formOptions = [{ value: "", label: "Tất cả dạng bào chế" },
+    ...(data?.dosageForms ?? []).map((value) => ({ value, label: value }))];
+  const manufacturerOptions = [{ value: "", label: "Tất cả nhà sản xuất" },
+    ...(data?.manufacturers ?? []).map((value) => ({ value, label: value }))];
+
   return (
-    <div className="space-y-6">
-      <Breadcrumb
-        items={[{ label: "Trang chủ", href: "/" }, { label: "Tra cứu thuốc" }]}
-      />
-
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Tra cứu thuốc</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Tìm kiếm theo tên thuốc, hoạt chất hoặc số đăng ký; lọc theo dạng bào
-          chế và nhà sản xuất.
+    <div className="animate-fade-up space-y-6">
+      <Breadcrumb items={[{ label: "Trang chủ", href: "/" }, { label: "Tra cứu thuốc" }]} />
+      <header className="max-w-3xl">
+        <Badge tone="info"><Pill className="h-3.5 w-3.5" aria-hidden="true" /> Danh mục tra cứu</Badge>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">Tra cứu thuốc</h1>
+        <p className="mt-2 leading-7 text-slate-600">
+          Tìm theo tên thuốc, hoạt chất hoặc số đăng ký. Thông tin danh mục có thể cần đối chiếu.
         </p>
-      </div>
+      </header>
 
-      <Card className="p-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+      <Card className="grid gap-3 p-4 md:grid-cols-2 xl:grid-cols-[minmax(240px,1.6fr)_1fr_1fr_1fr]">
         <SearchBox
-          label="Từ khóa (Tên thuốc, hoạt chất, SĐK)"
-          value={query}
-          onChange={(v) => {
-            update({ q: v, page: "" });
+          label="Từ khóa"
+          value={queryDraft}
+          onChange={setQueryDraft}
+          onFocus={() => { focusedRef.current = true; }}
+          onBlur={() => { focusedRef.current = false; }}
+          onCompositionStart={() => { composingRef.current = true; setComposing(true); }}
+          onCompositionEnd={(event) => {
+            composingRef.current = false;
+            setComposing(false);
+            setQueryDraft(event.currentTarget.value);
           }}
-          placeholder="Ví dụ: Paracetamol, Panadol, VD-24561-16..."
+          placeholder="Tên thuốc, hoạt chất hoặc số đăng ký"
         />
-        <Input
-          label="Dạng bào chế"
-          placeholder="Nhập dạng bào chế"
-          maxLength={100}
-          value={dosageForm}
-          onChange={(e) => {
-            update({ dosageForm: e.target.value, page: "" });
-          }}
-        />
-        <Input
-          label="Nhà sản xuất"
-          placeholder="Nhập nhà sản xuất"
-          maxLength={150}
-          value={manufacturer}
-          onChange={(e) => {
-            update({ manufacturer: e.target.value, page: "" });
-          }}
-        />
+        <Select label="Dạng bào chế" options={formOptions} value={dosageForm}
+          onChange={(event) => update({ dosageForm: event.target.value, page: "" })} />
+        <Input label="Hàm lượng" placeholder="Ví dụ: 500 mg" value={strength}
+          onChange={(event) => update({ strength: event.target.value, page: "" })} />
+        <Select label="Nhà sản xuất" options={manufacturerOptions} value={manufacturer}
+          onChange={(event) => update({ manufacturer: event.target.value, page: "" })} />
+        <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-4">
+          <span className="mr-1 text-xs font-semibold text-slate-500">Chế độ xem</span>
+          <Button size="sm" variant={grouped ? "primary" : "outline"} onClick={() => {
+            setExpandedGroup(null); update({ grouped: "", page: "" });
+          }}>
+            <Layers3 className="h-4 w-4" aria-hidden="true" /> Gom theo tên thuốc
+          </Button>
+          <Button size="sm" variant={!grouped ? "primary" : "outline"} onClick={() => {
+            setExpandedGroup(null); update({ grouped: "0", page: "" });
+          }}>Xem tất cả SĐK</Button>
+          {(query || dosageForm || strength || manufacturer) && (
+            <Button size="sm" variant="ghost" onClick={() => {
+              setQueryDraft("");
+              update({ q: "", dosageForm: "", strength: "", manufacturer: "", page: "" });
+            }}>Xóa bộ lọc</Button>
+          )}
+        </div>
       </Card>
 
       {error ? (
-        <Alert tone="danger" title="Không thể tra cứu">
-          {error}
-        </Alert>
+        <Alert tone="danger" title="Chưa thể tải danh mục thuốc">{error}</Alert>
       ) : loading ? (
         <PageSkeleton />
-      ) : items.length === 0 ? (
-        <EmptyState
-          title="Không tìm thấy thuốc phù hợp"
-          description="Hãy thử đổi từ khóa hoặc xóa bớt điều kiện lọc."
-          action={
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                update({ q: "", dosageForm: "", manufacturer: "", page: "" });
-              }}
-            >
-              Đặt lại bộ lọc
-            </Button>
-          }
-        />
+      ) : !data || data.total === 0 ? (
+        <EmptyState title="Không tìm thấy thuốc phù hợp"
+          description="Thử từ khóa khác hoặc bỏ bớt điều kiện lọc." />
       ) : (
-        <>
-          <p className="text-xs text-slate-600">
-            Hiển thị <strong>{items.length}</strong> / <strong>{total}</strong>{" "}
-            bản ghi thuốc. Danh mục chưa xác minh lâm sàng.
+        <section className="space-y-4" aria-live="polite">
+          <p className="text-sm text-slate-600">
+            {grouped ? data.total + " nhóm thuốc" : data.total + " số đăng ký"}
+            {queryDraft.trim() ? " phù hợp với “" + queryDraft.trim() + "”" : ""}
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {items.map((drug) => (
-              <Card
-                key={drug.id}
-                className="p-5 flex flex-col justify-between gap-4"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="font-bold text-base text-slate-900">
-                      {drug.name}
-                    </h2>
-                    <Badge
-                      tone={
-                        drug.verificationStatus === "VERIFIED"
-                          ? "success"
-                          : "warning"
-                      }
-                    >
-                      {drug.verificationStatus}
-                    </Badge>
+          {grouped ? (
+            <div className="grid gap-4 lg:grid-cols-2">
+              {data.groups.map((group) => {
+                const isOpen = expandedGroup === group.groupKey;
+                return (
+                  <Card key={group.groupKey} className="card-lift overflow-hidden">
+                    <div className="space-y-4 p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h2 className="text-lg font-bold text-slate-950">{group.displayName}</h2>
+                          <p className="mt-1 text-sm text-slate-600">
+                            {group.activeIngredients.join(", ") || "Chưa có thông tin hoạt chất"}
+                          </p>
+                        </div>
+                        <Badge tone="info">{group.variantCount} NSX / SĐK</Badge>
+                      </div>
+                      <div>
+                        <p className="mb-2 text-xs font-semibold text-slate-500">Hàm lượng</p>
+                        <div className="flex flex-wrap gap-2">
+                          {group.strengths.map((value) => <Badge key={value}>{value}</Badge>)}
+                          {!group.strengths.length && <span className="text-sm text-slate-500">Chưa ghi nhận</span>}
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                        <p className="text-xs text-slate-500">
+                          {group.dosageForms.join(" · ") || "Chưa rõ dạng bào chế"}
+                          {group.sampleManufacturers.length ? " · " + group.sampleManufacturers.slice(0, 2).join(", ") : ""}
+                        </p>
+                        <Button size="sm" variant={isOpen ? "secondary" : "outline"}
+                          aria-expanded={isOpen} onClick={() => {
+                            setExpandedGroup(isOpen ? null : group.groupKey);
+                            setVariantSearch(""); setVariantStrength(""); setVariantForm(""); setVariantPage(1);
+                          }}>
+                          {isOpen ? "Đóng danh sách" : "Xem " + group.variantCount + " sản phẩm"}
+                          {isOpen ? <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                            : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
+                        </Button>
+                      </div>
+                    </div>
+                    {isOpen && (
+                      <div className="space-y-4 border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+                        <div className="flex items-center gap-2">
+                          <Building2 className="h-4 w-4 text-teal-800" aria-hidden="true" />
+                          <h3 className="font-semibold text-slate-900">Chọn nhà sản xuất hoặc số đăng ký</h3>
+                        </div>
+                        <div className="grid gap-3 sm:grid-cols-3">
+                          <Input label="Tìm nhà sản xuất / SĐK" placeholder="Mekophar, VD-..."
+                            value={variantSearch} onChange={(event) => setVariantSearch(event.target.value)} />
+                          <Input label="Lọc hàm lượng" placeholder="Ví dụ: 500mg" value={variantStrength}
+                            onChange={(event) => { setVariantPage(1); setVariantStrength(event.target.value); }} />
+                          <Input label="Lọc dạng bào chế" placeholder="Ví dụ: viên nén" value={variantForm}
+                            onChange={(event) => { setVariantPage(1); setVariantForm(event.target.value); }} />
+                        </div>
+                        {variantLoading ? <p className="text-sm text-slate-600">Đang tải biến thể…</p> :
+                          visibleVariants.length ? (
+                            <div className="space-y-2">
+                              {visibleVariants.map((variant) => (
+                                <Link key={variant.id} href={"/drugs/" + encodeURIComponent(variant.id)}
+                                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 transition-colors hover:border-teal-300 hover:bg-teal-50/40 focus-visible:outline-2 focus-visible:outline-teal-700">
+                                  <div>
+                                    <p className="font-semibold text-slate-900">{variant.manufacturer || "Chưa rõ nhà sản xuất"}</p>
+                                    <p className="mt-1 text-xs text-slate-600">
+                                      SĐK: {variant.registrationNumber || "Chưa ghi nhận"} · {variant.strength || "Chưa rõ hàm lượng"} · {variant.dosageForm || "Chưa rõ dạng"}
+                                    </p>
+                                  </div>
+                                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800">
+                                    Chi tiết <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </span>
+                                </Link>
+                              ))}
+                              {variants && variants.totalPages > 1 && (
+                                <div className="flex items-center justify-between pt-2">
+                                  <span className="text-xs text-slate-500">Trang {variants.page} / {variants.totalPages}</span>
+                                  <div className="flex gap-2">
+                                    <Button size="sm" variant="outline" disabled={variantPage <= 1}
+                                      onClick={() => setVariantPage((value) => value - 1)}>Trước</Button>
+                                    <Button size="sm" variant="outline" disabled={variantPage >= variants.totalPages}
+                                      onClick={() => setVariantPage((value) => value + 1)}>Sau</Button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <p className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-600">
+                              Không có biến thể khớp bộ lọc trên trang này.
+                            </p>
+                          )}
+                      </div>
+                    )}
+                  </Card>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {data.items.map((drug) => (
+                <Card key={drug.id} className="card-lift flex flex-col justify-between gap-4 p-5">
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="font-bold text-slate-950">{drug.name}</h2>
+                      <Badge tone={drug.verificationStatus === "VERIFIED" ? "success" : "warning"}>{drug.verificationStatus}</Badge>
+                    </div>
+                    <p className="text-xs leading-5 text-slate-600">
+                      SĐK: {drug.registrationNumber || "Chưa ghi nhận"} · Hàm lượng: {drug.strength || "Chưa ghi nhận"}
+                    </p>
+                    <p className="text-sm text-slate-700"><strong>Hoạt chất:</strong> {drug.activeIngredients.join(", ") || "Chưa có thông tin"}</p>
+                    <p className="text-xs text-slate-500">{drug.dosageForm || "Chưa rõ dạng"} · {drug.manufacturer || "Chưa rõ nhà sản xuất"}</p>
                   </div>
-                  <p className="text-xs text-slate-600">
-                    SĐK: <strong>{drug.registrationNumber}</strong> · Hàm lượng:{" "}
-                    {drug.strength}
-                  </p>
-                  <p className="text-xs text-slate-700">
-                    <strong>Hoạt chất:</strong>{" "}
-                    {drug.activeIngredients.join(", ")}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {drug.dosageForm} · {drug.manufacturer}
-                  </p>
-                </div>
-
-                <Link href={`/drugs/${drug.id}`}>
-                  <Button variant="outline" size="sm" className="w-full">
-                    Xem chi tiết thuốc
-                  </Button>
-                </Link>
-              </Card>
-            ))}
-          </div>
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            onPageChange={(n) => update({ page: String(n) }, true)}
-          />
-        </>
+                  <Link href={"/drugs/" + encodeURIComponent(drug.id)}>
+                    <Button variant="outline" size="sm" className="w-full">Xem chi tiết thuốc</Button>
+                  </Link>
+                </Card>
+              ))}
+            </div>
+          )}
+          {!grouped && data.totalPages > 1 && (
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-slate-600">Trang {page} / {data.totalPages}</span>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" disabled={page <= 1}
+                  onClick={() => update({ page: String(page - 1) }, true)}>Trước</Button>
+                <Button variant="outline" size="sm" disabled={page >= data.totalPages}
+                  onClick={() => update({ page: String(page + 1) }, true)}>Sau</Button>
+              </div>
+            </div>
+          )}
+        </section>
       )}
     </div>
   );
